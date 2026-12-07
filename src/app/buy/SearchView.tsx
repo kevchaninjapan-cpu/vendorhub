@@ -9,10 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/Spinner";
 import { ListingCardSkeleton } from "@/components/ui/Skeleton";
 import type { SearchListing } from "@/types/marketplace-public";
-import {
-  filtersToSearchParams,
-  type SearchFilters,
-} from "@/lib/marketplace/url";
+import { filtersToSearchParams, type SearchFilters } from "@/lib/marketplace/url";
 
 type Initial = {
   results: SearchListing[];
@@ -23,6 +20,45 @@ type Initial = {
 };
 
 type View = "list" | "map" | "split";
+
+const VIEW_LABELS: Record<View, string> = { list: "List", split: "Split", map: "Map" };
+
+const PROPERTY_TYPES: { value: string; label: string }[] = [
+  { value: "house", label: "House" },
+  { value: "apartment", label: "Apartment" },
+  { value: "townhouse", label: "Townhouse" },
+  { value: "unit", label: "Unit" },
+  { value: "section", label: "Section" },
+  { value: "lifestyle", label: "Lifestyle" },
+];
+
+// How long to wait after the last key press before searching
+const TYPING_DELAY_MS = 400;
+
+/**
+ * Waits until the user stops typing before calling onChange.
+ * Each field (search, min price, max price) gets its own timer.
+ */
+function useDebouncedPatch(onChange: (p: Partial<SearchFilters>) => void) {
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const latest = useRef(onChange);
+  latest.current = onChange;
+
+  // Cancel any waiting searches if the filters are removed from the page
+  useEffect(() => {
+    const t = timers.current;
+    return () => Object.values(t).forEach(clearTimeout);
+  }, []);
+
+  return (field: string, p: Partial<SearchFilters>) => {
+    clearTimeout(timers.current[field]);
+    timers.current[field] = setTimeout(() => latest.current(p), TYPING_DELAY_MS);
+  };
+}
+
+// Shared Sunday style for the filter fields
+const field =
+  "h-10 rounded-full border border-slate-200 bg-surface px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 focus:border-sunday-purple focus:outline-none focus:ring-4 focus:ring-sunday-purple/15";
 
 export default function SearchView({
   initialFilters,
@@ -38,13 +74,14 @@ export default function SearchView({
   const [filters, setFilters] = useState<SearchFilters>(initialFilters);
   const [data, setData] = useState<Initial>(initialResults);
   const [loading, setLoading] = useState(false);
+  // false when the latest search came from moving the map, so the map stays put
+  const [fitToResults, setFitToResults] = useState(true);
+  // Changing this resets the filter fields (used by "Clear")
+  const [filtersKey, setFiltersKey] = useState(0);
   const [, startTransition] = useTransition();
   const isFirst = useRef(true);
 
-  const queryString = useMemo(
-    () => filtersToSearchParams(filters).toString(),
-    [filters]
-  );
+  const queryString = useMemo(() => filtersToSearchParams(filters).toString(), [filters]);
 
   useEffect(() => {
     if (isFirst.current) {
@@ -73,11 +110,14 @@ export default function SearchView({
   }
 
   function patch(p: Partial<SearchFilters>) {
+    setFitToResults(true);
     setFilters((f) => ({ ...f, ...p, page: 1 }));
   }
 
   function clearFilters() {
+    setFitToResults(true);
     setFilters({ sort: "best", page: 1 });
+    setFiltersKey((k) => k + 1); // also empties the search and price boxes
     toast.success("Filters cleared");
   }
 
@@ -92,47 +132,44 @@ export default function SearchView({
     filters.readyToBuy,
   ].filter(Boolean).length;
 
+  // Wider grid when the map is hidden
+  const gridCols = view === "list" ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2";
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-4">
-      <header className="mb-3 flex flex-wrap items-end justify-between gap-3">
+    <main className="mx-auto max-w-7xl px-6 py-10">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <p className="text-xs font-bold tracking-widest text-sunday-purple">BUY PRIVATELY</p>
+          <h1 className="mt-2 text-3xl sm:text-4xl" aria-live="polite">
             {loading ? (
-              <span className="inline-flex items-center gap-2">
-                <Spinner /> Searching…
+              <span className="inline-flex items-center gap-3">
+                <Spinner size="md" /> Searching…
               </span>
             ) : (
               <>
-                {data.total.toLocaleString()}{" "}
+                {data.total.toLocaleString("en-NZ")}{" "}
                 {data.total === 1 ? "property" : "properties"}
               </>
             )}
           </h1>
-          <p className="text-xs text-slate-600">
-            Independent listings across New Zealand
-          </p>
+          <p className="mt-1 text-slate-600">Independent listings across New Zealand</p>
         </div>
         <ViewToggle view={view} onChange={setView} />
       </header>
 
       <Filters
+        key={filtersKey}
         filters={filters}
         onChange={patch}
         activeCount={activeFilterCount}
         onClear={clearFilters}
       />
 
-      <div
-        className={
-          view === "split"
-            ? "mt-3 grid gap-3 lg:grid-cols-[1fr_1fr]"
-            : "mt-3"
-        }
-      >
+      <div className={view === "split" ? "mt-6 grid gap-6 lg:grid-cols-[1fr_1fr]" : "mt-6"}>
         {(view === "list" || view === "split") && (
-          <div className="space-y-3">
+          <div className="space-y-6">
             {loading && data.results.length === 0 ? (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className={"grid gap-5 " + gridCols}>
                 {Array.from({ length: 4 }).map((_, i) => (
                   <ListingCardSkeleton key={i} />
                 ))}
@@ -140,7 +177,7 @@ export default function SearchView({
             ) : data.results.length === 0 ? (
               <EmptyState onClear={clearFilters} hasFilters={activeFilterCount > 0} />
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className={"grid gap-5 " + gridCols}>
                 {data.results.map((l) => (
                   <ListingCard key={l.id} listing={l} />
                 ))}
@@ -155,41 +192,42 @@ export default function SearchView({
         )}
 
         {(view === "map" || view === "split") && (
-          <div className="sticky top-2 h-[70vh] overflow-hidden rounded-md border">
+          <div
+            className={
+              "sticky top-24 overflow-hidden rounded-[28px] bg-surface-2 shadow-md " +
+              (view === "map" ? "h-[75vh]" : "h-[70vh]")
+            }
+          >
             <MapCanvas
               listings={data.results}
-              onBboxChange={(bbox) =>
-                setFilters((f) => ({ ...f, bbox, page: 1 }))
-              }
+              fitToResults={fitToResults}
+              onBboxChange={(bbox) => {
+                setFitToResults(false);
+                setFilters((f) => ({ ...f, bbox, page: 1 }));
+              }}
             />
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }
 
-function ViewToggle({
-  view,
-  onChange,
-}: {
-  view: View;
-  onChange: (v: View) => void;
-}) {
+function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => void }) {
   return (
-    <div className="inline-flex overflow-hidden rounded-md border bg-white text-xs shadow-sm">
+    <div role="group" aria-label="Results view" className="inline-flex gap-1 rounded-full bg-surface p-1 shadow-sm ring-1 ring-inset ring-slate-200">
       {(["list", "split", "map"] as const).map((v) => (
         <button
           key={v}
           type="button"
+          aria-pressed={view === v}
           onClick={() => onChange(v)}
-          className={`px-3 py-1.5 font-semibold capitalize transition ${
-            view === v
-              ? "bg-emerald-600 text-white"
-              : "bg-white text-slate-700 hover:bg-slate-50"
-          }`}
+          className={
+            "rounded-full px-4 py-2 text-sm font-bold transition " +
+            (view === v ? "bg-sunday-purple text-white shadow-sm" : "text-slate-600 hover:text-sunday-purple")
+          }
         >
-          {v}
+          {VIEW_LABELS[v]}
         </button>
       ))}
     </div>
@@ -207,20 +245,28 @@ function Filters({
   activeCount: number;
   onClear: () => void;
 }) {
+  const debounced = useDebouncedPatch(onChange);
+
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-md border bg-white p-2 text-xs shadow-sm">
-      <input
-        defaultValue={filters.q ?? ""}
-        placeholder="🔍 Search address, suburb, keyword…"
-        onChange={(e) => onChange({ q: e.target.value || undefined })}
-        className="min-w-[220px] flex-1 rounded border border-slate-300 px-2 py-1.5 focus:border-emerald-500 focus:outline-none"
-      />
+    <div className="flex flex-wrap items-center gap-2 rounded-[24px] bg-surface p-3 shadow-md">
+      <div className="relative min-w-[240px] flex-1">
+        <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+          🔍
+        </span>
+        <input
+          defaultValue={filters.q ?? ""}
+          aria-label="Search address, suburb or keyword"
+          placeholder="Search address, suburb, keyword…"
+          onChange={(e) => debounced("q", { q: e.target.value.trim() || undefined })}
+          className={field + " w-full bg-background pl-11 font-normal"}
+        />
+      </div>
+
       <select
+        aria-label="Bedrooms"
         value={filters.beds ?? ""}
-        onChange={(e) =>
-          onChange({ beds: e.target.value ? Number(e.target.value) : undefined })
-        }
-        className="rounded border border-slate-300 px-2 py-1.5"
+        onChange={(e) => onChange({ beds: e.target.value ? Number(e.target.value) : undefined })}
+        className={field}
       >
         <option value="">Any beds</option>
         {[1, 2, 3, 4, 5].map((n) => (
@@ -229,14 +275,12 @@ function Filters({
           </option>
         ))}
       </select>
+
       <select
+        aria-label="Bathrooms"
         value={filters.baths ?? ""}
-        onChange={(e) =>
-          onChange({
-            baths: e.target.value ? Number(e.target.value) : undefined,
-          })
-        }
-        className="rounded border border-slate-300 px-2 py-1.5"
+        onChange={(e) => onChange({ baths: e.target.value ? Number(e.target.value) : undefined })}
+        className={field}
       >
         <option value="">Any baths</option>
         {[1, 2, 3].map((n) => (
@@ -245,72 +289,71 @@ function Filters({
           </option>
         ))}
       </select>
+
       <input
         type="number"
+        aria-label="Minimum price"
         defaultValue={filters.minPrice ?? ""}
         placeholder="Min $"
         onChange={(e) =>
-          onChange({
-            minPrice: e.target.value ? Number(e.target.value) : undefined,
-          })
+          debounced("minPrice", { minPrice: e.target.value ? Number(e.target.value) : undefined })
         }
-        className="w-24 rounded border border-slate-300 px-2 py-1.5"
+        className={field + " w-28 font-normal"}
       />
       <input
         type="number"
+        aria-label="Maximum price"
         defaultValue={filters.maxPrice ?? ""}
         placeholder="Max $"
         onChange={(e) =>
-          onChange({
-            maxPrice: e.target.value ? Number(e.target.value) : undefined,
-          })
+          debounced("maxPrice", { maxPrice: e.target.value ? Number(e.target.value) : undefined })
         }
-        className="w-24 rounded border border-slate-300 px-2 py-1.5"
+        className={field + " w-28 font-normal"}
       />
+
       <select
+        aria-label="Property type"
         value={filters.propertyType ?? ""}
-        onChange={(e) =>
-          onChange({ propertyType: e.target.value || undefined })
-        }
-        className="rounded border border-slate-300 px-2 py-1.5"
+        onChange={(e) => onChange({ propertyType: e.target.value || undefined })}
+        className={field}
       >
         <option value="">Any type</option>
-        {[
-          "house",
-          "apartment",
-          "townhouse",
-          "unit",
-          "section",
-          "lifestyle",
-        ].map((t) => (
-          <option key={t} value={t}>
-            {t}
+        {PROPERTY_TYPES.map((t) => (
+          <option key={t.value} value={t.value}>
+            {t.label}
           </option>
         ))}
       </select>
-      <label className="flex items-center gap-1 rounded px-2 py-1 hover:bg-slate-50">
+
+      <label
+        className={
+          "flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold shadow-sm transition " +
+          (filters.readyToBuy
+            ? "border-sunday-purple bg-blue-50 text-sunday-purple"
+            : "border-slate-200 bg-surface text-slate-700 hover:border-slate-300")
+        }
+      >
         <input
           type="checkbox"
           checked={!!filters.readyToBuy}
-          onChange={(e) =>
-            onChange({ readyToBuy: e.target.checked || undefined })
-          }
-          className="accent-emerald-600"
+          onChange={(e) => onChange({ readyToBuy: e.target.checked || undefined })}
+          className="h-4 w-4 accent-sunday-purple"
         />
-        Ready to Buy
+        Ready to buy
       </label>
+
       <select
+        aria-label="Sort results"
         value={filters.sort ?? "best"}
-        onChange={(e) =>
-          onChange({ sort: e.target.value as SearchFilters["sort"] })
-        }
-        className="ml-auto rounded border border-slate-300 px-2 py-1.5"
+        onChange={(e) => onChange({ sort: e.target.value as SearchFilters["sort"] })}
+        className={field + " ml-auto"}
       >
         <option value="best">Best match</option>
         <option value="newest">Newest</option>
         <option value="price_asc">Price: low to high</option>
         <option value="price_desc">Price: high to low</option>
       </select>
+
       {activeCount > 0 && (
         <Button size="sm" variant="ghost" onClick={onClear}>
           Clear ({activeCount})
@@ -320,28 +363,20 @@ function Filters({
   );
 }
 
-function EmptyState({
-  onClear,
-  hasFilters,
-}: {
-  onClear: () => void;
-  hasFilters: boolean;
-}) {
+function EmptyState({ onClear, hasFilters }: { onClear: () => void; hasFilters: boolean }) {
   return (
-    <div className="rounded-lg border-2 border-dashed border-slate-200 bg-slate-50 p-10 text-center">
-      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-2xl shadow-sm">
+    <div className="rounded-[28px] bg-sunday-peach-soft p-12 text-center">
+      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm">
         🏡
       </div>
-      <h3 className="text-base font-semibold text-slate-900">
-        No properties found
-      </h3>
-      <p className="mt-1 text-sm text-slate-600">
+      <h2 className="text-xl">No properties found</h2>
+      <p className="mt-2 text-slate-600">
         {hasFilters
           ? "Try widening your filters or clearing them."
           : "Check back soon — new listings arrive daily."}
       </p>
       {hasFilters && (
-        <div className="mt-4">
+        <div className="mt-6">
           <Button variant="secondary" onClick={onClear}>
             Clear all filters
           </Button>
@@ -362,27 +397,17 @@ function Pagination({
 }) {
   if (pageCount <= 1) return null;
   return (
-    <div className="flex items-center justify-center gap-3 pt-3">
-      <Button
-        size="sm"
-        variant="secondary"
-        disabled={page <= 1}
-        onClick={() => onChange(page - 1)}
-      >
-        ← Prev
+    <nav aria-label="Pages" className="flex items-center justify-center gap-4 pt-2">
+      <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+        ← Previous
       </Button>
       <span className="text-sm text-slate-600">
-        Page <strong>{page}</strong> of <strong>{pageCount}</strong>
+        Page <strong className="text-slate-900">{page}</strong> of{" "}
+        <strong className="text-slate-900">{pageCount}</strong>
       </span>
-      <Button
-        size="sm"
-        variant="secondary"
-        disabled={page >= pageCount}
-        onClick={() => onChange(page + 1)}
-      >
+      <Button size="sm" variant="secondary" disabled={page >= pageCount} onClick={() => onChange(page + 1)}>
         Next →
       </Button>
-    </div>
+    </nav>
   );
 }
-

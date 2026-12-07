@@ -1,11 +1,11 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { listDocumentsForOwner, getDownloadCounts } from "@/lib/documents/actions";
-import DocumentsManager, {
-  type OwnerDocumentRow,
-} from "@/components/listings/documents/DocumentsManager";
+import DocumentsManager, { type OwnerDocumentRow } from "@/components/listings/documents/DocumentsManager";
+import PageHeader from "@/components/account/PageHeader";
+import ListingTabs from "@/components/account/ListingTabs";
+import { notice } from "@/components/account/styles";
 
 export const dynamic = "force-dynamic";
 
@@ -72,23 +72,20 @@ export default async function ListingDocumentsPage({ params }: Props) {
   const isVisible = listing.status === "live" || listing.status === "under_offer";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <Link href="/account/listings" className="text-sm text-slate-500 hover:text-slate-800">
-        &larr; Back to my listings
-      </Link>
-
-      <h1 className="mt-3 text-2xl font-semibold text-slate-900">Documents</h1>
-      <p className="mt-1 text-sm text-slate-500">{title}</p>
+    <div className="max-w-4xl">
+      <PageHeader
+        back={{ href: "/account/listings", label: "My listings" }}
+        eyebrow={title}
+        title="Documents"
+        description="Share your LIM, record of title and reports with buyers."
+      />
+      <ListingTabs listingId={listing.id} />
 
       {!isVisible ? (
-        <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Buyers will see these documents once your listing is live.
-        </p>
+        <p className={notice.warning + " mb-6"}>Buyers will see these documents once your listing is live.</p>
       ) : null}
 
-      <div className="mt-6">
-        <DocumentsManager listingId={listing.id} documents={rows} />
-      </div>
+      <DocumentsManager listingId={listing.id} documents={rows} />
     </div>
   );
 }

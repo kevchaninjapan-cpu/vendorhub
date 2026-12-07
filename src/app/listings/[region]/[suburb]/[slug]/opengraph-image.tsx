@@ -6,6 +6,13 @@ export const alt = "VendorHub listing";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// Sunday colours (written out here because this image is drawn outside the website's CSS)
+const INK = "#1B1A33";
+const MUTED = "#615E80";
+const PURPLE = "#5B4BDB";
+const LAVENDER = "#F7F5FF";
+const PEACH = "#FF8A5B";
+
 // In Next.js 16, "params" arrives as a promise, so it has to be awaited.
 export default async function OG({
   params,
@@ -26,17 +33,33 @@ export default async function OG({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 60,
-          backgroundColor: "#0b0f17",
-          color: "#fff",
+          backgroundColor: LAVENDER,
+          color: INK,
           fontFamily: "system-ui, sans-serif",
         }}
       >
-        <div style={{ fontSize: 28, opacity: 0.85 }}>VendorHub</div>
+        {/* Logo: "Vendor" + purple "Hub" pill */}
+        <div style={{ display: "flex", alignItems: "center", fontSize: 34, fontWeight: 700 }}>
+          <div style={{ display: "flex" }}>Vendor</div>
+          <div
+            style={{
+              display: "flex",
+              marginLeft: 6,
+              padding: "2px 14px",
+              borderRadius: 12,
+              backgroundColor: PURPLE,
+              color: "#fff",
+            }}
+          >
+            Hub
+          </div>
+        </div>
+
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 56, fontWeight: 700, lineHeight: 1.1 }}>
+          <div style={{ fontSize: 58, fontWeight: 700, lineHeight: 1.1 }}>
             {listing?.headline ?? listing?.formatted_address ?? "Property listing"}
           </div>
-          <div style={{ marginTop: 16, fontSize: 32 }}>
+          <div style={{ marginTop: 18, fontSize: 40, fontWeight: 700, color: PURPLE }}>
             {listing
               ? priceLabel({
                   method: listing.method_of_sale,
@@ -47,11 +70,24 @@ export default async function OG({
                 })
               : "View on VendorHub"}
           </div>
-          <div style={{ marginTop: 12, fontSize: 26, opacity: 0.85 }}>
+          <div style={{ marginTop: 12, fontSize: 28, color: MUTED }}>
             {listing ? summaryLine(listing.bedrooms, listing.bathrooms, listing.parking) : ""}
           </div>
         </div>
-        <div style={{ fontSize: 22, opacity: 0.7 }}>{where}</div>
+
+        <div style={{ display: "flex", alignItems: "center", fontSize: 24, color: MUTED }}>
+          <div
+            style={{
+              display: "flex",
+              width: 14,
+              height: 14,
+              borderRadius: 7,
+              backgroundColor: PEACH,
+              marginRight: 12,
+            }}
+          />
+          <div style={{ display: "flex" }}>{where || "New Zealand"}</div>
+        </div>
       </div>
     ),
     { ...size }

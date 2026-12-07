@@ -8,7 +8,14 @@ import { buildSlots, formatNzDate, formatNzTime } from "@/lib/viewings/time";
 
 type Pending = { sessionId: string; slot: string | null } | null;
 
-const inputClass = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2";
+// Sunday styles
+const inputClass =
+  "mt-1.5 w-full rounded-xl border border-slate-200 bg-surface px-4 py-2.5 text-sm shadow-sm transition hover:border-slate-300 focus:border-sunday-purple focus:outline-none focus:ring-4 focus:ring-sunday-purple/15";
+const primaryBtn =
+  "inline-flex h-10 items-center rounded-full bg-sunday-purple px-5 text-sm font-bold text-white shadow-md transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60";
+const outlineBtn =
+  "inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:border-sunday-purple hover:text-sunday-purple";
+const slotBase = "rounded-full border px-4 py-2 text-xs font-bold transition";
 
 export default function BookViewings({
   sessions,
@@ -90,10 +97,14 @@ export default function BookViewings({
   return (
     <div className="space-y-3">
       {success ? (
-        <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>
+        <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200/70">
+          {success}
+        </p>
       ) : null}
       {error && !pending ? (
-        <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
+        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 ring-1 ring-inset ring-red-200/70">
+          {error}
+        </p>
       ) : null}
 
       <ul className="space-y-3">
@@ -111,32 +122,37 @@ export default function BookViewings({
           }).length;
 
           return (
-            <li key={s.id} className="rounded-xl border border-slate-200 p-4">
+            <li key={s.id} className="rounded-xl bg-slate-50 p-5 ring-1 ring-inset ring-slate-200/70">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-medium text-slate-900">{formatNzDate(s.starts_at)}</p>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                <p className="font-bold text-slate-900">{formatNzDate(s.starts_at)}</p>
+                <span
+                  className={
+                    "rounded-full px-2.5 py-1 text-xs font-bold " +
+                    (isPrivate ? "bg-sunday-peach-soft text-slate-800" : "bg-blue-50 text-sunday-purple")
+                  }
+                >
                   {isPrivate ? "Private viewing" : "Open home"}
                 </span>
               </div>
-              <p className="text-sm text-slate-600">
+              <p className="mt-0.5 text-sm text-slate-600">
                 {formatNzTime(s.starts_at)} &ndash; {formatNzTime(s.ends_at)}
                 {isPrivate ? ` \u00b7 ${s.slot_minutes}-minute slots` : ""}
               </p>
               {s.notes ? <p className="mt-1 text-xs text-slate-500">{s.notes}</p> : null}
 
-              <div className="mt-3">
+              <div className="mt-4">
                 {booking ? (
                   <div className="flex flex-wrap items-center gap-3 text-sm">
-                    <span className="font-medium text-emerald-700">
+                    <span className="rounded-full bg-emerald-50 px-3 py-1.5 font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200/70">
                       {booking.slot_starts_at
-                        ? `You're booked for ${formatNzTime(booking.slot_starts_at)}`
-                        : "You're attending"}
+                        ? `\u2713 You're booked for ${formatNzTime(booking.slot_starts_at)}`
+                        : "\u2713 You're attending"}
                     </span>
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => handleCancel(booking.id)}
-                      className="text-xs text-slate-500 underline hover:text-rose-600 disabled:opacity-50"
+                      className="text-xs font-semibold text-slate-500 underline underline-offset-2 hover:text-red-600 disabled:opacity-50"
                     >
                       Cancel booking
                     </button>
@@ -149,19 +165,23 @@ export default function BookViewings({
                       {slots.map((sl) => {
                         const t = new Date(sl.start).getTime();
                         const unavailable = taken.has(t) || t <= now;
-                        const selected = pending !== null && pending.sessionId === s.id && pending.slot === sl.start;
+                        const selected =
+                          pending !== null && pending.sessionId === s.id && pending.slot === sl.start;
                         return (
                           <button
                             key={sl.start}
                             type="button"
                             disabled={unavailable || busy}
+                            aria-pressed={selected}
                             onClick={() => start(s.id, sl.start)}
                             className={
-                              selected
-                                ? "rounded-lg border border-emerald-600 bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white"
+                              slotBase +
+                              " " +
+                              (selected
+                                ? "border-sunday-purple bg-sunday-purple text-white shadow-sm"
                                 : unavailable
-                                  ? "rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-300 line-through"
-                                  : "rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-emerald-600"
+                                  ? "border-slate-200 bg-transparent text-slate-300 line-through"
+                                  : "border-slate-200 bg-white text-slate-700 hover:border-sunday-purple hover:text-sunday-purple")
                             }
                           >
                             {formatNzTime(sl.start)}
@@ -174,16 +194,11 @@ export default function BookViewings({
                   <p className="text-sm text-slate-500">This open home is full.</p>
                 ) : (
                   <div className="flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => start(s.id, null)}
-                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-                    >
+                    <button type="button" disabled={busy} onClick={() => start(s.id, null)} className={primaryBtn}>
                       I&apos;ll attend
                     </button>
                     {spotsLeft != null ? (
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs font-semibold text-slate-500">
                         {spotsLeft} {spotsLeft === 1 ? "spot" : "spots"} left
                       </span>
                     ) : null}
@@ -192,13 +207,13 @@ export default function BookViewings({
               </div>
 
               {pending !== null && pending.sessionId === s.id ? (
-                <form onSubmit={handleBook} className="mt-4 space-y-3 rounded-lg bg-slate-50 p-4">
-                  <p className="text-sm font-medium text-slate-900">
+                <form onSubmit={handleBook} className="mt-4 space-y-4 rounded-xl bg-white p-5 shadow-sm">
+                  <p className="font-bold text-slate-900">
                     {pending.slot ? `Book ${formatNzTime(pending.slot)}` : "Confirm you'll attend"}
                   </p>
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block text-sm">
-                      <span className="font-medium text-slate-700">Your name</span>
+                      <span className="font-bold text-slate-700">Your name</span>
                       <input
                         required
                         maxLength={100}
@@ -208,7 +223,7 @@ export default function BookViewings({
                       />
                     </label>
                     <label className="block text-sm">
-                      <span className="font-medium text-slate-700">Phone</span>
+                      <span className="font-bold text-slate-700">Phone</span>
                       <input
                         type="tel"
                         required
@@ -222,14 +237,10 @@ export default function BookViewings({
                   <p className="text-xs text-slate-500">
                     Your name and phone number will be shared with the seller so they know who&apos;s coming.
                   </p>
-                  {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+                  {error ? <p className="text-sm font-semibold text-red-600">{error}</p> : null}
                   <div className="flex gap-2">
-                    <button
-                      type="submit"
-                      disabled={busy}
-                      className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-                    >
-                      {busy ? "Booking..." : "Confirm booking"}
+                    <button type="submit" disabled={busy} className={primaryBtn}>
+                      {busy ? "Booking…" : "Confirm booking"}
                     </button>
                     <button
                       type="button"
@@ -237,7 +248,7 @@ export default function BookViewings({
                         setPending(null);
                         setError(null);
                       }}
-                      className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700"
+                      className={outlineBtn}
                     >
                       Back
                     </button>

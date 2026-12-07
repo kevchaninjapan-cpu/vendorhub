@@ -13,15 +13,16 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         ref={ref}
         rows={rows}
         className={cn(
-          // Base
-          "w-full rounded-xl border border-border/60 bg-background px-3 py-2 text-sm text-foreground",
-          "placeholder:text-muted/70",
+          // Base: matches Input
+          "w-full rounded-xl border border-slate-200 bg-surface px-4 py-3 text-sm text-foreground shadow-sm transition",
+          "placeholder:text-slate-400",
           // Resize + spacing
           "min-h-[120px] resize-y leading-relaxed",
-          // Focus
-          "focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30",
+          // Hover + focus
+          "hover:border-slate-300",
+          "focus:outline-none focus:border-sunday-purple focus:ring-4 focus:ring-sunday-purple/15",
           // Disabled
-          "disabled:opacity-50 disabled:cursor-not-allowed",
+          "disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60",
           className
         )}
         {...props}

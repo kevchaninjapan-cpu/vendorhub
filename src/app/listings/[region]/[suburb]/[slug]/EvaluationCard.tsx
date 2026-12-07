@@ -4,6 +4,8 @@ import { createServerClient } from "@supabase/ssr";
 import { nzd } from "@/lib/marketplace/format";
 import type { PublicListing } from "@/types/marketplace-public";
 
+const card = "rounded-2xl p-6 shadow-md sm:p-8";
+
 export default async function EvaluationCard({
   listing,
 }: {
@@ -30,15 +32,16 @@ export default async function EvaluationCard({
 
   if (!user) {
     return (
-      <section className="rounded-md border bg-muted/30 p-4">
-        <h2 className="text-sm font-semibold">VendorHub e-valuation</h2>
-        <p className="mt-1 text-xs text-muted-foreground">
+      <section className={card + " bg-surface"}>
+        <p className="text-xs font-bold tracking-widest text-sunday-purple">E-VALUATION</p>
+        <h2 className="mt-2 text-xl">VendorHub e-valuation</h2>
+        <p className="mt-2 text-sm text-slate-600">
           Sign in to see our independent estimate of this property&apos;s value
           using council CV, sales comparables, and regional indices.
         </p>
         <Link
           href={`/signin?next=${encodeURIComponent(listingPath)}`}
-          className="mt-2 inline-block text-xs underline"
+          className="mt-4 inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-slate-900 transition hover:border-sunday-purple hover:text-sunday-purple"
         >
           Sign in to view
         </Link>
@@ -48,9 +51,10 @@ export default async function EvaluationCard({
 
   if (!listing.valuation_estimate) {
     return (
-      <section className="rounded-md border bg-muted/30 p-4">
-        <h2 className="text-sm font-semibold">VendorHub e-valuation</h2>
-        <p className="mt-1 text-xs text-muted-foreground">
+      <section className={card + " bg-surface"}>
+        <p className="text-xs font-bold tracking-widest text-sunday-purple">E-VALUATION</p>
+        <h2 className="mt-2 text-xl">VendorHub e-valuation</h2>
+        <p className="mt-2 text-sm text-slate-600">
           We don&apos;t yet have an independent estimate for this property.
         </p>
       </section>
@@ -67,17 +71,20 @@ export default async function EvaluationCard({
     : null;
 
   return (
-    <section className="rounded-md border bg-emerald-50/40 p-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-sm font-semibold">VendorHub e-valuation</h2>
+    <section className={card + " bg-sunday-mint"}>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold tracking-widest text-emerald-800">E-VALUATION</p>
+          <h2 className="mt-2 text-xl">VendorHub e-valuation</h2>
+        </div>
         {confPct != null && (
-          <span className="text-xs text-muted-foreground">
+          <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-700 shadow-sm">
             Confidence {confPct}%
           </span>
         )}
       </div>
-      <p className="mt-1 text-lg font-semibold">{range}</p>
-      <p className="mt-1 text-xs text-muted-foreground">
+      <p className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900">{range}</p>
+      <p className="mt-2 text-sm text-slate-700">
         Independent estimate from council CV, recent comparable sales, and the
         regional index. Not a registered valuation.
       </p>

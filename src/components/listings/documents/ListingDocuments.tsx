@@ -62,21 +62,32 @@ export default async function ListingDocuments({ listingId }: { listingId: strin
     Boolean(user) && !isOwner && !isVerified && docs.some((d) => d.visibility === "verified_buyers");
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-lg font-semibold text-slate-900">Property documents</h2>
-      <p className="mt-1 text-sm text-slate-500">
+    <section className="rounded-2xl bg-surface p-6 shadow-md sm:p-8">
+      <h2 className="text-xl">Property documents</h2>
+      <p className="mt-1 text-sm text-slate-600">
         Documents the seller has provided for this property.
       </p>
 
-      <ul className="mt-4 divide-y divide-slate-100">
+      <ul className="mt-5 space-y-2">
         {docs.map((d) => (
-          <li key={d.id} className="flex items-center justify-between gap-4 py-3">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-slate-900">{DOCUMENT_TYPE_LABELS[d.doc_type]}</p>
-              <p className="truncate text-xs text-slate-500">
-                {d.label || d.file_name}
-                {d.file_size ? ` - ${formatFileSize(d.file_size)}` : ""}
-              </p>
+          <li
+            key={d.id}
+            className="flex items-center justify-between gap-4 rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-inset ring-slate-200/70"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sunday-peach-soft text-lg"
+              >
+                📄
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-slate-900">{DOCUMENT_TYPE_LABELS[d.doc_type]}</p>
+                <p className="truncate text-xs text-slate-500">
+                  {d.label || d.file_name}
+                  {d.file_size ? ` · ${formatFileSize(d.file_size)}` : ""}
+                </p>
+              </div>
             </div>
             <DocumentDownloadButton documentId={d.id} access={accessFor(d.visibility)} />
           </li>
@@ -99,7 +110,10 @@ export default async function ListingDocuments({ listingId }: { listingId: strin
       {isOwner ? (
         <p className="mt-4 text-xs text-slate-500">
           This is your listing.{" "}
-          <Link href={`/account/listings/${listingId}/documents`} className="underline">
+          <Link
+            href={`/account/listings/${listingId}/documents`}
+            className="font-bold text-sunday-purple underline underline-offset-2"
+          >
             Manage documents
           </Link>
         </p>

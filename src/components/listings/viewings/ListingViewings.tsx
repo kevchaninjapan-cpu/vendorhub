@@ -37,11 +37,21 @@ export default async function ListingViewings({ listingId }: { listingId: string
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-lg font-semibold text-slate-900">Open homes &amp; viewings</h2>
-      <p className="mt-1 text-sm text-slate-500">All times are New Zealand time.</p>
+    <section className="rounded-2xl bg-surface p-6 shadow-md sm:p-8">
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sunday-mint text-lg"
+        >
+          🏡
+        </span>
+        <div>
+          <h2 className="text-xl">Open homes and viewings</h2>
+          <p className="mt-1 text-sm text-slate-600">All times are New Zealand time.</p>
+        </div>
+      </div>
 
-      <div className="mt-4">
+      <div className="mt-5">
         <BookViewings
           sessions={sessions}
           myBookings={myBookings}
@@ -54,8 +64,11 @@ export default async function ListingViewings({ listingId }: { listingId: string
       {isOwner ? (
         <p className="mt-4 text-xs text-slate-500">
           This is your listing.{" "}
-          <Link href={`/account/listings/${listingId}/viewings`} className="underline">
-            Manage open homes &amp; viewings
+          <Link
+            href={`/account/listings/${listingId}/viewings`}
+            className="font-bold text-sunday-purple underline underline-offset-2"
+          >
+            Manage open homes and viewings
           </Link>
         </p>
       ) : null}

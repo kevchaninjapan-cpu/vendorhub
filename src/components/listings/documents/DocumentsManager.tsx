@@ -25,6 +25,7 @@ import {
   type PublicListingDocument,
 } from "@/lib/documents/schema";
 import ReadyToBuyHint from "./ReadyToBuyHint";
+import { field, fileInput, inlineNotice, label, pillPrimary, pillSm } from "@/components/account/styles";
 
 export type OwnerDocumentRow = PublicListingDocument & { downloads: number };
 
@@ -43,7 +44,7 @@ export default function DocumentsManager({
   const router = useRouter();
   const [docType, setDocType] = useState<DocumentType>("lim");
   const [visibility, setVisibility] = useState<DocumentVisibility>("verified_buyers");
-  const [label, setLabel] = useState("");
+  const [docLabel, setDocLabel] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [inputKey, setInputKey] = useState(0);
   const [uploading, setUploading] = useState(false);
@@ -91,7 +92,7 @@ export default function DocumentsManager({
         file_name: file.name,
         file_size: file.size,
         mime_type: file.type,
-        label: label.trim() || undefined,
+        label: docLabel.trim() || undefined,
         file_path: signed.data.path,
       });
       if (!recorded.ok) throw new Error(recorded.error);
@@ -104,7 +105,7 @@ export default function DocumentsManager({
             : `${DOCUMENT_TYPE_LABELS[docType]} uploaded.`,
       });
       setFile(null);
-      setLabel("");
+      setDocLabel("");
       setInputKey((k) => k + 1);
       router.refresh();
     } catch (err) {
@@ -129,7 +130,6 @@ export default function DocumentsManager({
   async function handleDelete(doc: OwnerDocumentRow) {
     const name = doc.label || doc.file_name;
     if (!window.confirm(`Delete "${name}"? Buyers will no longer be able to download it.`)) return;
-
     setRowBusy(doc.id);
     setNotice(null);
     const res = await deleteDocument(doc.id);
@@ -147,7 +147,6 @@ export default function DocumentsManager({
     // the signed URL once it has been minted.
     const win = window.open("about:blank", "_blank");
     if (win) win.opener = null;
-
     const res = await requestDownload(id);
     if (!res.ok) {
       win?.close();
@@ -161,17 +160,14 @@ export default function DocumentsManager({
   return (
     <div className="space-y-8">
       <ReadyToBuyHint documents={documents} />
-      <form onSubmit={handleUpload} className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-semibold text-slate-900">Upload a document</h2>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">Document type</span>
-            <select
-              value={docType}
-              onChange={(e) => setDocType(e.target.value as DocumentType)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-            >
+      <form onSubmit={handleUpload} className="rounded-2xl bg-surface p-6 shadow-md sm:p-8">
+        <h2 className="text-xl">Upload a document</h2>
+
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <label className="block">
+            <span className={label}>Document type</span>
+            <select value={docType} onChange={(e) => setDocType(e.target.value as DocumentType)} className={field}>
               {DOCUMENT_TYPES.map((t) => (
                 <option key={t} value={t}>
                   {DOCUMENT_TYPE_LABELS[t]}
@@ -180,12 +176,12 @@ export default function DocumentsManager({
             </select>
           </label>
 
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">Who can download</span>
+          <label className="block">
+            <span className={label}>Who can download</span>
             <select
               value={visibility}
               onChange={(e) => setVisibility(e.target.value as DocumentVisibility)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+              className={field}
             >
               {DOCUMENT_VISIBILITIES.map((v) => (
                 <option key={v} value={v}>
@@ -193,102 +189,88 @@ export default function DocumentsManager({
                 </option>
               ))}
             </select>
-            <span className="mt-1 block text-xs text-slate-500">
-              {DOCUMENT_VISIBILITY_LABELS[visibility]}
-            </span>
+            <span className="mt-1.5 block text-xs text-slate-500">{DOCUMENT_VISIBILITY_LABELS[visibility]}</span>
           </label>
 
-          <label className="block text-sm sm:col-span-2">
-            <span className="font-medium text-slate-700">Label (optional)</span>
+          <label className="block sm:col-span-2">
+            <span className={label}>Label (optional)</span>
             <input
               type="text"
-              value={label}
+              value={docLabel}
               maxLength={200}
-              onChange={(e) => setLabel(e.target.value)}
+              onChange={(e) => setDocLabel(e.target.value)}
               placeholder="e.g. LIM - Auckland Council, Aug 2026"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+              className={field}
             />
           </label>
 
-          <label className="block text-sm sm:col-span-2">
-            <span className="font-medium text-slate-700">File</span>
+          <label className="block sm:col-span-2">
+            <span className={label}>File</span>
             <input
               key={inputKey}
               type="file"
               accept={ACCEPT}
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="mt-1 block w-full text-sm text-slate-700"
+              className={fileInput}
             />
-            <span className="mt-1 block text-xs text-slate-500">
-              PDF, JPG, PNG or Word. Up to 25 MB.
-            </span>
+            <span className="mt-1.5 block text-xs text-slate-500">PDF, JPG, PNG or Word. Up to 25 MB.</span>
           </label>
         </div>
 
         {willReplace && current ? (
-          <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            This will replace your current {DOCUMENT_TYPE_LABELS[docType]} (
-            {current.label || current.file_name}). Buyers only ever see the latest one.
+          <p className="mt-5 rounded-xl bg-sunday-butter px-4 py-3 text-sm text-slate-800">
+            This will replace your current {DOCUMENT_TYPE_LABELS[docType]} ({current.label || current.file_name}).
+            Buyers only ever see the latest one.
           </p>
         ) : null}
 
-        {notice ? (
-          <p
-            className={
-              notice.kind === "ok"
-                ? "mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-                : "mt-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700"
-            }
-          >
-            {notice.text}
-          </p>
-        ) : null}
+        {notice ? <p className={inlineNotice(notice.kind) + " mt-5"}>{notice.text}</p> : null}
 
-        <button
-          type="submit"
-          disabled={uploading || !file}
-          className="mt-4 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-        >
-          {uploading ? "Uploading..." : willReplace ? "Replace document" : "Upload document"}
-        </button>
+        <div className="mt-6 border-t border-slate-200/70 pt-5">
+          <button type="submit" disabled={uploading || !file} className={pillPrimary}>
+            {uploading ? "Uploading…" : willReplace ? "Replace document" : "Upload document"}
+          </button>
+        </div>
       </form>
 
       <section>
-        <h2 className="text-base font-semibold text-slate-900">Your documents</h2>
-
+        <h2 className="text-xl">Your documents</h2>
         {documents.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-3 rounded-2xl bg-slate-50 p-6 text-sm text-slate-600">
             No documents yet. A LIM and record of title are the two buyers ask for first.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
+          <ul className="mt-4 space-y-3">
             {documents.map((d) => (
               <li
                 key={d.id}
-                className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-4 rounded-2xl bg-surface p-5 shadow-md sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-900">
-                    {DOCUMENT_TYPE_LABELS[d.doc_type]}
-                  </p>
-                  <p className="truncate text-xs text-slate-500">
-                    {d.label || d.file_name}
-                    {d.file_size ? ` - ${formatFileSize(d.file_size)}` : ""}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {d.downloads === 1
-                      ? "1 buyer has downloaded this"
-                      : `${d.downloads} buyers have downloaded this`}
-                  </p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sunday-peach-soft text-lg"
+                  >
+                    📄
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-bold text-slate-900">{DOCUMENT_TYPE_LABELS[d.doc_type]}</p>
+                    <p className="truncate text-xs text-slate-500">
+                      {d.label || d.file_name}
+                      {d.file_size ? ` · ${formatFileSize(d.file_size)}` : ""}
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-sunday-purple">
+                      {d.downloads === 1 ? "1 buyer has downloaded this" : `${d.downloads} buyers have downloaded this`}
+                    </p>
+                  </div>
                 </div>
-
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <select
                     aria-label="Who can download"
                     value={d.visibility}
                     disabled={rowBusy === d.id}
                     onChange={(e) => handleVisibility(d.id, e.target.value as DocumentVisibility)}
-                    className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+                    className="h-8 rounded-full border border-slate-200 bg-surface px-3 text-xs font-semibold text-slate-700 transition hover:border-slate-300 focus:border-sunday-purple focus:outline-none focus:ring-4 focus:ring-sunday-purple/15 disabled:opacity-60"
                   >
                     {DOCUMENT_VISIBILITIES.map((v) => (
                       <option key={v} value={v}>
@@ -296,20 +278,14 @@ export default function DocumentsManager({
                       </option>
                     ))}
                   </select>
-
-                  <button
-                    type="button"
-                    onClick={() => handleView(d.id)}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                  >
+                  <button type="button" onClick={() => handleView(d.id)} className={pillSm.outline}>
                     View
                   </button>
-
                   <button
                     type="button"
                     onClick={() => handleDelete(d)}
                     disabled={rowBusy === d.id}
-                    className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                    className={pillSm.danger}
                   >
                     Delete
                   </button>

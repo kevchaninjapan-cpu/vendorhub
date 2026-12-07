@@ -4,7 +4,8 @@ import { cn } from "@/lib/cn";
 
 /**
  * Minimal, dependency-light UI primitives.
- * Safe "barrel" to satisfy imports like: `import { Card, Button } from "@/components/ui"`.
+ * Safe "barrel" to satisfy imports like: import { Card, Button } from "@/components/ui".
+ * Styled to match the Sunday theme and the components in button.tsx, card.tsx and badge.tsx.
  */
 
 export function Button(
@@ -14,16 +15,18 @@ export function Button(
 
   const variantClass =
     variant === "outline"
-      ? "border border-slate-300 bg-white text-slate-900 hover:bg-slate-50"
+      ? "border border-slate-200 bg-white text-slate-900 shadow-sm hover:border-sunday-purple hover:text-sunday-purple"
       : variant === "ghost"
-      ? "bg-transparent text-slate-900 hover:bg-slate-100"
-      : "bg-blue-600 text-white hover:bg-blue-700";
+        ? "bg-transparent text-slate-700 hover:bg-slate-100 hover:text-sunday-purple"
+        : "bg-sunday-purple text-white shadow-md hover:bg-blue-700 hover:shadow-xl";
 
   return (
     <button
       {...rest}
       className={cn(
-        "inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition",
+        "inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-bold transition-all",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunday-purple focus-visible:ring-offset-2",
+        "disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98]",
         variantClass,
         className
       )}
@@ -37,7 +40,7 @@ export function Badge(props: React.HTMLAttributes<HTMLSpanElement>) {
     <span
       {...rest}
       className={cn(
-        "inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700",
+        "inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-sunday-purple ring-1 ring-inset ring-blue-200/70",
         className
       )}
     />
@@ -46,7 +49,7 @@ export function Badge(props: React.HTMLAttributes<HTMLSpanElement>) {
 
 export function Card(props: React.HTMLAttributes<HTMLDivElement>) {
   const { className, ...rest } = props;
-  return <div {...rest} className={cn("rounded-2xl border border-slate-200 bg-white", className)} />;
+  return <div {...rest} className={cn("rounded-2xl bg-surface shadow-md", className)} />;
 }
 
 export function CardHeader(props: React.HTMLAttributes<HTMLDivElement>) {
@@ -56,12 +59,12 @@ export function CardHeader(props: React.HTMLAttributes<HTMLDivElement>) {
 
 export function CardTitle(props: React.HTMLAttributes<HTMLHeadingElement>) {
   const { className, ...rest } = props;
-  return <h3 {...rest} className={cn("text-lg font-semibold", className)} />;
+  return <h3 {...rest} className={cn("text-lg font-bold", className)} />;
 }
 
 export function CardDescription(props: React.HTMLAttributes<HTMLParagraphElement>) {
   const { className, ...rest } = props;
-  return <p {...rest} className={cn("text-sm text-slate-900", className)} />;
+  return <p {...rest} className={cn("text-sm text-slate-600", className)} />;
 }
 
 export function CardContent(props: React.HTMLAttributes<HTMLDivElement>) {

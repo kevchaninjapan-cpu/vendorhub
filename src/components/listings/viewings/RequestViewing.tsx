@@ -21,7 +21,16 @@ import {
 import { formatNzRange, nzToday } from "@/lib/viewings/time";
 import MessageThread from "./MessageThread";
 
-const inputClass = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2";
+// Sunday styles
+const inputClass =
+  "mt-1.5 w-full rounded-xl border border-slate-200 bg-surface px-4 py-2.5 text-sm shadow-sm transition hover:border-slate-300 focus:border-sunday-purple focus:outline-none focus:ring-4 focus:ring-sunday-purple/15";
+const labelText = "font-bold text-slate-700";
+const primaryBtn =
+  "inline-flex h-10 items-center rounded-full bg-sunday-purple px-5 text-sm font-bold text-white shadow-md transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60";
+const outlineBtn =
+  "inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:border-sunday-purple hover:text-sunday-purple";
+const textLink =
+  "text-xs font-semibold text-slate-500 underline underline-offset-2 hover:text-red-600 disabled:opacity-50";
 
 export default function RequestViewing({
   listingId,
@@ -165,68 +174,63 @@ export default function RequestViewing({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 className="text-lg font-semibold text-slate-900">Private viewing</h2>
+    <section className="rounded-2xl bg-surface p-6 shadow-md sm:p-8">
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sunday-peach-soft text-lg"
+        >
+          🗓️
+        </span>
+        <h2 className="pt-1 text-xl">Private viewing</h2>
+      </div>
 
       {success ? (
-        <p className="mt-3 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</p>
+        <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200/70">
+          {success}
+        </p>
       ) : null}
       {error && !showForm ? (
-        <p className="mt-3 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
+        <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 ring-1 ring-inset ring-red-200/70">
+          {error}
+        </p>
       ) : null}
 
       {r && isOpen ? (
-        <div className="mt-3 rounded-xl border border-slate-200 p-4 text-sm">
+        <div className="mt-4 rounded-xl bg-slate-50 p-5 text-sm ring-1 ring-inset ring-slate-200/70">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-medium text-slate-900">Your request</span>
-            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">
+            <span className="font-bold text-slate-900">Your request</span>
+            <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 ring-1 ring-inset ring-amber-200/70">
               {REQUEST_STATUS_LABELS[r.status]}
             </span>
           </div>
           <p className="mt-1 text-slate-600">{describeAvailability(r)}</p>
 
           {r.status === "proposed" && r.proposed_starts_at && r.proposed_ends_at ? (
-            <div className="mt-3 rounded-lg bg-amber-50 p-3">
-              <p className="text-amber-900">
+            <div className="mt-4 rounded-xl bg-sunday-butter p-4">
+              <p className="text-slate-800">
                 The seller suggested <strong>{formatNzRange(r.proposed_starts_at, r.proposed_ends_at)}</strong>.
               </p>
-              <button
-                type="button"
-                onClick={handleAccept}
-                disabled={busy}
-                className="mt-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-              >
-                {busy ? "Booking..." : "Accept this time"}
+              <button type="button" onClick={handleAccept} disabled={busy} className={primaryBtn + " mt-3"}>
+                {busy ? "Booking…" : "Accept this time"}
               </button>
-              <p className="mt-2 text-xs text-amber-800">
-                Doesn&apos;t suit? Reply in the messages below.
-              </p>
+              <p className="mt-2 text-xs text-slate-600">Doesn&apos;t suit? Reply in the messages below.</p>
             </div>
           ) : null}
 
-          <button
-            type="button"
-            onClick={handleWithdraw}
-            disabled={busy}
-            className="mt-3 text-xs text-slate-500 underline hover:text-rose-600 disabled:opacity-50"
-          >
+          <button type="button" onClick={handleWithdraw} disabled={busy} className={textLink + " mt-4"}>
             Withdraw request
           </button>
         </div>
       ) : null}
 
       {r && upcoming && r.proposed_starts_at && r.proposed_ends_at ? (
-        <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm">
+        <div className="mt-4 rounded-xl bg-emerald-50 p-5 text-sm ring-1 ring-inset ring-emerald-200/70">
           <p className="text-emerald-900">
             Your private viewing is confirmed for{" "}
             <strong>{formatNzRange(r.proposed_starts_at, r.proposed_ends_at)}</strong>.
           </p>
-          <button
-            type="button"
-            onClick={handleCancelBooking}
-            disabled={busy}
-            className="mt-2 text-xs text-slate-600 underline hover:text-rose-600 disabled:opacity-50"
-          >
+          <button type="button" onClick={handleCancelBooking} disabled={busy} className={textLink + " mt-2"}>
             Cancel viewing
           </button>
         </div>
@@ -234,10 +238,10 @@ export default function RequestViewing({
 
       {!isOpen && state.accepts ? (
         showForm ? (
-          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
+          <form onSubmit={handleSubmit} className="mt-5 space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm">
-                <span className="font-medium text-slate-700">From</span>
+                <span className={labelText}>From</span>
                 <input
                   type="date"
                   required
@@ -248,7 +252,7 @@ export default function RequestViewing({
                 />
               </label>
               <label className="block text-sm">
-                <span className="font-medium text-slate-700">To</span>
+                <span className={labelText}>To</span>
                 <input
                   type="date"
                   required
@@ -262,8 +266,8 @@ export default function RequestViewing({
             </div>
 
             <div>
-              <p className="text-sm font-medium text-slate-700">Days you&apos;re free</p>
-              <div className="mt-1 flex flex-wrap gap-2">
+              <p className={"text-sm " + labelText}>Days you&apos;re free</p>
+              <div className="mt-2 flex flex-wrap gap-2">
                 {DAY_LABELS.map((label, i) => {
                   const d = i + 1;
                   const on = days.includes(d);
@@ -271,11 +275,13 @@ export default function RequestViewing({
                     <button
                       key={label}
                       type="button"
+                      aria-pressed={on}
                       onClick={() => toggleDay(d)}
                       className={
-                        on
-                          ? "rounded-lg border border-emerald-600 bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white"
-                          : "rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-emerald-600"
+                        "rounded-full border px-4 py-2 text-xs font-bold transition " +
+                        (on
+                          ? "border-sunday-purple bg-sunday-purple text-white shadow-sm"
+                          : "border-slate-200 bg-white text-slate-700 hover:border-sunday-purple hover:text-sunday-purple")
                       }
                     >
                       {label}
@@ -285,9 +291,9 @@ export default function RequestViewing({
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm">
-                <span className="font-medium text-slate-700">Earliest</span>
+                <span className={labelText}>Earliest</span>
                 <input
                   type="time"
                   required
@@ -298,7 +304,7 @@ export default function RequestViewing({
                 />
               </label>
               <label className="block text-sm">
-                <span className="font-medium text-slate-700">Latest</span>
+                <span className={labelText}>Latest</span>
                 <input
                   type="time"
                   required
@@ -311,23 +317,29 @@ export default function RequestViewing({
             </div>
 
             <label className="block text-sm">
-              <span className="font-medium text-slate-700">Note for the seller (optional)</span>
+              <span className={labelText}>Note for the seller (optional)</span>
               <textarea
                 rows={2}
                 maxLength={500}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className={inputClass}
+                className={inputClass + " resize-y"}
               />
             </label>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm">
-                <span className="font-medium text-slate-700">Your name</span>
-                <input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+                <span className={labelText}>Your name</span>
+                <input
+                  required
+                  maxLength={100}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={inputClass}
+                />
               </label>
               <label className="block text-sm">
-                <span className="font-medium text-slate-700">Phone</span>
+                <span className={labelText}>Phone</span>
                 <input
                   type="tel"
                   required
@@ -342,15 +354,11 @@ export default function RequestViewing({
             <p className="text-xs text-slate-500">
               Your name and phone number will be shared with the seller. All times are New Zealand time.
             </p>
-            {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+            {error ? <p className="text-sm font-semibold text-red-600">{error}</p> : null}
 
             <div className="flex gap-2">
-              <button
-                type="submit"
-                disabled={busy}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-              >
-                {busy ? "Sending..." : "Send request"}
+              <button type="submit" disabled={busy} className={primaryBtn}>
+                {busy ? "Sending…" : "Send request"}
               </button>
               <button
                 type="button"
@@ -358,25 +366,21 @@ export default function RequestViewing({
                   setShowForm(false);
                   setError(null);
                 }}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700"
+                className={outlineBtn}
               >
                 Back
               </button>
             </div>
           </form>
         ) : (
-          <div className="mt-3">
+          <div className="mt-4">
             {r && r.status === "declined" ? (
               <p className="mb-2 text-sm text-slate-500">Your last request was declined.</p>
             ) : null}
             <p className="text-sm text-slate-600">
               Can&apos;t make the listed times? Tell the seller when you&apos;re free.
             </p>
-            <button
-              type="button"
-              onClick={openForm}
-              className="mt-3 rounded-lg border border-emerald-600 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
-            >
+            <button type="button" onClick={openForm} className={outlineBtn + " mt-4"}>
               Request a private viewing
             </button>
           </div>

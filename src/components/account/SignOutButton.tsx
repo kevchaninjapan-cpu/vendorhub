@@ -1,21 +1,26 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { pillOutline } from "./styles";
 
 export default function SignOutButton() {
   const router = useRouter();
+  const [busy, setBusy] = useState(false);
 
   const handleSignOut = async () => {
-    await fetch("/api/auth/sign-out", { method: "POST" });
-    router.push("/");
+    setBusy(true);
+    try {
+      await fetch("/api/auth/sign-out", { method: "POST" });
+      router.push("/");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <button
-      onClick={handleSignOut}
-      className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-    >
-      Sign out
+    <button type="button" onClick={handleSignOut} disabled={busy} className={pillOutline}>
+      {busy ? "Signing out…" : "Sign out"}
     </button>
   );
 }

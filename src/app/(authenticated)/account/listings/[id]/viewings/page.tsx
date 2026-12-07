@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
@@ -6,6 +5,9 @@ import { listSessionsForOwner } from "@/lib/viewings/actions";
 import { listRequestsForOwner } from "@/lib/viewings/requests";
 import ViewingsManager from "@/components/listings/viewings/ViewingsManager";
 import RequestsManager from "@/components/listings/viewings/RequestsManager";
+import PageHeader from "@/components/account/PageHeader";
+import ListingTabs from "@/components/account/ListingTabs";
+import { notice } from "@/components/account/styles";
 
 export const dynamic = "force-dynamic";
 
@@ -45,35 +47,25 @@ export default async function ListingViewingsPage({ params }: Props) {
   if (!listing || listing.member_id !== user.id) notFound();
 
   const [sessions, requests] = await Promise.all([listSessionsForOwner(id), listRequestsForOwner(id)]);
+
   const title = listing.headline ?? listing.formatted_address ?? "Your listing";
   const isVisible = listing.status === "live" || listing.status === "under_offer";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <Link href="/account/listings" className="text-slate-500 hover:text-slate-800">
-          &larr; Back to my listings
-        </Link>
-        <span className="flex gap-4">
-          <Link href={`/account/listings/${id}/insights`} className="text-slate-500 hover:text-slate-800">
-            Insights
-          </Link>
-          <Link href={`/account/listings/${id}/documents`} className="text-slate-500 hover:text-slate-800">
-            Documents &rarr;
-          </Link>
-        </span>
-      </div>
-
-      <h1 className="mt-3 text-2xl font-semibold text-slate-900">Open homes &amp; viewings</h1>
-      <p className="mt-1 text-sm text-slate-500">{title}</p>
+    <div className="max-w-4xl">
+      <PageHeader
+        back={{ href: "/account/listings", label: "My listings" }}
+        eyebrow={title}
+        title="Open homes and viewings"
+        description="Set open home times and reply to private viewing requests."
+      />
+      <ListingTabs listingId={listing.id} />
 
       {!isVisible ? (
-        <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Buyers can book and send requests once your listing is live.
-        </p>
+        <p className={notice.warning + " mb-6"}>Buyers can book and send requests once your listing is live.</p>
       ) : null}
 
-      <div className="mt-6 space-y-8">
+      <div className="space-y-8">
         <RequestsManager
           listingId={listing.id}
           sellerId={user.id}

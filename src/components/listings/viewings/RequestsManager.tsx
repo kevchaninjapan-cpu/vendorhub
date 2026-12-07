@@ -20,10 +20,9 @@ import {
 } from "@/lib/viewings/request-schema";
 import { formatNzRange, nzToday } from "@/lib/viewings/time";
 import MessageThread from "./MessageThread";
+import { choice, field, inlineNotice, label, pillDanger, pillPrimary, textLink } from "@/components/account/styles";
 
 type Notice = { kind: "ok" | "error"; text: string } | null;
-
-const inputClass = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2";
 
 export default function RequestsManager({
   listingId,
@@ -59,35 +58,38 @@ export default function RequestsManager({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-slate-900">Viewing requests</h2>
-        <label className="flex items-center gap-2 text-sm text-slate-700">
-          <input type="checkbox" checked={enabled} disabled={toggling} onChange={toggle} />
-          Accept private viewing requests
+    <section className="rounded-2xl bg-surface p-6 shadow-md sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-xl">Viewing requests</h2>
+
+        {/* On/off switch */}
+        <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold text-slate-700">
+          <span>Accept private viewing requests</span>
+          <span className="relative inline-flex">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={enabled}
+              disabled={toggling}
+              onChange={toggle}
+              className="peer sr-only"
+            />
+            <span className="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-sunday-purple peer-focus-visible:ring-4 peer-focus-visible:ring-sunday-purple/30 peer-disabled:opacity-60" />
+            <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
+          </span>
         </label>
       </div>
-      <p className="mt-1 text-xs text-slate-500">
-        Buyers tell you the days and times they&apos;re free. Confirm a time inside their window and it&apos;s
-        booked straight away; suggest one outside it and they&apos;ll need to accept.
+      <p className="mt-2 text-sm text-slate-600">
+        Buyers tell you the days and times they&apos;re free. Confirm a time inside their window and it&apos;s booked
+        straight away; suggest one outside it and they&apos;ll need to accept.
       </p>
 
-      {notice ? (
-        <p
-          className={
-            notice.kind === "ok"
-              ? "mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-              : "mt-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700"
-          }
-        >
-          {notice.text}
-        </p>
-      ) : null}
+      {notice ? <p className={inlineNotice(notice.kind) + " mt-5"}>{notice.text}</p> : null}
 
       {open.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-500">No open requests.</p>
+        <p className="mt-5 rounded-xl bg-slate-50 p-5 text-sm text-slate-500">No open requests.</p>
       ) : (
-        <ul className="mt-4 space-y-4">
+        <ul className="mt-5 space-y-4">
           {open.map((r) => (
             <RequestCard key={r.id} request={r} sellerId={sellerId} onNotice={setNotice} />
           ))}
@@ -95,23 +97,21 @@ export default function RequestsManager({
       )}
 
       {earlier.length > 0 ? (
-        <details className="mt-6">
-          <summary className="cursor-pointer text-sm font-medium text-slate-700">
-            Earlier requests ({earlier.length})
+        <details className="group mt-6">
+          <summary className="cursor-pointer list-none text-sm font-bold text-slate-700 hover:text-sunday-purple">
+            <span className="inline-block transition group-open:rotate-90">›</span> Earlier requests ({earlier.length})
           </summary>
           <ul className="mt-3 space-y-3">
             {earlier.map((r) => (
-              <li key={r.id} className="rounded-xl border border-slate-200 p-4 text-sm">
+              <li key={r.id} className="rounded-xl bg-slate-50 p-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-medium text-slate-900">{r.buyer_name}</span>
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                  <span className="font-bold text-slate-900">{r.buyer_name}</span>
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-slate-600 ring-1 ring-inset ring-slate-200">
                     {REQUEST_STATUS_LABELS[r.status]}
                   </span>
                 </div>
                 {r.status === "confirmed" && r.proposed_starts_at && r.proposed_ends_at ? (
-                  <p className="mt-1 text-xs text-slate-600">
-                    {formatNzRange(r.proposed_starts_at, r.proposed_ends_at)}
-                  </p>
+                  <p className="mt-1 text-xs text-slate-600">{formatNzRange(r.proposed_starts_at, r.proposed_ends_at)}</p>
                 ) : (
                   <p className="mt-1 text-xs text-slate-500">{describeAvailability(r)}</p>
                 )}
@@ -137,6 +137,7 @@ function RequestCard({
   const router = useRouter();
   const today = nzToday();
   const dates = useMemo(() => matchingDates(r, today), [r, today]);
+
   const [date, setDate] = useState(dates[0] ?? "");
   const [time, setTime] = useState(r.time_from.slice(0, 5));
   const [minutes, setMinutes] = useState(30);
@@ -175,10 +176,7 @@ function RequestCard({
   }
 
   async function handleDecline() {
-    const reason = window.prompt(
-      `Decline ${r.buyer_name}'s request? You can add a short message for them (optional).`,
-      ""
-    );
+    const reason = window.prompt(`Decline ${r.buyer_name}'s request? You can add a short message for them (optional).`, "");
     if (reason === null) return;
     setBusy(true);
     onNotice(null);
@@ -193,68 +191,59 @@ function RequestCard({
   }
 
   return (
-    <li className="rounded-xl border border-slate-200 p-4">
+    <li className="rounded-2xl bg-slate-50 p-5 ring-1 ring-inset ring-slate-200/70">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-medium text-slate-900">{r.buyer_name}</p>
-          <a href={`tel:${r.buyer_phone.replace(/\s+/g, "")}`} className="text-sm text-emerald-700 underline">
+          <p className="font-bold text-slate-900">{r.buyer_name}</p>
+          <a href={`tel:${r.buyer_phone.replace(/\s+/g, "")}`} className={textLink + " text-sm"}>
             {r.buyer_phone}
           </a>
         </div>
-        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">
+        <span className="rounded-full bg-sunday-peach px-2.5 py-1 text-xs font-bold text-sunday-ink">
           {REQUEST_STATUS_LABELS[r.status]}
         </span>
       </div>
 
-      <p className="mt-2 text-sm text-slate-700">
-        <span className="font-medium">Available:</span> {describeAvailability(r)}
+      <p className="mt-3 text-sm text-slate-700">
+        <span className="font-bold">Available:</span> {describeAvailability(r)}
       </p>
-      {r.note ? <p className="mt-1 text-sm text-slate-600">&ldquo;{r.note}&rdquo;</p> : null}
+      {r.note ? <p className="mt-1 text-sm italic text-slate-600">&ldquo;{r.note}&rdquo;</p> : null}
 
       {r.status === "proposed" && r.proposed_starts_at && r.proposed_ends_at ? (
-        <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          You suggested {formatNzRange(r.proposed_starts_at, r.proposed_ends_at)}. Waiting for the buyer to accept.
-          You can suggest a different time below.
+        <p className="mt-3 rounded-xl bg-sunday-butter px-4 py-3 text-sm text-slate-800">
+          You suggested {formatNzRange(r.proposed_starts_at, r.proposed_ends_at)}. Waiting for the buyer to accept. You
+          can suggest a different time below.
         </p>
       ) : null}
 
-      <div className="mt-3">
-        <p className="text-xs font-medium text-slate-700">Days that suit the buyer</p>
+      <div className="mt-4 rounded-xl bg-white p-4 shadow-sm">
+        <p className="text-sm font-bold text-slate-900">Days that suit the buyer</p>
         {dates.length > 0 ? (
-          <div className="mt-1 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap gap-2">
             {dates.map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDate(d)}
-                className={
-                  d === date
-                    ? "rounded-lg border border-emerald-600 bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white"
-                    : "rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-emerald-600"
-                }
-              >
+              <button key={d} type="button" aria-pressed={d === date} onClick={() => setDate(d)} className={choice(d === date)}>
                 {formatDateOnly(d)}
               </button>
             ))}
           </div>
         ) : (
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-sm text-slate-500">
             None of the buyer&apos;s days are left. Pick another date below to suggest one.
           </p>
         )}
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">Date</span>
-            <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <label className="block">
+            <span className={label}>Date</span>
+            <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className={field} />
           </label>
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">Start</span>
-            <input type="time" step={300} value={time} onChange={(e) => setTime(e.target.value)} className={inputClass} />
+          <label className="block">
+            <span className={label}>Start</span>
+            <input type="time" step={300} value={time} onChange={(e) => setTime(e.target.value)} className={field} />
           </label>
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">Length</span>
-            <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className={inputClass}>
+          <label className="block">
+            <span className={label}>Length</span>
+            <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className={field}>
               {REQUEST_LENGTH_OPTIONS.map((m) => (
                 <option key={m} value={m}>
                   {m} minutes
@@ -265,28 +254,23 @@ function RequestCard({
         </div>
 
         {date && time ? (
-          <p className={inside ? "mt-2 text-xs text-emerald-700" : "mt-2 text-xs text-amber-700"}>
+          <p
+            className={
+              "mt-3 rounded-xl px-3 py-2 text-xs font-bold " +
+              (inside ? "bg-emerald-50 text-emerald-700" : "bg-sunday-butter text-slate-800")
+            }
+          >
             {inside
-              ? "Inside the buyer's availability, so it will be booked straight away."
+              ? "✓ Inside the buyer's availability, so it will be booked straight away."
               : "Outside the buyer's availability, so they'll need to accept it first."}
           </p>
         ) : null}
 
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleConfirm}
-            disabled={busy || !date || !time}
-            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-          >
-            {busy ? "Saving..." : inside ? "Confirm viewing" : "Suggest this time"}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" onClick={handleConfirm} disabled={busy || !date || !time} className={pillPrimary}>
+            {busy ? "Saving…" : inside ? "Confirm viewing" : "Suggest this time"}
           </button>
-          <button
-            type="button"
-            onClick={handleDecline}
-            disabled={busy}
-            className="rounded-lg border border-rose-200 px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50"
-          >
+          <button type="button" onClick={handleDecline} disabled={busy} className={pillDanger}>
             Decline
           </button>
         </div>

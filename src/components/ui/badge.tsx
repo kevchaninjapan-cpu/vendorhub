@@ -10,6 +10,7 @@ export type BadgeVariant =
   | "purple"
   | "neutral";
 
+// Sunday: soft pastel pills. Status colours (success, warning) stay as they are.
 export function Badge({
   variant = "subtle",
   className,
@@ -18,19 +19,13 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset",
-        variant === "default" &&
-          "bg-primary/10 text-foreground ring-primary/20",
-        variant === "subtle" &&
-          "bg-surface-2 text-foreground/80 ring-border/50",
-        variant === "success" &&
-          "bg-emerald-50 text-emerald-700 ring-emerald-200/70",
-        variant === "warning" &&
-          "bg-amber-50 text-amber-700 ring-amber-200/70",
-        variant === "purple" &&
-          "bg-purple-50 text-purple-700 ring-purple-200/70",
-        variant === "neutral" &&
-          "bg-zinc-50 text-zinc-700 ring-zinc-200/70",
+        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset",
+        variant === "default" && "bg-blue-50 text-sunday-purple ring-blue-200/70",
+        variant === "subtle" && "bg-surface-2 text-slate-700 ring-slate-200/70",
+        variant === "success" && "bg-emerald-50 text-emerald-700 ring-emerald-200/70",
+        variant === "warning" && "bg-amber-50 text-amber-700 ring-amber-200/70",
+        variant === "purple" && "bg-blue-50 text-blue-700 ring-blue-200/70",
+        variant === "neutral" && "bg-slate-50 text-slate-700 ring-slate-200/70",
         className
       )}
       {...props}

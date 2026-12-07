@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { removeSavedListing } from "@/lib/saved/actions";
+import { pillSm } from "@/components/account/styles";
 
 export default function RemoveSavedButton({ listingId }: { listingId: string }) {
   const router = useRouter();
@@ -22,16 +23,11 @@ export default function RemoveSavedButton({ listingId }: { listingId: string }) 
   }
 
   return (
-    <div className="flex flex-col items-end">
-      <button
-        type="button"
-        onClick={handleClick}
-        disabled={busy}
-        className="text-xs text-slate-500 underline hover:text-rose-600 disabled:opacity-50"
-      >
-        {busy ? "Removing\u2026" : "Remove"}
+    <div className="flex shrink-0 flex-col items-end">
+      <button type="button" onClick={handleClick} disabled={busy} className={pillSm.outline}>
+        {busy ? "Removing\u2026" : "♥ Remove"}
       </button>
-      {error ? <p className="mt-1 text-xs text-rose-600">{error}</p> : null}
+      {error ? <p className="mt-1 text-xs font-semibold text-red-600">{error}</p> : null}
     </div>
   );
 }

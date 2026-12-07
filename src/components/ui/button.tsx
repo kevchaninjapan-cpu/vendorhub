@@ -32,26 +32,30 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
   },
   ref
 ) {
+  // Sunday: pill shape, bold text, soft lift on hover
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-all " +
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 " +
+    "inline-flex items-center justify-center gap-2 rounded-full font-bold transition-all " +
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
     "disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98]";
 
   const sizes: Record<Size, string> = {
-    sm: "h-8 px-3 text-xs",
-    md: "h-10 px-4 text-sm",
-    lg: "h-12 px-6 text-base",
+    sm: "h-8 px-4 text-xs",
+    md: "h-10 px-5 text-sm",
+    lg: "h-12 px-7 text-base",
   };
 
   const variants: Record<Variant, string> = {
+    // Main action: Sunday purple
     primary:
-      "bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 " +
-      "focus-visible:ring-emerald-600",
+      "bg-sunday-purple text-white shadow-md hover:bg-blue-700 hover:shadow-xl " +
+      "focus-visible:ring-sunday-purple",
+    // Second action: white pill with lavender outline
     secondary:
-      "border border-slate-300 bg-white text-slate-900 shadow-sm " +
-      "hover:bg-slate-50 focus-visible:ring-slate-400",
+      "border border-slate-200 bg-white text-slate-900 shadow-sm " +
+      "hover:border-sunday-purple hover:text-sunday-purple focus-visible:ring-sunday-purple",
     ghost:
-      "text-slate-700 hover:bg-slate-100 focus-visible:ring-slate-400",
+      "text-slate-700 hover:bg-slate-100 hover:text-sunday-purple focus-visible:ring-sunday-purple",
+    // Status colours stay as they are, so warnings and success still read clearly
     destructive:
       "bg-red-600 text-white shadow-sm hover:bg-red-700 " +
       "focus-visible:ring-red-600",

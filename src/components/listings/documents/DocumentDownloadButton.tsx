@@ -7,8 +7,11 @@ import { requestDownload } from "@/lib/documents/actions";
 
 export type DownloadAccess = "download" | "signin" | "verify";
 
-const linkClass =
-  "rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50";
+// Sunday pill styles
+const outlinePill =
+  "inline-flex h-9 shrink-0 items-center rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 transition hover:border-sunday-purple hover:text-sunday-purple";
+const solidPill =
+  "inline-flex h-9 shrink-0 items-center rounded-full bg-sunday-purple px-4 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60";
 
 export default function DocumentDownloadButton({
   documentId,
@@ -23,7 +26,7 @@ export default function DocumentDownloadButton({
 
   if (access === "signin") {
     return (
-      <Link href={`/signin?redirect=${encodeURIComponent(pathname)}`} className={linkClass}>
+      <Link href={`/signin?redirect=${encodeURIComponent(pathname)}`} className={outlinePill}>
         Sign in to download
       </Link>
     );
@@ -31,7 +34,7 @@ export default function DocumentDownloadButton({
 
   if (access === "verify") {
     return (
-      <Link href="/account/verify" className={linkClass}>
+      <Link href="/account/verify" className={outlinePill}>
         Verify ID to download
       </Link>
     );
@@ -59,15 +62,10 @@ export default function DocumentDownloadButton({
 
   return (
     <div className="flex flex-col items-end">
-      <button
-        type="button"
-        onClick={handleClick}
-        disabled={busy}
-        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-      >
-        {busy ? "Preparing..." : "Download"}
+      <button type="button" onClick={handleClick} disabled={busy} className={solidPill}>
+        {busy ? "Preparing…" : "Download"}
       </button>
-      {error ? <p className="mt-1 max-w-xs text-right text-xs text-rose-600">{error}</p> : null}
+      {error ? <p className="mt-1 max-w-xs text-right text-xs font-semibold text-red-600">{error}</p> : null}
     </div>
   );
 }

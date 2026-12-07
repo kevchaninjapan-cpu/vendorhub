@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import AccountShell from "@/components/account/AccountShell";
 import RemoveSavedButton from "@/components/listings/saved/RemoveSavedButton";
+import PageHeader from "@/components/account/PageHeader";
+import { pillOutline, pillPrimary } from "@/components/account/styles";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Saved homes | VendorHub", robots: { index: false, follow: false } };
@@ -57,6 +58,7 @@ export default async function SavedListingsPage() {
 
   const byId = new Map<string, ListingRow>();
   const covers = new Map<string, string>();
+
   if (ids.length > 0) {
     const { data: listingRows } = await supabaseAdmin
       .from("listings")
@@ -80,24 +82,33 @@ export default async function SavedListingsPage() {
   }
 
   return (
-    <AccountShell>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-xl font-semibold text-slate-900">Saved homes</h1>
-        <Link href="/buy" className="text-sm text-slate-600 underline">
-          Browse homes
-        </Link>
-      </div>
+    <div className="max-w-4xl">
+      <PageHeader
+        eyebrow="Buying"
+        title="Saved homes"
+        description={saved.length > 0 ? `${saved.length} saved home${saved.length === 1 ? "" : "s"}.` : undefined}
+        actions={
+          <Link href="/buy" className={pillOutline}>
+            Browse homes
+          </Link>
+        }
+      />
 
       {saved.length === 0 ? (
-        <section className="mt-4 rounded-2xl border border-border/40 bg-surface p-6 text-sm text-slate-600">
-          <p>You haven&apos;t saved any homes yet.</p>
-          <p className="mt-1">
-            Tap <span className="font-medium">Save</span> on any listing to keep it here.{" "}
-            <Link href="/buy" className="underline">Browse homes for sale</Link>.
+        <div className="rounded-[28px] bg-sunday-mint p-12 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl text-sunday-purple shadow-sm">
+            ♡
+          </div>
+          <h2 className="text-xl">You haven&apos;t saved any homes yet</h2>
+          <p className="mt-2 text-slate-600">
+            Tap <span className="font-bold">Save this listing</span> on any home to keep it here.
           </p>
-        </section>
+          <Link href="/buy" className={pillPrimary + " mt-6"}>
+            Browse homes for sale
+          </Link>
+        </div>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="space-y-4">
           {saved.map((s) => {
             const l = byId.get(s.listing_id);
             const available = l && LIVE.includes(l.status);
@@ -106,13 +117,11 @@ export default async function SavedListingsPage() {
               return (
                 <li
                   key={s.listing_id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4"
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-slate-100 p-5"
                 >
                   <div>
-                    <p className="text-sm font-medium text-slate-700">No longer available</p>
-                    <p className="text-xs text-slate-500">
-                      This home has been sold or taken off the market.
-                    </p>
+                    <p className="font-bold text-slate-700">No longer available</p>
+                    <p className="text-sm text-slate-500">This home has been sold or taken off the market.</p>
                   </div>
                   <RemoveSavedButton listingId={s.listing_id} />
                 </li>
@@ -125,41 +134,55 @@ export default async function SavedListingsPage() {
               : l.headline ?? l.formatted_address ?? "Home for sale";
             const sub = masked ? "Address shown on enquiry" : l.headline ? l.formatted_address : null;
             const href =
-              l.slug && l.region && l.suburb
-                ? `/listings/${toSlug(l.region)}/${toSlug(l.suburb)}/${l.slug}`
-                : "/buy";
+              l.slug && l.region && l.suburb ? `/listings/${toSlug(l.region)}/${toSlug(l.suburb)}/${l.slug}` : "/buy";
             const cover = covers.get(l.id);
 
             return (
               <li
                 key={s.listing_id}
-                className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-3"
+                className="group flex gap-5 rounded-2xl bg-surface p-3 shadow-md transition hover:shadow-lg"
               >
-                <Link href={href} className="block h-24 w-32 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+                <Link
+                  href={href}
+                  className="block h-28 w-40 shrink-0 overflow-hidden rounded-xl bg-surface-2 sm:h-32 sm:w-48"
+                >
                   {cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={cover} alt="" className="h-full w-full object-cover" />
-                  ) : null}
+                    <img
+                      src={cover}
+                      alt=""
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-2xl text-slate-300">&#127969;</div>
+                  )}
                 </Link>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 py-1 pr-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <Link href={href} className="block truncate text-sm font-semibold text-slate-900 hover:underline">
+                      <p className="text-xl font-extrabold tracking-tight text-slate-900">{price(l)}</p>
+                      <Link
+                        href={href}
+                        className="mt-0.5 block truncate font-bold text-slate-800 transition-colors hover:text-sunday-purple"
+                      >
                         {title}
                       </Link>
-                      {sub ? <p className="truncate text-xs text-slate-500">{sub}</p> : null}
+                      {sub ? <p className="truncate text-sm text-slate-500">{sub}</p> : null}
                     </div>
                     <RemoveSavedButton listingId={l.id} />
                   </div>
-                  <p className="mt-1 text-sm text-slate-800">{price(l)}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
                     {l.bedrooms != null ? <span>{l.bedrooms} bed</span> : null}
-                    {l.bathrooms != null ? <span>{l.bathrooms} bath</span> : null}
+                    {l.bathrooms != null ? <span>· {l.bathrooms} bath</span> : null}
                     {l.status === "under_offer" ? (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">Under offer</span>
+                      <span className="rounded-full bg-sunday-peach-soft px-2.5 py-0.5 text-xs font-bold text-slate-800">
+                        Under offer
+                      </span>
                     ) : null}
                     {l.ready_to_buy ? (
-                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-800">Ready to buy</span>
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                        Ready to buy
+                      </span>
                     ) : null}
                   </div>
                 </div>
@@ -168,6 +191,6 @@ export default async function SavedListingsPage() {
           })}
         </ul>
       )}
-    </AccountShell>
+    </div>
   );
 }

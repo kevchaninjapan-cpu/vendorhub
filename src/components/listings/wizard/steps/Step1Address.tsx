@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ListingDraft } from "@/types/marketplace";
+import { field, label, notice, pillOutline, pillPrimary } from "@/components/account/styles";
 
 type Props = {
   draft: ListingDraft;
@@ -81,18 +82,16 @@ export function Step1Address({ draft, busy, onNext }: Props) {
     }
     setLoading(true);
     try {
-      const r = await fetch(
-        `/api/valuation/resolve-address?address=${encodeURIComponent(value)}`,
-        { cache: "no-store" }
-      );
+      const r = await fetch(`/api/valuation/resolve-address?address=${encodeURIComponent(value)}`, {
+        cache: "no-store",
+      });
       const json = (await r.json()) as ResolveResponse | { error?: string };
+
       if (!r.ok) {
-        setError(
-          (json as { error?: string }).error ??
-            `Lookup failed (${r.status}). Try a different format.`
-        );
+        setError((json as { error?: string }).error ?? `Lookup failed (${r.status}). Try a different format.`);
         return;
       }
+
       const data = json as ResolveResponse;
       const parsed = parseAddress(data.address ?? value);
 
@@ -144,19 +143,20 @@ export function Step1Address({ draft, busy, onNext }: Props) {
   const hasCoords = resolved?.lat != null && resolved?.lng != null;
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-5 rounded-2xl bg-surface p-6 shadow-md sm:p-8">
       <header>
-        <h2 className="text-xl font-semibold">Step 1 — Address</h2>
-        <p className="text-sm text-muted-foreground">
-          Enter the full property address (e.g. <em>1 Jopard Place, Ellerslie, Auckland</em>).
-          We&apos;ll match it to council records to pre-fill details and your
-          independent VendorHub estimate.
+        <p className="text-xs font-bold tracking-widest text-sunday-purple">STEP 1 OF 5</p>
+        <h2 className="mt-1 text-2xl">Address</h2>
+        <p className="mt-2 text-sm text-slate-600">
+          Enter the full property address (e.g. <em>1 Jopard Place, Ellerslie, Auckland</em>). We&apos;ll match it to
+          council records to pre-fill details and your independent VendorHub estimate.
         </p>
       </header>
 
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <input
-          className="w-full rounded-md border px-3 py-2"
+          className={field}
+          aria-label="Property address"
           placeholder="1 Jopard Place, Ellerslie, Auckland"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -172,45 +172,45 @@ export function Step1Address({ draft, busy, onNext }: Props) {
           type="button"
           onClick={lookup}
           disabled={loading || q.trim().length < 4}
-          className="rounded-md border px-3 py-2 text-sm font-semibold disabled:opacity-50"
+          className={pillOutline + " shrink-0"}
         >
           {loading ? "Searching…" : "Search"}
         </button>
       </div>
 
-      {error && <p className="text-xs text-amber-700">{error}</p>}
+      {error && <p className={notice.warning + " p-4"}>{error}</p>}
 
       {resolved && (
-        <div className="space-y-3 rounded-md border bg-muted/40 p-3">
-          <div className="text-sm">
-            <p className="font-medium">{resolved.formatted_address}</p>
-            {resolved.dvr_record_id && (
-              <p className="text-[10px] text-muted-foreground">
-                DVR ref {resolved.dvr_record_id}
-              </p>
-            )}
-            {resolved.auckland_rate_assessment_id && (
-              <p className="text-[10px] text-muted-foreground">
-                AKL ref {resolved.auckland_rate_assessment_id}
+        <div className="space-y-4 rounded-2xl bg-blue-50 p-5">
+          <div>
+            <p className="flex items-center gap-2 font-bold text-slate-900">
+              <span aria-hidden="true" className="text-sunday-purple">✓</span>
+              {resolved.formatted_address}
+            </p>
+            {(resolved.dvr_record_id || resolved.auckland_rate_assessment_id) && (
+              <p className="mt-1 text-xs text-slate-500">
+                {resolved.dvr_record_id ? `DVR ref ${resolved.dvr_record_id}` : ""}
+                {resolved.dvr_record_id && resolved.auckland_rate_assessment_id ? " · " : ""}
+                {resolved.auckland_rate_assessment_id ? `AKL ref ${resolved.auckland_rate_assessment_id}` : ""}
               </p>
             )}
           </div>
 
-          {/* Editable suburb + region — required for submission */}
-          <div className="grid gap-2 sm:grid-cols-2">
-            <label className="block text-xs">
-              <span className="mb-1 block font-medium">Suburb *</span>
+          {/* Editable suburb + region (suburb is required to submit) */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className={label}>Suburb *</span>
               <input
-                className="w-full rounded border px-2 py-1.5 text-sm"
+                className={field}
                 placeholder="e.g. Ellerslie"
                 value={suburbOverride}
                 onChange={(e) => setSuburbOverride(e.target.value)}
               />
             </label>
-            <label className="block text-xs">
-              <span className="mb-1 block font-medium">Region</span>
+            <label className="block">
+              <span className={label}>Region</span>
               <input
-                className="w-full rounded border px-2 py-1.5 text-sm"
+                className={field}
                 placeholder="Auckland"
                 value={regionOverride}
                 onChange={(e) => setRegionOverride(e.target.value)}
@@ -219,23 +219,22 @@ export function Step1Address({ draft, busy, onNext }: Props) {
           </div>
 
           {!hasCoords && (
-            <p className="text-xs text-amber-700">
-              ⚠ Council match found but coordinates aren&apos;t available. You can
-              still continue — the listing won&apos;t appear on the map until we
-              add lat/lng.
+            <p className="rounded-xl bg-sunday-butter px-4 py-3 text-sm text-slate-800">
+              ⚠ Council match found, but map coordinates aren&apos;t available. You can still continue. The listing
+              won&apos;t appear on the map until we add them.
             </p>
           )}
         </div>
       )}
 
-      <div className="flex justify-end">
+      <div className="flex justify-end border-t border-slate-200/70 pt-5">
         <button
           type="button"
           disabled={!resolved || busy || !suburbOverride.trim()}
           onClick={proceed}
-          className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+          className={pillPrimary}
         >
-          Continue
+          Continue →
         </button>
       </div>
     </section>

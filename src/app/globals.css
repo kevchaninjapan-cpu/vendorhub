@@ -1,51 +1,145 @@
 @import "tailwindcss";
 
 /* ================================
+   Sunday theme (Tailwind v4)
+   Soft, friendly, app-like
+   ================================ */
+@theme {
+  /* Corners (px so the 18px root size doesn't scale them) */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-2xl: 28px;
+
+  /* Shadows: soft, purple-tinted */
+  --shadow-sm: 0 2px 8px rgb(27 26 51 / 0.05);
+  --shadow-md: 0 6px 20px rgb(27 26 51 / 0.06);
+  --shadow-lg: 0 10px 30px rgb(27 26 51 / 0.08);
+  --shadow-xl: 0 20px 40px rgb(91 75 219 / 0.16);
+  --shadow-2xl: 0 30px 60px rgb(27 26 51 / 0.14);
+
+  /* Built-in "slate" greys -> Sunday lavender-greys */
+  --color-slate-50: #FAF9FF;
+  --color-slate-100: #EFECFA;
+  --color-slate-200: #E7E3F7;
+  --color-slate-300: #D3CEEA;
+  --color-slate-400: #9B98B5;
+  --color-slate-500: #686585;
+  --color-slate-600: #615E80;
+  --color-slate-700: #4A4766;
+  --color-slate-800: #36344F;
+  --color-slate-900: #1B1A33;
+  --color-slate-950: #121124;
+
+  /* Built-in "gray" -> same greys */
+  --color-gray-50: #FAF9FF;
+  --color-gray-100: #EFECFA;
+  --color-gray-200: #E7E3F7;
+  --color-gray-300: #D3CEEA;
+  --color-gray-400: #9B98B5;
+  --color-gray-500: #686585;
+  --color-gray-600: #615E80;
+  --color-gray-700: #4A4766;
+  --color-gray-800: #36344F;
+  --color-gray-900: #1B1A33;
+
+  /* Built-in "blue" -> Sunday purple */
+  --color-blue-50: #F1EFFF;
+  --color-blue-100: #E4E0FF;
+  --color-blue-200: #C9C2FB;
+  --color-blue-300: #A99DFF;
+  --color-blue-400: #6B5CE3;
+  --color-blue-500: #6354DF;
+  --color-blue-600: #5B4BDB;
+  --color-blue-700: #4A3BC4;
+  --color-blue-800: #3A2E9C;
+
+  /* Built-in "indigo" -> same purples */
+  --color-indigo-50: #F1EFFF;
+  --color-indigo-100: #E4E0FF;
+  --color-indigo-200: #C9C2FB;
+  --color-indigo-300: #A99DFF;
+  --color-indigo-400: #6B5CE3;
+  --color-indigo-500: #6354DF;
+  --color-indigo-600: #5B4BDB;
+  --color-indigo-700: #4A3BC4;
+  --color-indigo-800: #3A2E9C;
+
+  /* Sunday colours with their own names */
+  --color-sunday-bg: #F7F5FF;
+  --color-sunday-ink: #1B1A33;
+  --color-sunday-muted: #615E80;
+  --color-sunday-line: #E7E3F7;
+  --color-sunday-purple: #5B4BDB;
+  --color-sunday-peach: #FF8A5B;
+  --color-sunday-peach-soft: #FFF0E6;
+  --color-sunday-mint: #E6F7EF;
+  --color-sunday-butter: #FFF7D6;
+}
+
+/* Connects your own names (bg-primary, text-muted-foreground, etc.)
+   to the settings below, so they switch with light/dark mode */
+@theme inline {
+  --color-background: rgb(var(--background));
+  --color-foreground: rgb(var(--foreground));
+  --color-surface: rgb(var(--surface));
+  --color-surface-2: rgb(var(--surface-2));
+  --color-muted: rgb(var(--muted));
+  --color-muted-foreground: rgb(var(--muted-foreground));
+  --color-border: rgb(var(--border));
+  --color-primary: rgb(var(--primary));
+  --color-primary-foreground: rgb(var(--primary-foreground));
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ================================
    VendorHub Design Tokens
-   Tailwind v4 compatible
    ================================ */
 
 /* LIGHT MODE (default) */
 :root {
-  /* Brand (from logo) */
-  --vh-ink: 22 28 43;        /* #161C2B */
-  --vh-blue: 16 99 230;      /* #1063E6 */
-  --vh-slate: 42 64 102;     /* #2A4066 */
-  --vh-white: 252 252 252;   /* #FCFCFC */
-  --vh-muted: 130 133 142;   /* #82858E */
-  --vh-border: 197 199 203;  /* #C5C7CB */
+  --vh-ink: 27 26 51;          /* #1B1A33 */
+  --vh-purple: 91 75 219;      /* #5B4BDB - main brand colour */
+  --vh-peach: 255 138 91;      /* #FF8A5B - highlights */
+  --vh-slate: 74 71 102;       /* #4A4766 */
+  --vh-white: 252 252 255;     /* #FCFCFF */
+  --vh-muted: 97 94 128;       /* #615E80 */
+  --vh-border: 231 227 247;    /* #E7E3F7 */
+  --vh-blue: var(--vh-purple); /* old name kept so nothing breaks */
 
-  /* Semantic UI tokens */
-  --background: 255 255 255;
+  --background: 247 245 255;
   --foreground: var(--vh-ink);
 
-  --surface: 250 250 252;
-  --surface-2: 245 246 248;
+  --surface: 255 255 255;
+  --surface-2: 239 236 250;
 
   --muted: var(--vh-muted);
+  --muted-foreground: var(--vh-muted);
   --border: var(--vh-border);
 
-  --primary: var(--vh-blue);
+  --primary: var(--vh-purple);
   --primary-foreground: 255 255 255;
 }
 
 /* DARK MODE */
 .dark {
-  --background: var(--vh-ink);
+  --background: 19 18 31;
   --foreground: var(--vh-white);
 
-  --surface: 30 38 58;
-  --surface-2: 36 45 68;
+  --surface: 27 26 51;
+  --surface-2: 36 34 64;
 
-  --muted: 197 199 203;
-  --border: 130 133 142;
+  --muted: 211 206 234;
+  --muted-foreground: 211 206 234;
+  --border: 54 52 79;
 
-  --primary: var(--vh-blue);
-  --primary-foreground: 255 255 255;
+  --primary: 169 157 255;
+  --primary-foreground: 19 18 31;
 }
 
 /* ================================
-   Base styles only (no @apply)
+   Base styles
    ================================ */
 
 html {
@@ -57,6 +151,11 @@ body {
   background-color: rgb(var(--background));
   color: rgb(var(--foreground));
 }
+
+/* ================================
+   Animations
+   ================================ */
+
 @keyframes vh-slide-in {
   from {
     transform: translateX(32px);
@@ -65,6 +164,17 @@ body {
   to {
     transform: translateX(0);
     opacity: 1;
+  }
+}
+
+@keyframes vh-slide-out {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(32px);
+    opacity: 0;
   }
 }
 
@@ -77,19 +187,54 @@ body {
   }
 }
 
+@keyframes vh-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .animate-vh-slide-in {
   animation: vh-slide-in 0.3s ease-out forwards;
+}
+
+.animate-vh-slide-out {
+  animation: vh-slide-out 0.2s ease-in forwards;
 }
 
 .animate-vh-fade-in {
   animation: vh-fade-in 0.15s ease-out forwards;
 }
+
+.animate-vh-fade-out {
+  animation: vh-fade-out 0.2s ease-in forwards;
+}
+
 @layer base {
   html {
-    font-size: 18px;          /* bump from default 16px — all rem units scale up */
+    font-size: 18px; /* bump from default 16px - all rem units scale up */
   }
 
   body {
-    @apply font-semibold;     /* Tailwind: 600 weight — or use font-bold for 700 */
+    font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 400;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  /* Borders with no colour set use soft Sunday lavender instead of near-black */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
   }
 }

@@ -1,5 +1,7 @@
 import { loadDraft } from "@/lib/listings/actions";
 import { ListingWizard } from "@/components/listings/wizard/ListingWizard";
+import PageHeader from "@/components/account/PageHeader";
+import ListingTabs from "@/components/account/ListingTabs";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
@@ -12,7 +14,6 @@ export default async function EditListingPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-
   let initial;
   try {
     initial = await loadDraft(id);
@@ -21,13 +22,14 @@ export default async function EditListingPage({
   }
 
   return (
-    <div className="mx-auto max-w-3xl py-10">
-      <header className="mb-6">
-        <h1 className="text-2xl font-semibold">Edit listing</h1>
-        <p className="text-sm text-muted-foreground">
-          Save your changes at any time, or submit for review again when ready.
-        </p>
-      </header>
+    <div className="max-w-3xl">
+      <PageHeader
+        back={{ href: "/account/listings", label: "My listings" }}
+        eyebrow="Your listing"
+        title="Edit listing"
+        description="Save your changes at any time, or submit for review again when ready."
+      />
+      <ListingTabs listingId={id} />
       <ListingWizard initial={initial} mode="edit" />
     </div>
   );

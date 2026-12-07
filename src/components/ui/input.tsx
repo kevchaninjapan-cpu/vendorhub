@@ -13,13 +13,14 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         type={type}
         className={cn(
-          // Base
-          "w-full rounded-xl border border-border/60 bg-background px-3 py-2 text-sm text-foreground",
-          "placeholder:text-muted/70",
-          // Focus
-          "focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30",
+          // Base: white field on the lavender page
+          "w-full rounded-xl border border-slate-200 bg-surface px-4 py-2.5 text-sm text-foreground shadow-sm transition",
+          "placeholder:text-slate-400",
+          // Hover + focus: purple outline and soft purple glow
+          "hover:border-slate-300",
+          "focus:outline-none focus:border-sunday-purple focus:ring-4 focus:ring-sunday-purple/15",
           // Disabled
-          "disabled:opacity-50 disabled:cursor-not-allowed",
+          "disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60",
           className
         )}
         {...props}

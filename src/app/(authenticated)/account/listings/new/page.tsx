@@ -1,4 +1,5 @@
 import { ListingWizard } from "@/components/listings/wizard/ListingWizard";
+import PageHeader from "@/components/account/PageHeader";
 import type { ListingDraft } from "@/types/marketplace";
 import type { Metadata } from "next";
 
@@ -9,20 +10,21 @@ const PACKS = ["starter", "pro", "elite"] as const;
 export default async function NewListingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ plan?: string }>;
+  searchParams: Promise<{ plan?: string; pack?: string }>;
 }) {
-  const { plan } = await searchParams;
-  const pack = PACKS.find((p) => p === plan);
+  // Accepts ?plan= and ?pack= (the pricing page uses ?pack=)
+  const { plan, pack: packParam } = await searchParams;
+  const pack = PACKS.find((p) => p === (plan ?? packParam));
   const initial = pack ? ({ pack_tier: pack } as ListingDraft) : undefined;
 
   return (
-    <div className="mx-auto max-w-3xl py-10">
-      <header className="mb-6">
-        <h1 className="text-2xl font-semibold">Create a new listing</h1>
-        <p className="text-sm text-muted-foreground">
-          Five quick steps. We&apos;ll save your progress automatically as a draft.
-        </p>
-      </header>
+    <div className="max-w-3xl">
+      <PageHeader
+        back={{ href: "/account/listings", label: "My listings" }}
+        eyebrow="New listing"
+        title="Create a new listing"
+        description="Five quick steps. We'll save your progress automatically as a draft."
+      />
       <ListingWizard initial={initial} />
     </div>
   );
