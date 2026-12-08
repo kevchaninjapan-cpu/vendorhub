@@ -1,4 +1,4 @@
-// src/components/SiteHeader.tsx
+﻿// src/components/SiteHeader.tsx
 // Shared public header, used by the (site) pages and the listing pages.
 import Link from "next/link";
 import Logo from "@/components/Logo";
@@ -15,7 +15,7 @@ export default function SiteHeader() {
         {/* Centre nav. "/#..." so these links also work from listing pages */}
         <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-700">
           <Link href="/#features" className={navLink}>
-            Performance
+            What is Vendorhub?
           </Link>
           <Link href="/#how-it-works" className={navLink}>
             How it works

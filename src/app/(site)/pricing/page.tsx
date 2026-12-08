@@ -1,6 +1,7 @@
-// src/app/(site)/pricing/page.tsx
+﻿// src/app/(site)/pricing/page.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
+import AddOns from "@/components/pricing/AddOns";
 
 export const metadata: Metadata = {
   title: "Pricing | VendorHub",
@@ -73,29 +74,6 @@ const PACKS: Pack[] = [
       "Contract-ready document bundle",
       "Priority support",
     ],
-  },
-];
-
-const ADD_ONS = [
-  {
-    icon: "🗂️",
-    name: "Listing concierge",
-    desc: "We set up and polish your listing for you.",
-  },
-  {
-    icon: "📣",
-    name: "Social media advertising concierge",
-    desc: "We plan and run your social media ads.",
-  },
-  {
-    icon: "📸",
-    name: "Professional photo bundle",
-    desc: "Professional photos to make your home stand out.",
-  },
-  {
-    icon: "🏡",
-    name: "Open home hosting",
-    desc: "A VendorHub host runs your open homes.",
   },
 ];
 
@@ -207,25 +185,7 @@ export default function PricingPage() {
       </div>
 
       {/* ================= ADD-ONS ================= */}
-      <section className="mt-28">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold tracking-widest text-sunday-purple">ADD-ONS</p>
-          <h2 className="mt-3 text-3xl">Extra help when you need it</h2>
-          <p className="mt-3 text-slate-600">Add any of these to any pack.</p>
-        </div>
-
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {ADD_ONS.map((a) => (
-            <div key={a.name} className="rounded-2xl bg-white p-6 shadow-md">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sunday-peach-soft text-xl">
-                {a.icon}
-              </div>
-              <h3 className="mt-4 text-base font-bold">{a.name}</h3>
-              <p className="mt-1 text-sm text-slate-600">{a.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <AddOns />
 
       {/* ================= SAVINGS NOTE ================= */}
       <section className="mt-28 rounded-[32px] bg-sunday-mint px-8 py-14 text-center">

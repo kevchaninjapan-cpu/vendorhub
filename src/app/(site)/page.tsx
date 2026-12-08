@@ -1,8 +1,10 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
+import FeatureBento from "@/components/home/FeatureBento";
 import { useEffect, useMemo, useRef, useState } from "react";
+import SequenceVisual from "@/components/home/SequenceVisual";
 
 /* ================= helpers ================= */
 
@@ -14,14 +16,6 @@ function nzd(n: number) {
   }).format(Math.round(n));
 }
 
-function IconBox({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sunday-peach-soft text-xl">
-      {children}
-    </div>
-  );
-}
-
 /* VendorHub packs used by the savings calculator */
 const PACKS = [
   { id: "starter", label: "Starter Pack", price: 649 },
@@ -30,14 +24,6 @@ const PACKS = [
 ] as const;
 
 type PackId = (typeof PACKS)[number]["id"];
-
-/* Soft pastel colours for the four "Sequence of sale" panels */
-const stepTints = [
-  "bg-blue-50",
-  "bg-sunday-peach-soft",
-  "bg-sunday-mint",
-  "bg-sunday-butter",
-];
 
 /* ================= page ================= */
 
@@ -169,66 +155,8 @@ export default function Page() {
           </div>
         </section>
 
-        {/* ================= PERFORMANCE EDGE ================= */}
-        <section id="features" className="mx-auto max-w-7xl px-6 pt-32">
-          <div className="flex items-end justify-between">
-            <div>
-              <h2 className="text-3xl">The performance edge</h2>
-              <p className="mt-2 max-w-2xl text-slate-600">
-                A seller‑first toolkit built to remove agent overhead without
-                removing structure or discipline.
-              </p>
-            </div>
-
-            <div className="hidden sm:block text-slate-300 font-bold">
-              V‑HUB/04
-            </div>
-          </div>
-
-          <div className="mt-12 grid gap-6 lg:grid-cols-3">
-            <div className="space-y-6">
-              <div className="rounded-2xl bg-white p-7 shadow-md transition hover:-translate-y-1 hover:shadow-lg">
-                <IconBox>💰</IconBox>
-                <h3 className="mt-4 text-lg font-bold">Maximise savings</h3>
-                <p className="mt-2 text-sm text-slate-600">
-                  Replace 2–5% commissions with a predictable, transparent cost.
-                </p>
-              </div>
-
-              <div className="rounded-2xl bg-white p-7 shadow-md transition hover:-translate-y-1 hover:shadow-lg">
-                <IconBox>🔍</IconBox>
-                <h3 className="mt-4 text-lg font-bold">Complete transparency</h3>
-                <p className="mt-2 text-sm text-slate-600">
-                  Real time tracking of leads, views and pricing data at your
-                  fingertips.
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-sunday-purple p-8 text-white shadow-xl">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 text-xl">
-                🧠
-              </div>
-              <h3 className="mt-4 text-lg font-bold">Total DIY control</h3>
-              <p className="mt-2 text-sm text-white/85">
-                You control price, timing, open homes, and negotiation without
-                relying on agents.
-              </p>
-            </div>
-
-            <div className="flex items-end">
-              <div className="w-full rounded-2xl bg-white p-7 shadow-md transition hover:-translate-y-1 hover:shadow-lg">
-                <IconBox>⚙️</IconBox>
-                <h3 className="mt-4 text-lg font-bold">Automated intelligence</h3>
-                <p className="mt-2 text-sm text-slate-600">
-                  Auto‑replies, reminders, and prompts keep buyers moving.
-                  Receive offers from buyers, counter offers, and close deals
-                  with our secure, encrypted platform.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* ================= WHAT IS VENDORHUB ================= */}
+        <FeatureBento />
 
         {/* ================= SEQUENCE OF SALE ================= */}
         <section id="how-it-works" className="mx-auto max-w-7xl px-6 pt-28">
@@ -253,7 +181,7 @@ export default function Page() {
               {
                 n: "03",
                 title: "Manage enquiries",
-                desc: "Our kinetic hub filters buyer enquiries, lets you schedule open homes and manages leads through intelligent automation via a centralised omni-inbox.",
+                desc: "Our vendor hub filters buyer enquiries, lets you schedule open homes and manages leads through intelligent automation via a centralised omni-inbox.",
               },
               {
                 n: "04",
@@ -272,7 +200,7 @@ export default function Page() {
                   <p className="mt-4 max-w-md text-slate-600">{desc}</p>
                 </div>
 
-                <div className={"h-40 rounded-2xl " + stepTints[i % stepTints.length]} />
+                <SequenceVisual step={i} className={i % 2 === 1 ? "lg:order-first" : ""} />
               </div>
             ))}
           </div>
