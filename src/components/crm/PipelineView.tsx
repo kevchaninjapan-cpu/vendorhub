@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { ActionResult } from "@/lib/documents/schema";
 import { addTask, deleteTask, setTaskDone, updateLead } from "@/lib/crm/actions";
+import LeadEmailComposer from "./LeadEmailComposer";
 import { formatNzDate } from "@/lib/viewings/time";
 import { formatDateOnly } from "@/lib/viewings/request-schema";
 import { field, pillPrimary, pillSm, textLink } from "@/components/account/styles";
@@ -443,6 +444,13 @@ function LeadCard({
                   )}
                 </div>
               </div>
+
+              <LeadEmailComposer
+                  listingId={lead.listing_id}
+                  buyerId={lead.buyer_id}
+                  buyerName={lead.name}
+                  listingTitle={lead.listing_title}
+                />
 
               <div>
                 <p className={smallLabel}>Follow-ups</p>

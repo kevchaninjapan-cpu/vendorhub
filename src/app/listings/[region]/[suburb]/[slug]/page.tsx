@@ -12,6 +12,7 @@ import { nzd, area, priceLabel, summaryLine } from "@/lib/marketplace/format";
 import PhotoGallery from "./PhotoGallery";
 import EnquiryForm from "./EnquiryForm";
 import SaveButton from "./SaveButton";
+import ShareButtons from "@/components/listings/ShareButtons";
 import EvaluationCard from "./EvaluationCard";
 import OfferButton from "./OfferButton";
 import ListingDocuments from "@/components/listings/documents/ListingDocuments";
@@ -283,6 +284,7 @@ export default async function PublicListingPage({
             </div>
 
             <SaveButton listingId={listing.id} />
+            <ShareButtons title={listing.headline ?? "Home for sale"} />
           </aside>
         </div>
       </main>

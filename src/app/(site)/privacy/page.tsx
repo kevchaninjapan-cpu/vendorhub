@@ -83,6 +83,7 @@ export default function PrivacyPage() {
         <li>to publish listings and connect buyers and sellers;</li>
         <li>to arrange viewings, pass on offers and deliver messages;</li>
         <li>to send emails about your account, listings, offers, viewings and messages;</li>
+        <li>to send you follow-up emails from a seller about a home you contacted them about, which you can turn off at any time;</li>
         <li>to keep VendorHub secure, prevent fraud, and stop automated copying of the site;</li>
         <li>to meet our legal obligations.</li>
       </ul>

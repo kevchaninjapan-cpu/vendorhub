@@ -29,6 +29,7 @@ export type Database = {
           slug: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           active_listings_count?: number | null
           district?: string | null
@@ -69,6 +70,7 @@ export type Database = {
           target_id: string | null
           target_type: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -89,6 +91,92 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_email_optouts: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          listing_id: string
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          listing_id: string
+          source?: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          listing_id?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_email_optouts_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_email_optouts_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings_search"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_emails: {
+        Row: {
+          body: string
+          buyer_id: string
+          created_at: string
+          id: string
+          listing_id: string
+          seller_id: string
+          subject: string
+          template: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          buyer_id: string
+          created_at?: string
+          id?: string
+          listing_id: string
+          seller_id: string
+          subject: string
+          template: string
+        }
+        Update: {
+          body?: string
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          listing_id?: string
+          seller_id?: string
+          subject?: string
+          template?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_emails_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_emails_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings_search"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_lead_meta: {
         Row: {
           buyer_id: string
@@ -99,6 +187,7 @@ export type Database = {
           temperature: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           listing_id: string
@@ -146,6 +235,7 @@ export type Database = {
           seller_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           created_at?: string
@@ -198,6 +288,7 @@ export type Database = {
           seller_last_read_at: string | null
           seller_notified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           buyer_last_read_at?: string | null
@@ -254,6 +345,7 @@ export type Database = {
           uploaded_by: string | null
           visibility: Database["public"]["Enums"]["document_visibility"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           doc_type: Database["public"]["Enums"]["document_type"]
@@ -314,6 +406,7 @@ export type Database = {
           type: Database["public"]["Enums"]["media_type"]
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           bytes?: number | null
           caption?: string | null
@@ -368,6 +461,7 @@ export type Database = {
           kind: string
           sender_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           conversation_id: string
@@ -409,6 +503,7 @@ export type Database = {
           slot_minutes: number
           starts_at: string
         }
+        ComputedFields: never
         Insert: {
           calendly_event_uri?: string | null
           cancelled_at?: string | null
@@ -470,6 +565,7 @@ export type Database = {
           viewed_at: string
           viewer_id: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: number
           ip_hash?: string | null
@@ -516,7 +612,7 @@ export type Database = {
           chattels: string[] | null
           created_at: string
           description: string | null
-          disclosures: Json
+          disclosures: NonNullable<Json>
           display_address_masked: boolean
           dvr_record_id: string | null
           expires_at: string | null
@@ -553,6 +649,7 @@ export type Database = {
           valuation_low: number | null
           year_built: number | null
         }
+        ComputedFields: never
         Insert: {
           accepts_viewing_requests?: boolean
           address_norm?: string | null
@@ -565,7 +662,7 @@ export type Database = {
           chattels?: string[] | null
           created_at?: string
           description?: string | null
-          disclosures?: Json
+          disclosures?: NonNullable<Json>
           display_address_masked?: boolean
           dvr_record_id?: string | null
           expires_at?: string | null
@@ -614,7 +711,7 @@ export type Database = {
           chattels?: string[] | null
           created_at?: string
           description?: string | null
-          disclosures?: Json
+          disclosures?: NonNullable<Json>
           display_address_masked?: boolean
           dvr_record_id?: string | null
           expires_at?: string | null
@@ -673,6 +770,7 @@ export type Database = {
           address_norm: string
           unit_of_property_id: string
         }
+        ComputedFields: never
         Insert: {
           address_norm: string
           unit_of_property_id: string
@@ -695,6 +793,7 @@ export type Database = {
           territorial_authority: string | null
           town_city: string | null
         }
+        ComputedFields: never
         Insert: {
           address_id: string
           address_norm: string
@@ -740,6 +839,7 @@ export type Database = {
           valuation_date: string | null
           valuation_ref: string | null
         }
+        ComputedFields: never
         Insert: {
           address_norm?: string | null
           arealabel?: string | null
@@ -801,6 +901,7 @@ export type Database = {
           unit_of_property_id: string
           zoning: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_property_use?: string | null
           building_total_floor_area?: number | null
@@ -845,6 +946,7 @@ export type Database = {
           territorial_authority: string | null
           unit_of_property_id: string | null
         }
+        ComputedFields: never
         Insert: {
           source_id: string
           territorial_authority?: string | null
@@ -863,6 +965,7 @@ export type Database = {
           region_slug: string
           ta_ascii: string
         }
+        ComputedFields: never
         Insert: {
           region: string
           region_slug: string
@@ -894,6 +997,7 @@ export type Database = {
           status: Database["public"]["Enums"]["offer_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           building_report_condition?: boolean | null
@@ -972,6 +1076,7 @@ export type Database = {
           submitted_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address_line1?: string | null
           address_line2?: string | null
@@ -1015,6 +1120,7 @@ export type Database = {
           subject: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           hits?: number
@@ -1036,6 +1142,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           is_active?: boolean
           name: string
@@ -1061,6 +1168,7 @@ export type Database = {
           target_id: string
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: string | null
@@ -1090,6 +1198,7 @@ export type Database = {
           listing_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1123,16 +1232,17 @@ export type Database = {
         Row: {
           alert_frequency: string
           created_at: string
-          filters: Json
+          filters: NonNullable<Json>
           id: string
           last_run_at: string | null
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           alert_frequency?: string
           created_at?: string
-          filters?: Json
+          filters?: NonNullable<Json>
           id?: string
           last_run_at?: string | null
           name: string
@@ -1141,7 +1251,7 @@ export type Database = {
         Update: {
           alert_frequency?: string
           created_at?: string
-          filters?: Json
+          filters?: NonNullable<Json>
           id?: string
           last_run_at?: string | null
           name?: string
@@ -1159,6 +1269,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           decile?: number | null
           geom?: unknown
@@ -1185,6 +1296,7 @@ export type Database = {
           metric: string
           n: number
         }
+        ComputedFields: never
         Insert: {
           day: string
           metric: string
@@ -1205,6 +1317,7 @@ export type Database = {
           srid: number
           srtext: string | null
         }
+        ComputedFields: never
         Insert: {
           auth_name?: string | null
           auth_srid?: number | null
@@ -1236,6 +1349,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active_listings_count?: number | null
           district?: string | null
@@ -1283,6 +1397,7 @@ export type Database = {
           source_table: string
           unit_of_property_id: string
         }
+        ComputedFields: never
         Insert: {
           cloned_from?: string | null
           created_at?: string
@@ -1322,6 +1437,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           address_doc_meta?: Json | null
           address_proof_path?: string | null
@@ -1385,6 +1501,7 @@ export type Database = {
           updated_at: string
           viewing_id: string | null
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           buyer_name: string
@@ -1466,6 +1583,7 @@ export type Database = {
           slot_starts_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           attended?: boolean | null
           buyer_id: string
@@ -1528,6 +1646,7 @@ export type Database = {
           email: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1552,6 +1671,7 @@ export type Database = {
           srid: number | null
           type: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       geometry_columns: {
@@ -1564,6 +1684,7 @@ export type Database = {
           srid: number | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           coord_dimension?: number | null
           f_geometry_column?: unknown
@@ -1613,6 +1734,7 @@ export type Database = {
           valuation_estimate: number | null
           year_built: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "listings_region_fkey"
@@ -1637,8 +1759,14 @@ export type Database = {
         Args: { col: string; tbl: unknown }
         Returns: unknown
       }
-      _postgis_pgsql_version: { Args: never; Returns: string }
-      _postgis_scripts_pgsql_version: { Args: never; Returns: string }
+      _postgis_pgsql_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      _postgis_scripts_pgsql_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       _postgis_selectivity: {
         Args: { att_name: string; geom: unknown; mode?: string; tbl: unknown }
         Returns: number
@@ -1862,7 +1990,7 @@ export type Database = {
       }
       crm_delete_task: { Args: { p_task_id: string }; Returns: undefined }
       crm_due_reminders: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           due_on: string
           listing_title: string
@@ -1871,7 +1999,30 @@ export type Database = {
           title: string
         }[]
       }
+      crm_email_status: {
+        Args: { p_buyer_id: string; p_listing_id: string }
+        Returns: Json
+      }
       crm_mark_reminded: { Args: { p_ids: string[] }; Returns: undefined }
+      crm_my_optout: { Args: { p_listing_id: string }; Returns: boolean }
+      crm_record_email: {
+        Args: {
+          p_body: string
+          p_buyer_id: string
+          p_listing_id: string
+          p_subject: string
+          p_template: string
+        }
+        Returns: Json
+      }
+      crm_record_optout: {
+        Args: { p_buyer_id: string; p_listing_id: string; p_source: string }
+        Returns: undefined
+      }
+      crm_set_my_optout: {
+        Args: { p_listing_id: string; p_opt_out: boolean }
+        Returns: undefined
+      }
       crm_set_task_done: {
         Args: { p_done: boolean; p_task_id: string }
         Returns: undefined
@@ -1895,7 +2046,10 @@ export type Database = {
         Args: { p_reason: string; p_request_id: string }
         Returns: undefined
       }
-      disablelongtransactions: { Args: never; Returns: string }
+      disablelongtransactions: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       dropgeometrycolumn:
         | {
             Args: {
@@ -1926,7 +2080,10 @@ export type Database = {
           }
         | { Args: { schema_name: string; table_name: string }; Returns: string }
         | { Args: { table_name: string }; Returns: string }
-      enablelongtransactions: { Args: never; Returns: string }
+      enablelongtransactions: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       ensure_enum_matches: {
         Args: { p_expected: string[]; p_typname: string }
         Returns: undefined
@@ -1936,7 +2093,7 @@ export type Database = {
         Args: { p_listing_id: string }
         Returns: number
       }
-      gen_short_id: { Args: never; Returns: string }
+      gen_short_id: { Args: Record<PropertyKey, never>; Returns: string }
       geometry: { Args: { "": string }; Returns: unknown }
       geometry_above: {
         Args: { geom1: unknown; geom2: unknown }
@@ -2056,8 +2213,11 @@ export type Database = {
           taken_slots: string[]
         }[]
       }
-      get_unread_message_count: { Args: never; Returns: number }
-      gettransactionid: { Args: never; Returns: unknown }
+      get_unread_message_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      gettransactionid: { Args: Record<PropertyKey, never>; Returns: unknown }
       hit_rate_limit: {
         Args: {
           p_bucket: string
@@ -2067,11 +2227,11 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_listing_live: { Args: { p_listing_id: string }; Returns: boolean }
       is_listing_public: { Args: { p_listing_id: string }; Returns: boolean }
       list_my_conversations: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           last_body: string
@@ -2093,7 +2253,10 @@ export type Database = {
         Args: { p_disclosures: Json; p_listing_id: string }
         Returns: boolean
       }
-      longtransactionsenabled: { Args: never; Returns: boolean }
+      longtransactionsenabled: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       mark_conversation_read: {
         Args: { p_conversation_id: string }
         Returns: undefined
@@ -2215,9 +2378,9 @@ export type Database = {
           slug: string
         }[]
       }
-      my_negotiations: { Args: never; Returns: Json }
-      ops_dashboard_stats: { Args: never; Returns: Json }
-      ops_funnels: { Args: never; Returns: Json }
+      my_negotiations: { Args: Record<PropertyKey, never>; Returns: Json }
+      ops_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      ops_funnels: { Args: Record<PropertyKey, never>; Returns: Json }
       populate_geometry_columns:
         | { Args: { tbl_oid: unknown; use_typmod?: boolean }; Returns: number }
         | { Args: { use_typmod?: boolean }; Returns: string }
@@ -2233,21 +2396,60 @@ export type Database = {
         Args: { geomcolumn: string; geomschema: string; geomtable: string }
         Returns: string
       }
-      postgis_extensions_upgrade: { Args: never; Returns: string }
-      postgis_full_version: { Args: never; Returns: string }
-      postgis_geos_version: { Args: never; Returns: string }
-      postgis_lib_build_date: { Args: never; Returns: string }
-      postgis_lib_revision: { Args: never; Returns: string }
-      postgis_lib_version: { Args: never; Returns: string }
-      postgis_libjson_version: { Args: never; Returns: string }
-      postgis_liblwgeom_version: { Args: never; Returns: string }
-      postgis_libprotobuf_version: { Args: never; Returns: string }
-      postgis_libxml_version: { Args: never; Returns: string }
-      postgis_proj_version: { Args: never; Returns: string }
-      postgis_scripts_build_date: { Args: never; Returns: string }
-      postgis_scripts_installed: { Args: never; Returns: string }
-      postgis_scripts_released: { Args: never; Returns: string }
-      postgis_svn_version: { Args: never; Returns: string }
+      postgis_extensions_upgrade: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_full_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_geos_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_lib_build_date: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_lib_revision: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_lib_version: { Args: Record<PropertyKey, never>; Returns: string }
+      postgis_libjson_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_liblwgeom_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_libprotobuf_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_libxml_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_proj_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_scripts_build_date: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_scripts_installed: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_scripts_released: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      postgis_svn_version: { Args: Record<PropertyKey, never>; Returns: string }
       postgis_type_name: {
         Args: {
           coord_dimension: number
@@ -2256,10 +2458,19 @@ export type Database = {
         }
         Returns: string
       }
-      postgis_version: { Args: never; Returns: string }
-      postgis_wagyu_version: { Args: never; Returns: string }
-      recount_active_listings: { Args: never; Returns: undefined }
-      refresh_listings_search: { Args: never; Returns: undefined }
+      postgis_version: { Args: Record<PropertyKey, never>; Returns: string }
+      postgis_wagyu_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      recount_active_listings: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      refresh_listings_search: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       request_document_download: {
         Args: { p_document_id: string }
         Returns: string
@@ -2280,12 +2491,12 @@ export type Database = {
         Returns: undefined
       }
       seller_listing_insights: { Args: { p_listing_id: string }; Returns: Json }
-      seller_pipeline: { Args: never; Returns: Json }
+      seller_pipeline: { Args: Record<PropertyKey, never>; Returns: Json }
       send_listing_message: {
         Args: { p_body: string; p_conversation_id: string }
         Returns: string
       }
-      show_limit: { Args: never; Returns: number }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       slugify: { Args: { value: string }; Returns: string }
       st_3dclosestpoint: {
@@ -2920,7 +3131,7 @@ export type Database = {
           name: string
         }[]
       }
-      vh_pre_request: { Args: never; Returns: undefined }
+      vh_pre_request: { Args: Record<PropertyKey, never>; Returns: undefined }
       withdraw_viewing_request: {
         Args: { p_request_id: string }
         Returns: undefined

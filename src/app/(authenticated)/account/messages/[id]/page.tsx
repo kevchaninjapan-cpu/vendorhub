@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getConversationView, listingPath } from "@/lib/messages/queries";
 import MessageThread from "@/components/listings/viewings/MessageThread";
+import EmailPreference from "@/components/crm/EmailPreference";
 import PageHeader from "@/components/account/PageHeader";
 import { pillOutline } from "@/components/account/styles";
 
@@ -38,6 +39,8 @@ export default async function ConversationPage({ params }: Props) {
           </>
         }
       />
+
+      {item.role === "buyer" ? <EmailPreference listingId={item.listing_id} /> : null}
 
       <MessageThread
         thread={thread}
