@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { ZodError } from "zod";
-import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
   documentUploadSchema,
   documentUpdateSchema,
@@ -122,7 +122,7 @@ export async function recordDocument(
 ): Promise<ActionResult<{ id: string; replaced: number }>> {
   return run(async () => {
     const { supabase, user } = await requireUser();
-    const admin = supabaseAdmin();
+    const admin = supabaseAdmin;
     const validated = documentUploadSchema.parse(input);
     const filePath = String(input.file_path ?? "");
 
@@ -285,7 +285,7 @@ export async function requestDownload(
     if (error) throw new Error(error.message);
     if (!path) throw new Error("DOCUMENT_NOT_FOUND");
 
-    const { data: signed, error: signErr } = await supabaseAdmin()
+    const { data: signed, error: signErr } = await supabaseAdmin
       .storage.from(BUCKET)
       .createSignedUrl(path as string, SIGNED_URL_TTL_SECONDS);
 
@@ -313,7 +313,7 @@ export async function updateDocument(
 
     if (error) throw new Error(error.message);
 
-    await supabaseAdmin().from("audit_log").insert({
+    await supabaseAdmin.from("audit_log").insert({
       actor_id: user.id,
       action: "document_updated",
       target_type: "listing_document",
@@ -343,12 +343,12 @@ export async function deleteDocument(documentId: string): Promise<ActionResult<{
     if (delErr) throw new Error(delErr.message);
 
     // Row first, then bytes: an orphaned file is safer than a row pointing at nothing.
-    const { error: storageErr } = await supabaseAdmin().storage.from(BUCKET).remove([doc.file_path]);
+    const { error: storageErr } = await supabaseAdmin.storage.from(BUCKET).remove([doc.file_path]);
     if (storageErr) {
       console.error("[documents] orphaned storage object:", doc.file_path, storageErr);
     }
 
-    await supabaseAdmin().from("audit_log").insert({
+    await supabaseAdmin.from("audit_log").insert({
       actor_id: user.id,
       action: "document_deleted",
       target_type: "listing_document",

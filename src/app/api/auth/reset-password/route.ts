@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import supabaseServer from "@/lib/supabaseServer";
+import { createClient as supabaseServer } from "@/lib/supabase/server";
 import { rateLimitResponse } from "@/lib/security/rate-limit";
 
 export async function POST(req: NextRequest) {

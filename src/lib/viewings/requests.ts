@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { ZodError } from "zod";
-import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/client";
 import ViewingRequestUpdate from "@/lib/email/templates/viewing-request-update";
 import type { ActionResult } from "@/lib/documents/schema";
@@ -105,7 +105,7 @@ const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "https://vendorhub.co
 const managePath = (listingId: string) => `/account/listings/${listingId}/viewings`;
 
 async function getListingInfo(listingId: string) {
-  const { data } = await supabaseAdmin()
+  const { data } = await supabaseAdmin
     .from("listings")
     .select("member_id, headline, formatted_address, slug, region, suburb")
     .eq("id", listingId)
@@ -131,7 +131,7 @@ async function getListingInfo(listingId: string) {
 
 // Service-role lookup: neither party can read the other's profile under RLS.
 async function getEmail(userId: string): Promise<string | null> {
-  const { data } = await supabaseAdmin()
+  const { data } = await supabaseAdmin
     .from("profiles")
     .select("email")
     .eq("id", userId)
@@ -493,7 +493,7 @@ export async function getBuyerRequestState(listingId: string): Promise<BuyerRequ
   // Buyers can no longer read listings directly (anti-cloning phase 2b), so
   // this one setting is read with the server-only key. Only this column is
   // read, and only for live listings. Anything else counts as "not accepting".
-  const { data: listingRow } = await supabaseAdmin()
+  const { data: listingRow } = await supabaseAdmin
     .from("listings")
     .select("accepts_viewing_requests")
     .eq("id", listingId)

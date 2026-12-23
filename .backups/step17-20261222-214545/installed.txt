@@ -1,0 +1,6 @@
+src\components\auth\AuthShell.tsx
+src\components\auth\authStyles.ts
+src\app\auth\sign-up\page.tsx
+src\app\signin\page.tsx
+src\app\signin\forgot-password\page.tsx
+src\app\signin\reset-password\page.tsx

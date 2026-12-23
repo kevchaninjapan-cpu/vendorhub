@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
-import supabaseServer from "@/lib/supabaseServer";
+import { createClient as supabaseServer } from "@/lib/supabase/server";
 import { getUnreadMessageCount } from "@/lib/messages/queries";
 import SignOutButton from "@/components/account/SignOutButton";
 import PageHeader from "@/components/account/PageHeader";

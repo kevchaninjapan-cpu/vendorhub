@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import supabaseServer from "@/lib/supabaseServer";
+import { createClient as supabaseServer } from "@/lib/supabase/server";
 import { rateLimitResponse } from "@/lib/security/rate-limit";
 
 // Sends a password reset email. Always answers the same way whether or not

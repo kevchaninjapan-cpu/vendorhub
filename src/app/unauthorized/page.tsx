@@ -1,11 +1,24 @@
+import Link from "next/link";
+import AuthShell from "@/components/auth/AuthShell";
+
 export default function UnauthorizedPage() {
   return (
-    <main className="mx-auto max-w-xl p-8">
-      <h1 className="text-2xl font-semibold">Access restricted</h1>
-      <p className="mt-3 text-sm text-gray-600">
-        You’re signed in, but your account doesn’t currently have access to this area.
-        If you believe this is a mistake, contact the site administrator.
-      </p>
-    </main>
+    <AuthShell
+      eyebrow="Access restricted"
+      title="You don't have access to this area"
+      intro="You're signed in, but your account doesn't have access to this page. If you think this is a mistake, contact us."
+    >
+      <div className="mt-8 grid gap-3">
+        <Link
+          href="/account"
+          className="inline-flex h-12 w-full items-center justify-center rounded-full bg-sunday-purple px-6 text-sm font-bold text-white shadow-xl transition hover:-translate-y-0.5 hover:bg-blue-700"
+        >
+          Go to your account
+        </Link>
+        <Link href="/contact" className="text-center text-sm font-bold text-sunday-purple hover:underline">
+          Contact us
+        </Link>
+      </div>
+    </AuthShell>
   );
 }

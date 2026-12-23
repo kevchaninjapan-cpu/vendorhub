@@ -77,7 +77,8 @@ export function ListingWizard({ initial, mode = "create" }: Props) {
     setNotice(null);
     startSaveDraft(async () => {
       try {
-        const saved = await createOrUpdateDraft(draft); if (saved?.id) setDraft((d) => ({ ...d, id: saved.id }));
+        const saved = await createOrUpdateDraft(draft);
+        if (saved?.id) setDraft((d) => ({ ...d, id: saved.id }));
         setNotice("Draft saved.");
         setTimeout(() => setNotice(null), 3000);
       } catch (e: any) {
@@ -88,8 +89,7 @@ export function ListingWizard({ initial, mode = "create" }: Props) {
 
   function onWithdraw() {
     if (!draft.id) return;
-    if (!confirm("Withdraw this listing? Buyers will no longer see it."))
-      return;
+    if (!confirm("Withdraw this listing? Buyers will no longer see it.")) return;
     setErr(null);
     startWithdraw(async () => {
       try {
@@ -105,81 +105,47 @@ export function ListingWizard({ initial, mode = "create" }: Props) {
     <div className="space-y-8">
       <div className="flex items-center justify-between gap-4">
         <Stepper current={step} onJump={(i) => i <= step && setStep(i)} />
-
         <div className="flex items-center gap-2">
           {mode === "edit" && draft.id && (
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={onWithdraw}
-              loading={withdrawing}
-            >
+            <Button size="sm" variant="destructive" onClick={onWithdraw} loading={withdrawing}>
               {withdrawing ? "Withdrawing" : "Withdraw listing"}
             </Button>
           )}
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={onSaveDraft}
-            loading={savingDraft}
-          >
+          <Button size="sm" variant="secondary" onClick={onSaveDraft} loading={savingDraft}>
             {savingDraft ? "Saving" : "Save draft"}
           </Button>
         </div>
       </div>
 
       {notice && (
-        <div className="rounded-md border border-emerald-300 bg-emerald-50 p-2 text-sm text-emerald-800">
+        <div role="status" className="rounded-2xl bg-sunday-mint px-4 py-3 text-sm font-semibold text-emerald-900">
           {notice}
         </div>
       )}
+
       {err && (
-        <div className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-          <p className="font-semibold">Couldn&apos;t save your changes</p>
+        <div role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <p className="font-bold">Couldn&apos;t save your changes</p>
           <p className="mt-1">{err}</p>
           <p className="mt-1 text-xs">
-            Fix the issue above and try Continue again. Your form values are
-            still here.
+            Fix the issue above and try Continue again. Your form values are still here.
           </p>
         </div>
       )}
 
-      {step === 0 && (
-        <Step1Address draft={draft} busy={busy} onNext={(v) => onNext(v)} />
-      )}
+      {step === 0 && <Step1Address draft={draft} busy={busy} onNext={(v) => onNext(v)} />}
       {step === 1 && (
-        <Step2Details
-          draft={draft}
-          busy={busy}
-          onBack={() => setStep(0)}
-          onNext={(v) => onNext(v)}
-        />
+        <Step2Details draft={draft} busy={busy} onBack={() => setStep(0)} onNext={(v) => onNext(v)} />
       )}
       {step === 2 && (
-        <Step3Media
-          draft={draft}
-          busy={busy}
-          onBack={() => setStep(1)}
-          onNext={() => setStep(3)}
-        />
+        <Step3Media draft={draft} busy={busy} onBack={() => setStep(1)} onNext={() => setStep(3)} />
       )}
       {step === 3 && (
-        <Step4Disclosures
-          draft={draft}
-          busy={busy}
-          onBack={() => setStep(2)}
-          onNext={(v) => onNext(v)}
-        />
+        <Step4Disclosures draft={draft} busy={busy} onBack={() => setStep(2)} onNext={(v) => onNext(v)} />
       )}
       {step === 4 && (
-        <Step5Review
-          draft={draft}
-          busy={busy}
-          onBack={() => setStep(3)}
-          onSubmit={onSubmit}
-        />
+        <Step5Review draft={draft} busy={busy} onBack={() => setStep(3)} onSubmit={onSubmit} />
       )}
     </div>
   );
 }
-

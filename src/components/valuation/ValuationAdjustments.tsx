@@ -25,7 +25,7 @@ function formatImpact(value: number): string {
 
 const TYPE_LABELS: Record<string, string> = {
   BASELINE: "Baseline",
-  INDEX_ADJUSTMENT: "Market Index",
+  INDEX_ADJUSTMENT: "Market index",
   COMPARABLE_SPREAD: "Comparables",
   CHARACTERISTIC: "Property",
 };
@@ -37,29 +37,21 @@ const TYPE_ICONS: Record<string, string> = {
   CHARACTERISTIC: "\u{1F527}",
 };
 
-export default function ValuationAdjustments({
-  adjustments,
-  assumptions,
-}: ValuationAdjustmentsProps) {
+export default function ValuationAdjustments({ adjustments, assumptions }: ValuationAdjustmentsProps) {
   const [showAssumptions, setShowAssumptions] = useState(false);
 
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-xs text-muted uppercase tracking-wider mb-2">
-          How we got here
-        </p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-sunday-purple">How we got here</p>
         <div className="space-y-1.5">
           {adjustments.map((adj, i) => {
-            const isNetSummary =
-              adj.type === "CHARACTERISTIC" &&
-              adj.description.startsWith("Net characteristic");
-            const isIndividual =
-              adj.type === "CHARACTERISTIC" && !isNetSummary;
+            const isNetSummary = adj.type === "CHARACTERISTIC" && adj.description.startsWith("Net characteristic");
+            const isIndividual = adj.type === "CHARACTERISTIC" && !isNetSummary;
 
             if (isIndividual) {
               return (
-                <div key={i} className="flex items-center gap-2 pl-8 py-1">
+                <div key={i} className="flex items-center gap-2 py-1 pl-8">
                   <span className="text-[10px] text-muted">&bull;</span>
                   <span className="flex-1 text-xs text-muted">{adj.description}</span>
                 </div>
@@ -69,25 +61,27 @@ export default function ValuationAdjustments({
             const impact = adj.type === "BASELINE" ? null : adj.impactHigh;
 
             return (
-              <div key={i} className={cn("flex items-center gap-3 rounded-xl px-3 py-2", "bg-surface-2/50")}>
-                <span className="text-sm">{TYPE_ICONS[adj.type] ?? "\u{1F4CA}"}</span>
-                <span className="flex-1 text-xs text-foreground/90">
+              <div key={i} className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-2.5">
+                <span aria-hidden="true" className="text-sm">
+                  {TYPE_ICONS[adj.type] ?? "\u{1F4CA}"}
+                </span>
+                <span className="flex-1 text-xs font-semibold text-foreground/90">
                   {TYPE_LABELS[adj.type] ?? adj.type}
                 </span>
                 {impact !== null && impact !== undefined && (
                   <span
                     className={cn(
-                      "text-xs font-semibold tabular-nums",
-                      impact > 0 && "text-emerald-600",
-                      impact < 0 && "text-rose-600",
-                      impact === 0 && "text-muted",
+                      "rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums",
+                      impact > 0 && "bg-sunday-mint text-emerald-800",
+                      impact < 0 && "bg-sunday-peach-soft text-rose-700",
+                      impact === 0 && "bg-white text-muted",
                     )}
                   >
                     {formatImpact(impact)}
                   </span>
                 )}
                 {adj.type === "BASELINE" && (
-                  <span className="text-xs font-semibold text-foreground/70">+/-10%</span>
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-foreground/70">+/-10%</span>
                 )}
               </div>
             );
@@ -97,8 +91,10 @@ export default function ValuationAdjustments({
 
       <div>
         <button
+          type="button"
           onClick={() => setShowAssumptions(!showAssumptions)}
-          className={cn("flex items-center gap-1.5 text-xs text-muted", "hover:text-foreground transition-colors")}
+          aria-expanded={showAssumptions}
+          className="flex items-center gap-1.5 text-xs font-bold text-sunday-purple transition-colors hover:underline"
         >
           <span className={cn("inline-block transition-transform duration-200", showAssumptions && "rotate-90")}>
             &#9656;
@@ -109,8 +105,8 @@ export default function ValuationAdjustments({
         {showAssumptions && (
           <div className="mt-2 space-y-2 animate-vh-fade-in">
             {assumptions.map((a, i) => (
-              <div key={i} className="flex gap-2 rounded-xl bg-surface-2/30 px-3 py-2">
-                <span className="text-muted text-[10px] mt-0.5 shrink-0">{i + 1}.</span>
+              <div key={i} className="flex gap-2 rounded-2xl bg-slate-50 px-4 py-2.5">
+                <span className="mt-0.5 shrink-0 text-[10px] text-muted">{i + 1}.</span>
                 <p className="text-[11px] leading-relaxed text-muted">{a}</p>
               </div>
             ))}

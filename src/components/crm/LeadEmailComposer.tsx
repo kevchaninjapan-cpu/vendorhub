@@ -17,6 +17,16 @@ import { formatNzDate, formatNzTime } from "@/lib/viewings/time";
 
 type Props = { listingId: string; buyerId: string; buyerName: string; listingTitle: string };
 
+// Sunday-theme classes used in this component
+const label = "text-xs font-bold uppercase tracking-widest text-sunday-purple";
+const fieldLabel = "text-sm font-bold text-slate-900";
+const input =
+  "mt-1.5 w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-base text-slate-900 shadow-sm outline-none transition hover:border-slate-300 focus:border-sunday-purple focus:ring-4 focus:ring-sunday-purple/15 sm:text-sm";
+const btnPrimary =
+  "inline-flex h-10 items-center rounded-full bg-sunday-purple px-5 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-blue-700 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40";
+const btnSecondary =
+  "inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-slate-900 transition hover:border-sunday-purple hover:text-sunday-purple";
+
 export default function LeadEmailComposer({ listingId, buyerId, buyerName, listingTitle }: Props) {
   const firstName = buyerName && buyerName !== "Buyer" ? buyerName.trim().split(/\s+/)[0] : "there";
   const start = templateText("after_viewing", firstName, listingTitle);
@@ -74,13 +84,11 @@ export default function LeadEmailComposer({ listingId, buyerId, buyerName, listi
     });
   }
 
-  const label = "text-xs font-semibold uppercase tracking-wide text-slate-500";
-
   return (
     <div>
       <p className={label}>Email this buyer</p>
 
-      {!status && !loadError ? <p className="mt-1 text-sm text-slate-500">Checking&hellip;</p> : null}
+      {!status && !loadError ? <p className="mt-1 text-sm text-slate-600">Checking&hellip;</p> : null}
       {loadError ? <p className="mt-1 text-sm text-rose-700">{loadError}</p> : null}
 
       {status && status.reason === "opted_out" ? (
@@ -99,24 +107,16 @@ export default function LeadEmailComposer({ listingId, buyerId, buyerName, listi
       ) : null}
 
       {status && status.allowed && !open ? (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="mt-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
-        >
+        <button type="button" onClick={() => setOpen(true)} className={"mt-2 " + btnSecondary}>
           Write an email
         </button>
       ) : null}
 
       {status && status.allowed && open ? (
-        <div className="mt-2 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">Type</span>
-            <select
-              value={template}
-              onChange={(e) => pick(e.target.value as EmailTemplate)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm"
-            >
+        <div className="mt-2 space-y-3 rounded-2xl bg-slate-50 p-4">
+          <label className="block">
+            <span className={fieldLabel}>Type</span>
+            <select value={template} onChange={(e) => pick(e.target.value as EmailTemplate)} className={input}>
               {EMAIL_TEMPLATES.map((t) => (
                 <option key={t} value={t}>
                   {TEMPLATE_LABELS[t]}
@@ -124,49 +124,52 @@ export default function LeadEmailComposer({ listingId, buyerId, buyerName, listi
               ))}
             </select>
           </label>
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">Subject</span>
+
+          <label className="block">
+            <span className={fieldLabel}>Subject</span>
             <input
               value={subject}
               maxLength={MAX_SUBJECT}
               onChange={(e) => setSubject(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+              className={input}
             />
           </label>
-          <label className="block text-sm">
-            <span className="font-medium text-slate-700">Message</span>
+
+          <label className="block">
+            <span className={fieldLabel}>Message</span>
             <textarea
               value={body}
               maxLength={MAX_BODY}
               rows={7}
               onChange={(e) => setBody(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className={input + " resize-y"}
             />
-            <span className="block text-right text-xs text-slate-400">
+            <span className="mt-1 block text-right text-xs text-slate-500">
               {body.length}/{MAX_BODY}
             </span>
           </label>
+
           {hasPlaceholder ? (
-            <p className="text-xs text-amber-700">Replace the [square brackets] before sending.</p>
+            <p className="rounded-2xl bg-sunday-butter px-3 py-2 text-xs font-semibold text-amber-900">
+              Replace the [square brackets] before sending.
+            </p>
           ) : null}
-          <p className="text-xs text-slate-500">
+
+          <p className="text-xs text-slate-600">
             Sent by VendorHub on your behalf. The buyer&apos;s email address isn&apos;t shared, a copy goes to your
             Messages thread, and every email includes an unsubscribe link. One email per buyer every 3 days.
           </p>
-          <div className="flex gap-2">
+
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={send}
               disabled={pending || hasPlaceholder || tooLong || empty}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-40"
+              className={btnPrimary}
             >
               {pending ? "Sending\u2026" : "Send email"}
             </button>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700"
-            >
+            <button type="button" onClick={() => setOpen(false)} className={btnSecondary}>
               Cancel
             </button>
           </div>

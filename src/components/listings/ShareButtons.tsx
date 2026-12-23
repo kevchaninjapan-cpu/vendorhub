@@ -54,7 +54,9 @@ export default function ShareButtons({ title }: Props) {
   }
 
   const btn =
-    "rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50";
+    "inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 shadow-sm transition hover:border-sunday-purple hover:text-sunday-purple";
+  const item =
+    "block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-sunday-purple";
 
   if (!url) return null;
 
@@ -71,24 +73,20 @@ export default function ShareButtons({ title }: Props) {
       )}
 
       {open && !canNative ? (
-        <div className="absolute right-0 z-20 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+        <div className="absolute right-0 z-20 mt-2 w-52 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-slate-100">
           {links.map((l) => (
             <a
               key={l.label}
               href={l.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="block rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+              className={item}
               onClick={() => setOpen(false)}
             >
               {l.label}
             </a>
           ))}
-          <button
-            type="button"
-            onClick={copy}
-            className="block w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
-          >
+          <button type="button" onClick={copy} className={item}>
             {copied ? "Link copied" : "Copy link"}
           </button>
         </div>

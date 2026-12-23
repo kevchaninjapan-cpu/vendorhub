@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import supabaseServer from "@/lib/supabaseServer";
-import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { createClient as supabaseServer } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type ProfileUpdate = {
   full_name?: string;
@@ -39,7 +39,7 @@ export async function GET() {
       );
     }
 
-    const admin = supabaseAdmin();
+    const admin = supabaseAdmin;
 type ProfileRow = {
   id: string;
   email: string | null;
@@ -150,7 +150,7 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const admin = supabaseAdmin();
+    const admin = supabaseAdmin;
 
     // Upsert against the user's id (single row per user).
     const { error } = await admin

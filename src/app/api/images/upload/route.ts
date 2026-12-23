@@ -1,6 +1,6 @@
 // app/api/images/upload/route.ts
 import { NextResponse } from "next/server";
-import { supabaseServer } from "@/lib/supabaseServer";
+import { createClient as supabaseServer } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   try {

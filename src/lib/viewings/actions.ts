@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { ZodError } from "zod";
-import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/client";
 import ViewingBooked from "@/lib/email/templates/viewing-booked";
 import ViewingConfirmed from "@/lib/email/templates/viewing-confirmed";
@@ -112,7 +112,7 @@ const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "https://vendorhub.co
 const managePath = (listingId: string) => `/account/listings/${listingId}/viewings`;
 
 async function getListingInfo(listingId: string) {
-  const { data } = await supabaseAdmin()
+  const { data } = await supabaseAdmin
     .from("listings")
     .select("member_id, headline, formatted_address, slug, region, suburb")
     .eq("id", listingId)
@@ -138,7 +138,7 @@ async function getListingInfo(listingId: string) {
 
 // Service-role lookup: neither party can read the other's profile under RLS.
 async function getEmail(userId: string): Promise<string | null> {
-  const { data } = await supabaseAdmin()
+  const { data } = await supabaseAdmin
     .from("profiles")
     .select("email")
     .eq("id", userId)
