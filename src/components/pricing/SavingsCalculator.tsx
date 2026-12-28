@@ -1,12 +1,15 @@
 "use client";
 
 // src/components/pricing/SavingsCalculator.tsx
-// "Keep more of your sale price" section: compare an agent's commission with each pack.
+// "Keep more of your sale price" section: compare typical agent fees with each pack.
+// Agent fees use the LOWEST of the common NZ fee structures in lib/valuation/agentFees,
+// so the saving shown is a "save at least" figure and never overstated.
+
 import Link from "next/link";
 import { useState } from "react";
-import { PACKS, agentFee, nzd, packTotal } from "./packs";
+import { PACKS, nzd, packTotal } from "./packs";
+import { agentFeeBreakdown, describeStructure, ratePct } from "@/lib/valuation/agentFees";
 
-const RATES = [2, 2.5, 3, 3.5, 4];
 const MIN_PRICE = 500_000;
 const MAX_PRICE = 4_000_000;
 const STEP = 25_000;
@@ -15,15 +18,18 @@ const tiny = "text-xs font-bold tracking-widest";
 
 export default function SavingsCalculator() {
   const [price, setPrice] = useState(1_200_000);
-  const [rate, setRate] = useState(2.5);
   const [months, setMonths] = useState(2);
 
-  const fee = agentFee(price, rate);
+  const working = agentFeeBreakdown(price);
+  const fee = working.total;
+  const s = working.structure;
+
   const rows = PACKS.map((p) => {
     const total = packTotal(p, months);
     return { pack: p, total, keep: Math.max(0, fee - total) };
   });
   const pro = rows.find((r) => r.pack.featured) ?? rows[0];
+
   const max = Math.max(fee, ...rows.map((r) => r.total), 1);
   const width = (n: number) => Math.max(2, Math.round((n / max) * 100)) + "%";
 
@@ -35,7 +41,7 @@ export default function SavingsCalculator() {
           <p className={tiny + " text-emerald-800"}>SAVINGS</p>
           <h2 className="mt-2 text-3xl sm:text-4xl">Keep more of your sale price</h2>
           <p className="mt-3 text-slate-700">
-            Move the slider to compare an agent&apos;s commission with each VendorHub pack.
+            Move the slider to compare typical agent fees with each VendorHub pack.
           </p>
 
           <div className="mt-8 space-y-7">
@@ -63,28 +69,6 @@ export default function SavingsCalculator() {
               </div>
             </div>
 
-            <fieldset>
-              <legend className="text-sm font-bold text-slate-900">Agent commission</legend>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {RATES.map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    aria-pressed={rate === r}
-                    onClick={() => setRate(r)}
-                    className={
-                      "rounded-full border px-4 py-2 text-sm font-bold transition " +
-                      (rate === r
-                        ? "border-sunday-purple bg-sunday-purple text-white shadow-sm"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-sunday-purple hover:text-sunday-purple")
-                    }
-                  >
-                    {r}%
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-
             <div>
               <label htmlFor="vh-months" className="text-sm font-bold text-slate-900">
                 Months listed
@@ -109,22 +93,68 @@ export default function SavingsCalculator() {
         {/* ---------- Results ---------- */}
         <div className="rounded-[28px] bg-white p-6 shadow-xl sm:p-8">
           <div aria-live="polite">
-            <p className={tiny + " text-sunday-purple"}>WITH THE PRO PACK YOU KEEP</p>
+            <p className={tiny + " text-sunday-purple"}>WITH THE PRO PACK YOU KEEP AT LEAST</p>
             <p className="mt-1 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">{nzd(pro.keep)}</p>
-            <p className="mt-1 text-sm text-slate-600">
-              more than paying a {rate}% commission on a {nzd(price)} sale.
-            </p>
+            <p className="mt-1 text-sm text-slate-600">compared with typical agent fees on a {nzd(price)} sale.</p>
           </div>
 
           <ul className="mt-7 space-y-5">
             <li>
               <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="font-semibold text-slate-700">Agent commission ({rate}%)</span>
+                <span className="font-semibold text-slate-700">Typical agent fees (incl. GST)</span>
                 <span className="font-extrabold text-slate-900">{nzd(fee)}</span>
               </div>
               <div className="mt-2 h-3 rounded-full bg-slate-100">
                 <div className="h-3 rounded-full bg-sunday-peach transition-all duration-500" style={{ width: width(fee) }} />
               </div>
+              <p className="mt-1 text-xs text-slate-500">{describeStructure(s)}</p>
+
+              <details className="group mt-2 rounded-2xl bg-slate-50 px-4 py-3">
+                <summary className="cursor-pointer list-none text-xs font-bold text-sunday-purple">
+                  <span className="inline-block transition-transform group-open:rotate-90">{"\u25B8"}</span> How we
+                  worked this out
+                </summary>
+                <dl className="mt-3 space-y-1.5 text-xs text-slate-700 tabular-nums">
+                  <div className="flex justify-between gap-3">
+                    <dt>
+                      {ratePct(s.firstTierRate)} on the first {nzd(working.firstTierAmount)}
+                    </dt>
+                    <dd>{nzd(working.firstTierFee)}</dd>
+                  </div>
+                  {working.remainderAmount > 0 && (
+                    <div className="flex justify-between gap-3">
+                      <dt>
+                        {ratePct(s.remainderRate)} on the remaining {nzd(working.remainderAmount)}
+                      </dt>
+                      <dd>{nzd(working.remainderFee)}</dd>
+                    </div>
+                  )}
+                  {working.minimumApplied && (
+                    <div className="flex justify-between gap-3">
+                      <dt>Minimum fee applies</dt>
+                      <dd>{nzd(working.commission)}</dd>
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-3 border-t border-slate-200 pt-1.5 font-semibold">
+                    <dt>Commission</dt>
+                    <dd>{nzd(working.commission)}</dd>
+                  </div>
+                  {working.adminFee > 0 && (
+                    <div className="flex justify-between gap-3">
+                      <dt>Admin fee</dt>
+                      <dd>{nzd(working.adminFee)}</dd>
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-3">
+                    <dt>GST (15%)</dt>
+                    <dd>{nzd(working.gst)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3 border-t border-slate-200 pt-1.5 font-bold text-slate-900">
+                    <dt>Typical agent fees</dt>
+                    <dd>{nzd(fee)}</dd>
+                  </div>
+                </dl>
+              </details>
             </li>
 
             {rows.map((r) => {
@@ -144,8 +174,8 @@ export default function SavingsCalculator() {
                     />
                   </div>
                   <p className="mt-1 text-xs text-slate-500">
-                    {nzd(r.pack.upfront)} + {months} × {nzd(r.pack.monthly)} ·{" "}
-                    <span className="font-bold text-emerald-700">you keep {nzd(r.keep)}</span>
+                    {nzd(r.pack.upfront)} + {months} {"\u00D7"} {nzd(r.pack.monthly)} {"\u00B7"}{" "}
+                    <span className="font-bold text-emerald-700">you keep at least {nzd(r.keep)}</span>
                   </p>
                 </li>
               );
@@ -156,8 +186,9 @@ export default function SavingsCalculator() {
 
       <div className="mt-10 flex flex-col items-start gap-5 border-t border-emerald-900/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-xl text-xs text-slate-600">
-          Pack totals include the upfront fee plus the monthly fee for the months you choose. Agent commission is shown as
-          a simple percentage of the sale price. Actual agent fees vary.
+          Agent fees use the lowest commission structure commonly published or quoted by New Zealand agencies,
+          including GST. Many agencies charge more, so your saving could be higher. Pack totals include the upfront fee
+          plus the monthly fee for the months you choose, including GST.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
@@ -167,7 +198,7 @@ export default function SavingsCalculator() {
             Start selling now
           </Link>
           <a
-            href="#packs"
+            href="/pricing#packs"
             className="inline-flex h-11 items-center rounded-full border border-slate-200 bg-white px-6 text-sm font-bold text-slate-900 transition hover:border-sunday-purple hover:text-sunday-purple"
           >
             Compare packs

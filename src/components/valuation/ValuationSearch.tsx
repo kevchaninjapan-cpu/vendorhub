@@ -4,7 +4,8 @@ import React, { useState, useEffect, useRef } from "react";
 import ValuationResultCard from "./ValuationResultCard";
 import { pillPrimary } from "@/components/account/styles";
 
-// ── Types ─────────────────────────────────────────────────────
+// -- Types ---------------------------------------------------------------
+
 type Suggestion = {
   unit_of_property_id: string | null;
   akl_key: string | null;
@@ -48,7 +49,8 @@ type ResultShape = {
   valuation: ValuationApiResponse;
 };
 
-// ── Helpers ───────────────────────────────────────────────────
+// -- Helpers -------------------------------------------------------------
+
 function cleanAddress(addr: string | null | undefined): string {
   if (!addr) return "";
   return addr.replace(/\r|\n/g, ", ").replace(/,\s*,/g, ",").trim();
@@ -56,7 +58,8 @@ function cleanAddress(addr: string | null | undefined): string {
 
 const LIMIT_MESSAGE = "You've reached today's limit of free estimates. Sign in for more, or try again tomorrow.";
 
-// ── Component ─────────────────────────────────────────────────
+// -- Component -----------------------------------------------------------
+
 export default function ValuationSearch() {
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -70,7 +73,20 @@ export default function ValuationSearch() {
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // ── Debounced address search ────────────────────────────────
+  // -- Address from the home page hero (?address=...) ---------------------
+  // Fills the box and shows matching addresses. It doesn't run an estimate
+  // by itself, so the visitor still picks the exact property (and no free
+  // estimate is used up by accident).
+  useEffect(() => {
+    const fromLink = new URLSearchParams(window.location.search).get("address");
+    const address = (fromLink ?? "").trim().slice(0, 200);
+    if (address.length >= 3) {
+      setQuery(address);
+      inputRef.current?.focus();
+    }
+  }, []);
+
+  // -- Debounced address search -------------------------------------------
   useEffect(() => {
     if (result && cleanAddress(result.matchedAddress) === query) {
       setSuggestions([]);
@@ -102,7 +118,7 @@ export default function ValuationSearch() {
     return () => clearTimeout(timer);
   }, [query, result]);
 
-  // ── Close suggestions on outside click ─────────────────────
+  // -- Close suggestions on outside click ---------------------------------
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -113,7 +129,7 @@ export default function ValuationSearch() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // ── Keyboard navigation ────────────────────────────────────
+  // -- Keyboard navigation ------------------------------------------------
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!showSuggestions || suggestions.length === 0) return;
 
@@ -135,7 +151,7 @@ export default function ValuationSearch() {
     }
   };
 
-  // ── Run valuation from selected suggestion ─────────────────
+  // -- Run valuation from selected suggestion -----------------------------
   const handleSelect = async (item: Suggestion) => {
     setQuery(cleanAddress(item.situation_name));
     setSuggestions([]);
@@ -169,7 +185,6 @@ export default function ValuationSearch() {
         return;
       }
       if (!res.ok) throw new Error("Valuation failed");
-
       const data: ValuationApiResponse = await res.json();
 
       setResult({
@@ -186,7 +201,7 @@ export default function ValuationSearch() {
     }
   };
 
-  // ── Run valuation by free-text address ─────────────────────
+  // -- Run valuation by free-text address ---------------------------------
   const runValuationByAddress = async (addr: string) => {
     setShowSuggestions(false);
     setLoading(true);
@@ -209,7 +224,6 @@ export default function ValuationSearch() {
         return;
       }
       if (!res.ok) throw new Error("Valuation failed");
-
       const data: ValuationApiResponse = await res.json();
 
       setResult({
@@ -241,15 +255,18 @@ export default function ValuationSearch() {
     inputRef.current?.focus();
   };
 
-  // ── Render ─────────────────────────────────────────────────
+  // -- Render --------------------------------------------------------------
   return (
     <div ref={containerRef} className="w-full space-y-6">
-      {/* ── Search input ────────────────────────────────────── */}
+      {/* -- Search input -- */}
       <form onSubmit={handleSubmit} className="relative">
         <div className="flex flex-col gap-2 rounded-[24px] bg-background p-2 sm:flex-row sm:rounded-full">
           <div className="relative flex-1">
-            <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-              🔍
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+            >
+              {"\u{1F50D}"}
             </span>
             <input
               ref={inputRef}
@@ -267,9 +284,9 @@ export default function ValuationSearch() {
               aria-label="Property address"
               aria-autocomplete="list"
               aria-expanded={showSuggestions}
-              placeholder="Enter a property address, e.g. 12 Queen Street Auckland"
+              placeholder="Enter an address, e.g. 12 Queen Street Auckland"
               autoComplete="off"
-              className="h-12 w-full rounded-full border border-slate-200 bg-surface pl-11 pr-10 text-sm text-foreground shadow-sm transition placeholder:text-slate-400 hover:border-slate-300 focus:border-sunday-purple focus:outline-none focus:ring-4 focus:ring-sunday-purple/15"
+              className="h-12 w-full rounded-full border border-slate-200 bg-surface pl-11 pr-10 text-base text-foreground shadow-sm transition placeholder:text-slate-400 hover:border-slate-300 focus:border-sunday-purple focus:outline-none focus:ring-4 focus:ring-sunday-purple/15 sm:text-sm"
             />
             {query.length > 0 && (
               <button
@@ -278,23 +295,22 @@ export default function ValuationSearch() {
                 aria-label="Clear search"
                 className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-lg leading-none text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
               >
-                ×
+                {"\u00D7"}
               </button>
             )}
           </div>
           <button type="submit" disabled={loading || query.length < 3} className={pillPrimary + " h-12 px-7"}>
-            {loading ? "Valuing…" : "Get estimate"}
+            {loading ? "Valuing\u2026" : "Get estimate"}
           </button>
         </div>
 
-        {/* ── Autocomplete dropdown ──────────────────────────── */}
+        {/* -- Autocomplete dropdown -- */}
         {showSuggestions && (suggestions.length > 0 || loadingSuggestions) && (
           <div
             role="listbox"
             className="absolute left-0 right-0 top-full z-[100] mt-2 max-h-80 overflow-y-auto rounded-2xl bg-surface p-1.5 shadow-2xl ring-1 ring-slate-200"
           >
-            {loadingSuggestions && <div className="p-3 text-sm text-slate-500">Searching…</div>}
-
+            {loadingSuggestions && <div className="p-3 text-sm text-slate-500">Searching{"\u2026"}</div>}
             {!loadingSuggestions &&
               suggestions.map((s, i) => {
                 const isHighlighted = i === highlightedIndex;
@@ -333,22 +349,22 @@ export default function ValuationSearch() {
         )}
       </form>
 
-      {/* ── Error ──────────────────────────────────────────── */}
+      {/* -- Error -- */}
       {error && (
-        <div className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 ring-1 ring-inset ring-red-200/70">
+        <div role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
           {error}
         </div>
       )}
 
-      {/* ── Loading ────────────────────────────────────────── */}
+      {/* -- Loading -- */}
       {loading && (
         <div className="flex items-center justify-center gap-2 text-sm font-semibold text-sunday-purple" aria-live="polite">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-b-transparent" />
-          Calculating valuation…
+          Calculating valuation{"\u2026"}
         </div>
       )}
 
-      {/* ── Result ─────────────────────────────────────────── */}
+      {/* -- Result -- */}
       {result && !loading && (
         <div className="border-t border-slate-200/70 pt-6">
           <ValuationResultCard

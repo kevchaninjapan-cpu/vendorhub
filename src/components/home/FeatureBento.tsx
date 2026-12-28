@@ -2,10 +2,39 @@
 // "What is VendorHub?" section of the landing page.
 // Four cards of different widths (a "bento" layout), each with a small mock-up of the feature.
 // Plain markup only, so there are no extra image files and it stays sharp on every screen.
+//
+// Savings figures are worked out from lib/valuation/agentFees (lowest common agent fee
+// structure, incl. GST) and the featured pack in packs.ts, so they always match the
+// savings calculator. Nothing is typed in by hand.
+
+import { PACKS, nzd, packTotal } from "@/components/pricing/packs";
+import { agentFeeBreakdown, describeStructure } from "@/lib/valuation/agentFees";
 
 const tiny = "text-xs font-bold tracking-widest text-slate-500";
 const card =
   "rounded-[28px] bg-white p-7 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-8";
+
+// ---- Savings figures (same rules as the calculator) ----
+const MONTHS = 2;
+const EXAMPLE_PRICE = 1_200_000;
+const BADGE_LOW_PRICE = 500_000;
+const BADGE_HIGH_PRICE = 1_500_000;
+
+const PRO = PACKS.find((p) => p.featured) ?? PACKS[0];
+const PRO_TOTAL = packTotal(PRO, MONTHS);
+
+function keepAtLeast(price: number): number {
+  return Math.max(0, agentFeeBreakdown(price).total - PRO_TOTAL);
+}
+
+/** Rounds DOWN to whole thousands so an "at least" figure is never overstated. */
+function thousands(n: number): string {
+  return `$${Math.floor(n / 1_000)}k`;
+}
+
+function shortPrice(n: number): string {
+  return n >= 1_000_000 ? `$${(n / 1_000_000).toString()}m` : `$${Math.round(n / 1_000)}k`;
+}
 
 export default function FeatureBento() {
   return (
@@ -26,12 +55,21 @@ export default function FeatureBento() {
               <path d="M12 3v18" />
               <path d="M16.5 7.5C16.5 6 14.5 5 12 5S7.5 6 7.5 8c0 4.5 9 2.5 9 7 0 2-2 3-4.5 3s-4.5-1-4.5-2.5" />
             </IconTile>
-            <h3 className="mt-5 text-xl font-bold">Maximise savings</h3>
-            <p className="mt-2 text-slate-600">Replace 2–5% commissions with a predictable, transparent cost.</p>
+            <h3 className="mt-5 text-xl font-bold">Keep more of your sale price</h3>
+            <p className="mt-2 text-slate-600">
+              Swap agent commission for one fixed pack price. You&apos;ll know exactly what you&apos;ll pay before you
+              start.
+            </p>
             <div className="mt-5 inline-block rounded-2xl bg-sunday-mint px-5 py-3">
-              <p className="text-xs font-bold tracking-widest text-emerald-800">POTENTIAL SAVINGS</p>
-              <p className="text-2xl font-extrabold text-slate-900">$18k–$40k+</p>
-              <p className="text-xs text-slate-600">Depending on sale price &amp; commission</p>
+              <p className="text-xs font-bold tracking-widest text-emerald-800">YOU COULD KEEP AT LEAST</p>
+              <p className="text-2xl font-extrabold text-slate-900">
+                {thousands(keepAtLeast(BADGE_LOW_PRICE))}
+                {"\u2013"}
+                {thousands(keepAtLeast(BADGE_HIGH_PRICE))}
+              </p>
+              <p className="text-xs text-slate-600">
+                With the {PRO.name} Pack, on sales from {shortPrice(BADGE_LOW_PRICE)} to {shortPrice(BADGE_HIGH_PRICE)}
+              </p>
             </div>
           </div>
           <SavingsVisual />
@@ -110,33 +148,39 @@ function IconTile({ tone, children }: { tone: string; children: React.ReactNode 
 // The visuals are decorative: the text beside them already says everything, so screen readers skip them.
 
 function SavingsVisual() {
+  const working = agentFeeBreakdown(EXAMPLE_PRICE);
+  const fee = working.total;
+  const keep = Math.max(0, fee - PRO_TOTAL);
+  const proWidth = Math.max(3, Math.round((PRO_TOTAL / Math.max(fee, 1)) * 100)) + "%";
+
   return (
     <div aria-hidden="true" className="mt-6 rounded-2xl bg-slate-50 p-5 lg:mt-0">
-      <p className={tiny}>ON A $1.2M SALE</p>
-
+      <p className={tiny}>ON A {shortPrice(EXAMPLE_PRICE).toUpperCase()} SALE</p>
       <div className="mt-4 space-y-4">
         <div>
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-600">Agent commission (2.5%)</span>
-            <span className="font-bold text-slate-900">$30,000</span>
+          <div className="flex justify-between gap-3 text-sm">
+            <span className="text-slate-600">Typical agent fees (incl. GST)</span>
+            <span className="font-bold text-slate-900">{nzd(fee)}</span>
           </div>
           <div className="mt-1.5 h-3 rounded-full bg-slate-200">
             <div className="h-3 w-full rounded-full bg-sunday-peach" />
           </div>
+          <p className="mt-1 text-xs text-slate-500">{describeStructure(working.structure)}</p>
         </div>
         <div>
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-600">VendorHub Pro</span>
-            <span className="font-bold text-slate-900">$1,990</span>
+          <div className="flex justify-between gap-3 text-sm">
+            <span className="text-slate-600">
+              VendorHub {PRO.name} ({MONTHS} months)
+            </span>
+            <span className="font-bold text-slate-900">{nzd(PRO_TOTAL)}</span>
           </div>
           <div className="mt-1.5 h-3 rounded-full bg-slate-200">
-            <div className="h-3 w-[7%] min-w-3 rounded-full bg-sunday-purple" />
+            <div className="h-3 min-w-3 rounded-full bg-sunday-purple" style={{ width: proWidth }} />
           </div>
         </div>
       </div>
-
       <p className="mt-5 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800">
-        You keep $28,010 more
+        You keep at least {nzd(keep)}
       </p>
     </div>
   );
@@ -151,9 +195,8 @@ function TransparencyVisual() {
           <p className={tiny}>LISTING VIEWS</p>
           <p className="mt-0.5 text-2xl font-extrabold text-slate-900">1,284</p>
         </div>
-        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">▲ 18%</span>
+        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">{"\u25B2"} 18%</span>
       </div>
-
       <div className="mt-3 flex h-16 items-end gap-1.5">
         {bars.map((h, i) => (
           <div
@@ -163,7 +206,6 @@ function TransparencyVisual() {
           />
         ))}
       </div>
-
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
         <div className="rounded-xl bg-white px-3 py-2">
           <p className="text-slate-500">Enquiries</p>
@@ -210,19 +252,16 @@ function AutomationVisual() {
       <div className="max-w-[80%] rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-sm text-slate-800 shadow-sm">
         Is the LIM available?
       </div>
-
       <div className="ml-auto max-w-[85%]">
         <p className="mb-1 text-right text-xs font-bold text-slate-500">Auto-reply</p>
         <div className="rounded-2xl rounded-br-md bg-sunday-purple px-4 py-2.5 text-sm text-white shadow-sm">
           Yes, it&apos;s on its way. The open home is Saturday at 11 am.
         </div>
       </div>
-
       <div className="flex items-center justify-between gap-3 rounded-xl bg-sunday-butter px-4 py-2.5 text-xs font-semibold text-slate-800">
         <span>Reminder sent: open home tomorrow</span>
         <span className="shrink-0 rounded-full bg-white px-2 py-0.5 font-bold text-slate-600">Auto</span>
       </div>
-
       <div className="flex items-center justify-between gap-3 rounded-xl bg-sunday-mint px-4 py-2.5 text-sm">
         <span className="font-bold text-emerald-900">Offer received: $1,820,000</span>
         <span className="shrink-0 rounded-full bg-sunday-peach px-2.5 py-0.5 text-xs font-bold text-sunday-ink">New</span>
