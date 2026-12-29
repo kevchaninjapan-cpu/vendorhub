@@ -1,14 +1,21 @@
 "use client";
 
 // src/app/(site)/page.tsx
-// Home page (phase 1 quick wins): outcome-led hero with an address box that
-// opens the free valuation, a trust strip, the shared savings calculator,
-// four honest steps, and a final call to action.
+// Home page: outcome-led hero with an address box that opens the free
+// valuation, a trust strip, the shared savings calculator, four honest steps,
+// safety, agent vs VendorHub, common questions and a final call to action.
+
 import Image from "next/image";
 import Link from "next/link";
 import FeatureBento from "@/components/home/FeatureBento";
 import SequenceVisual from "@/components/home/SequenceVisual";
 import SavingsCalculator from "@/components/pricing/SavingsCalculator";
+import SafetySection from "@/components/home/SafetySection";
+import CompareSection from "@/components/home/CompareSection";
+import FaqSection from "@/components/home/FaqSection";
+import HomePacks from "@/components/home/HomePacks";
+import StickyPhoneBar from "@/components/home/StickyPhoneBar";
+import { SELLER_FAQS } from "@/components/help/faqs";
 
 const TRUST = ["No commission, ever", "Identity-verified buyers", "NZ-owned and operated"];
 
@@ -79,7 +86,7 @@ export default function Page() {
               </button>
             </form>
             <p className="mt-3 text-sm text-slate-600">
-              Free instant estimate ·{" "}
+              Free instant estimate {"\u00B7"}{" "}
               <Link href="/pricing" className="font-bold text-sunday-purple hover:underline">
                 See pricing
               </Link>
@@ -96,7 +103,7 @@ export default function Page() {
                     aria-hidden="true"
                     className="flex h-5 w-5 items-center justify-center rounded-full bg-sunday-mint text-xs font-bold text-emerald-700"
                   >
-                    ✓
+                    {"\u2713"}
                   </span>
                   {t}
                 </li>
@@ -157,6 +164,18 @@ export default function Page() {
           </div>
         </section>
 
+        {/* ================= PACKS ================= */}
+        <HomePacks />
+
+        {/* ================= SAFETY ================= */}
+        <SafetySection />
+
+        {/* ================= AGENT VS VENDORHUB ================= */}
+        <CompareSection />
+
+        {/* ================= FAQ ================= */}
+        <FaqSection items={SELLER_FAQS.slice(0, 6)} />
+
         {/* ================= FINAL CALL TO ACTION ================= */}
         <section className="mx-auto mt-32 max-w-7xl px-6 pb-8">
           <div className="rounded-[32px] bg-sunday-purple px-6 py-16 text-center text-white shadow-xl sm:py-20">
@@ -180,10 +199,11 @@ export default function Page() {
                 Get my free valuation
               </Link>
             </div>
-            <p className="mt-6 text-xs text-white/75">No commission, ever · All prices include GST</p>
+            <p className="mt-6 text-xs text-white/75">No commission, ever {"\u00B7"} All prices include GST</p>
           </div>
         </section>
       </main>
+      <StickyPhoneBar />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cleanPriceText } from "@/lib/marketplace/format";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
@@ -30,7 +31,7 @@ const LIVE = ["live", "under_offer"];
 const toSlug = (s: string) => s.toLowerCase().trim().replace(/\s+/g, "-");
 
 function price(l: ListingRow): string {
-  if (l.price_text) return l.price_text;
+  if (l.price_text) return cleanPriceText(l.price_text) ?? "Price on enquiry";
   if (l.asking_price) return "$" + Number(l.asking_price).toLocaleString("en-NZ");
   return "Price on enquiry";
 }

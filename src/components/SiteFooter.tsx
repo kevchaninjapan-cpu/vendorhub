@@ -3,15 +3,44 @@ import Logo from "@/components/Logo";
 
 // Shared site footer. The LINZ credit is required by the CC BY 4.0 licence
 // for the suburb boundary data.
+
+const COLUMNS = [
+  {
+    title: "SELL",
+    links: [
+      { href: "/#how-it-works", label: "How it works" },
+      { href: "/pricing", label: "Pricing" },
+      { href: "/valuation", label: "Free valuation" },
+      { href: "/compare", label: "Agent vs VendorHub" },
+    ],
+  },
+  {
+    title: "BUY",
+    links: [
+      { href: "/buy", label: "Browse homes" },
+      { href: "/help#buying", label: "Buying questions" },
+    ],
+  },
+  {
+    title: "VENDORHUB",
+    links: [
+      { href: "/help", label: "Help centre" },
+      { href: "/safety", label: "Safety" },
+      { href: "/contact", label: "Contact" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
+    ],
+  },
+];
+
 export default function SiteFooter() {
   const year = new Date().getFullYear();
-
-  const linkClass = "transition-colors hover:text-sunday-purple";
+  const linkClass = "text-slate-700 transition-colors hover:text-sunday-purple";
 
   return (
     <footer className="mt-32 border-t border-slate-200/70 bg-surface">
       <div className="mx-auto max-w-7xl px-6 py-14">
-        <div className="flex flex-col gap-10 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
           {/* Brand */}
           <div className="max-w-xs">
             <Logo />
@@ -21,28 +50,17 @@ export default function SiteFooter() {
           </div>
 
           {/* Links */}
-          <div className="grid grid-cols-2 gap-x-16 gap-y-3 text-sm">
-            <div className="flex flex-col gap-3">
-              <p className="text-xs font-bold tracking-widest text-slate-500">SELL</p>
-              <Link href="/#how-it-works" className={"text-slate-700 " + linkClass}>
-                How it works
-              </Link>
-              <Link href="/pricing" className={"text-slate-700 " + linkClass}>
-                Pricing
-              </Link>
-            </div>
-            <div className="flex flex-col gap-3">
-              <p className="text-xs font-bold tracking-widest text-slate-500">VENDORHUB</p>
-              <Link href="/contact" className={"text-slate-700 " + linkClass}>
-                Contact
-              </Link>
-              <Link href="/privacy" className={"text-slate-700 " + linkClass}>
-                Privacy
-              </Link>
-              <Link href="/terms" className={"text-slate-700 " + linkClass}>
-                Terms
-              </Link>
-            </div>
+          <div className="grid grid-cols-2 gap-x-12 gap-y-10 text-sm sm:grid-cols-3">
+            {COLUMNS.map((col) => (
+              <div key={col.title} className="flex flex-col gap-3">
+                <p className="text-xs font-bold tracking-widest text-slate-500">{col.title}</p>
+                {col.links.map((l) => (
+                  <Link key={l.href} href={l.href} className={linkClass}>
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
 

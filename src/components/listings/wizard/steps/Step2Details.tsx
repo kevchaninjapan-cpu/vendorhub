@@ -161,7 +161,7 @@ export function Step2Details({ draft, busy, onBack, onNext }: Props) {
         )}
         {method === "negotiation" && (
           <Field label="Price text" error={errors.price_text?.message}>
-            <input {...register("price_text")} className={field} placeholder="e.g. Buyer enquiry over $X" />
+            <input {...register("price_text")} className={field} placeholder="e.g. Offers over $1,200,000" />
           </Field>
         )}
         {method === "tender" && (

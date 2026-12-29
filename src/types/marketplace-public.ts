@@ -8,17 +8,14 @@ export interface PublicListing {
   status: string;
   pack_tier: "starter" | "pro" | "elite";
   member_id: string;
-
   formatted_address: string | null;
   street_address: string | null;
   suburb: string | null;
   region: string | null;
   postcode: string | null;
   display_address_masked: boolean;
-
   lng: number | null;
   lat: number | null;
-
   property_type: string | null;
   bedrooms: number | null;
   bathrooms: number | null;
@@ -29,13 +26,11 @@ export interface PublicListing {
   chattels: string[] | null;
   headline: string | null;
   description: string | null;
-
   method_of_sale: string | null;
   asking_price: number | null;
   price_text: string | null;
   tender_close_at: string | null;
   beo_amount: number | null;
-
   valuation_estimate: number | null;
   valuation_low: number | null;
   valuation_high: number | null;
@@ -57,6 +52,8 @@ export interface SearchListing {
   suburb: string | null;
   region: string | null;
   postcode: string | null;
+  /** True when the seller hides the street address. Position is then approximate. */
+  display_address_masked?: boolean;
   lng: number | null;
   lat: number | null;
   property_type: string | null;

@@ -13,7 +13,6 @@ import type { SearchFilters } from "./url";
 //
 // IMPORTANT: the server-only key ignores access rules, so EVERY query here
 // must filter to live listings itself. Never return drafts or pending ones.
-
 const LIVE_STATUSES = ["live", "under_offer"];
 
 function db() {
@@ -186,7 +185,31 @@ export async function searchListings(f: SearchFilters) {
     });
   }
 
-  // Positions: the function returns live listings only, masked where needed.
+  // Hidden addresses: read the setting live from listings (the search view
+  // doesn't carry it). If this read fails, treat every result as hidden.
+  const masked_set = new Set<string>();
+  if (ids.length > 0) {
+    const { data: flags, error: flagError } = await db()
+      .from("listings")
+      .select("id, display_address_masked")
+      .in("id", ids)
+      .in("status", LIVE_STATUSES);
+    if (flagError) {
+      ids.forEach((id) => masked_set.add(id));
+    } else {
+      const known = new Set<string>();
+      ((flags ?? []) as { id: string; display_address_masked: boolean | null }[]).forEach((r) => {
+        known.add(r.id);
+        if (r.display_address_masked !== false) masked_set.add(r.id);
+      });
+      ids.forEach((id) => {
+        if (!known.has(id)) masked_set.add(id);
+      });
+    }
+  }
+
+  // Positions: the function returns live listings only, rounded to about
+  // 100 m where the address is hidden.
   type GeomRow = { id: string; lng: number | null; lat: number | null };
   const geom_map = new Map<string, { lng: number; lat: number }>();
   if (ids.length > 0) {
@@ -207,13 +230,22 @@ export async function searchListings(f: SearchFilters) {
     });
   }
 
-  const results: SearchListing[] = filtered.map((r) => ({
-    ...r,
-    cover_url: cover_map.get(r.id) ?? null,
-    lng: geom_map.get(r.id)?.lng ?? null,
-    lat: geom_map.get(r.id)?.lat ?? null,
-    total_count: count ?? rows.length,
-  }));
+  const results: SearchListing[] = filtered.map((r) => {
+    const masked = masked_set.has(r.id);
+    return {
+      ...r,
+      // Hidden addresses never leave the server: suburb and region only
+      formatted_address: masked
+        ? [r.suburb, r.region].filter(Boolean).join(", ") || null
+        : r.formatted_address,
+      street_address: masked ? null : r.street_address,
+      display_address_masked: masked,
+      cover_url: cover_map.get(r.id) ?? null,
+      lng: geom_map.get(r.id)?.lng ?? null,
+      lat: geom_map.get(r.id)?.lat ?? null,
+      total_count: count ?? rows.length,
+    };
+  });
 
   const total = count ?? results.length;
   return {

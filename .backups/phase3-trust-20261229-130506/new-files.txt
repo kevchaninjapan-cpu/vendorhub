@@ -1,0 +1,7 @@
+src\components\help\faqs.ts
+src\components\home\FaqSection.tsx
+src\components\home\SafetySection.tsx
+src\components\home\CompareSection.tsx
+src\app\(site)\safety\page.tsx
+src\app\(site)\compare\page.tsx
+src\app\(site)\help\page.tsx

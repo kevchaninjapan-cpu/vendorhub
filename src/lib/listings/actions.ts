@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
-
 import {
   addressStepSchema,
   detailsStepSchema,
@@ -38,6 +37,33 @@ async function requireUser() {
   return { supabase, user };
 }
 
+// ─── Read a saved map point ────────────────────────────────────────────────
+// Supabase returns the geom column as hex "EWKB" text (or GeoJSON in some
+// setups). This pulls out the longitude and latitude from either.
+function pointFromGeom(g: unknown): { lat: number; lng: number } | null {
+  try {
+    if (g && typeof g === "object") {
+      const c = (g as { coordinates?: unknown }).coordinates;
+      if (Array.isArray(c) && typeof c[0] === "number" && typeof c[1] === "number") {
+        return { lng: c[0], lat: c[1] };
+      }
+      return null;
+    }
+    if (typeof g !== "string" || !/^[0-9a-fA-F]+$/.test(g) || g.length < 42) return null;
+    const b = Buffer.from(g, "hex");
+    const le = b[0] === 1;
+    const type = le ? b.readUInt32LE(1) : b.readUInt32BE(1);
+    if ((type & 0xff) !== 1) return null; // not a point
+    const off = 5 + (type & 0x20000000 ? 4 : 0); // skip the SRID if present
+    const lng = le ? b.readDoubleLE(off) : b.readDoubleBE(off);
+    const lat = le ? b.readDoubleLE(off + 8) : b.readDoubleBE(off + 8);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    return { lat, lng };
+  } catch {
+    return null;
+  }
+}
+
 // ─── Row shape for loadDraft ───────────────────────────────────────────────
 type ListingRow = {
   id: string;
@@ -51,6 +77,7 @@ type ListingRow = {
   region: string | null;
   postcode: string | null;
   display_address_masked: boolean | null;
+  geom: unknown;
   property_type:
     | "house" | "apartment" | "townhouse" | "unit"
     | "section" | "lifestyle" | "other" | null;
@@ -82,7 +109,7 @@ export async function loadDraft(listingId: string): Promise<ListingDraft> {
     .select(
       "id, pack_tier, dvr_record_id, auckland_rate_assessment_id, " +
       "formatted_address, address_norm, street_address, suburb, region, postcode, " +
-      "display_address_masked, property_type, bedrooms, bathrooms, parking, " +
+      "display_address_masked, geom, property_type, bedrooms, bathrooms, parking, " +
       "floor_area_sqm, land_area_sqm, year_built, chattels, headline, description, " +
       "method_of_sale, asking_price, price_text, tender_close_at, beo_amount, " +
       "disclosures, status, member_id"
@@ -93,10 +120,12 @@ export async function loadDraft(listingId: string): Promise<ListingDraft> {
 
   if (error || !data) throw new Error("Listing not found");
   if (data.member_id !== user.id) throw new Error("Not allowed");
-
   if (!["draft", "rejected"].includes(data.status)) {
     throw new Error(`Cannot edit a listing in status "${data.status}"`);
   }
+
+  // The saved map position, so the wizard's pin starts where the seller left it
+  const pos = pointFromGeom(data.geom);
 
   return {
     id: data.id,
@@ -109,6 +138,8 @@ export async function loadDraft(listingId: string): Promise<ListingDraft> {
     suburb: data.suburb,
     region: data.region,
     postcode: data.postcode,
+    lat: pos?.lat ?? null,
+    lng: pos?.lng ?? null,
     display_address_masked: data.display_address_masked ?? true,
     property_type: data.property_type,
     bedrooms: data.bedrooms,
@@ -135,39 +166,44 @@ export async function createOrUpdateDraft(
 ) {
   const { supabase, user } = await requireUser();
 
- // Helper: convert "" to null so Postgres doesn't choke on typed columns
-const emptyToNull = <T>(v: T): T | null =>
-  typeof v === "string" && v.trim() === "" ? null : v;
+  // Helper: convert "" to null so Postgres doesn't choke on typed columns
+  const emptyToNull = <T,>(v: T): T | null =>
+    typeof v === "string" && v.trim() === "" ? null : v;
 
-const payload: Record<string, unknown> = {
-  member_id: user.id,
-  status: "draft",
-  pack_tier: input.pack_tier ?? "starter",
-  dvr_record_id: emptyToNull(input.dvr_record_id ?? null),
-  auckland_rate_assessment_id: emptyToNull(input.auckland_rate_assessment_id ?? null),
-  formatted_address: emptyToNull(input.formatted_address ?? null),
-  address_norm: emptyToNull(input.address_norm ?? null),
-  street_address: emptyToNull(input.street_address ?? null),
-  suburb: emptyToNull(input.suburb ?? null),
-  region: emptyToNull(input.region ?? null),
-  postcode: emptyToNull(input.postcode ?? null),
-  property_type: emptyToNull(input.property_type ?? null),
-  bedrooms: input.bedrooms ?? null,
-  bathrooms: input.bathrooms ?? null,
-  parking: input.parking ?? null,
-  floor_area_sqm: input.floor_area_sqm ?? null,
-  land_area_sqm: input.land_area_sqm ?? null,
-  year_built: input.year_built ?? null,
-  chattels: input.chattels ?? [],
-  headline: emptyToNull(input.headline ?? null),
-  description: emptyToNull(input.description ?? null),
-  method_of_sale: emptyToNull(input.method_of_sale ?? null),
-  asking_price: input.asking_price ?? null,
-  price_text: emptyToNull(input.price_text ?? null),
-  tender_close_at: emptyToNull(input.tender_close_at ?? null),
-  beo_amount: input.beo_amount ?? null,
-  disclosures: input.disclosures ?? {},
-};
+  const payload: Record<string, unknown> = {
+    member_id: user.id,
+    status: "draft",
+    pack_tier: input.pack_tier ?? "starter",
+    dvr_record_id: emptyToNull(input.dvr_record_id ?? null),
+    auckland_rate_assessment_id: emptyToNull(input.auckland_rate_assessment_id ?? null),
+    formatted_address: emptyToNull(input.formatted_address ?? null),
+    address_norm: emptyToNull(input.address_norm ?? null),
+    street_address: emptyToNull(input.street_address ?? null),
+    suburb: emptyToNull(input.suburb ?? null),
+    region: emptyToNull(input.region ?? null),
+    postcode: emptyToNull(input.postcode ?? null),
+    property_type: emptyToNull(input.property_type ?? null),
+    bedrooms: input.bedrooms ?? null,
+    bathrooms: input.bathrooms ?? null,
+    parking: input.parking ?? null,
+    floor_area_sqm: input.floor_area_sqm ?? null,
+    land_area_sqm: input.land_area_sqm ?? null,
+    year_built: input.year_built ?? null,
+    chattels: input.chattels ?? [],
+    headline: emptyToNull(input.headline ?? null),
+    description: emptyToNull(input.description ?? null),
+    method_of_sale: emptyToNull(input.method_of_sale ?? null),
+    asking_price: input.asking_price ?? null,
+    price_text: emptyToNull(input.price_text ?? null),
+    tender_close_at: emptyToNull(input.tender_close_at ?? null),
+    beo_amount: input.beo_amount ?? null,
+    disclosures: input.disclosures ?? {},
+  };
+
+  // Only set when step 1 has chosen it, so a save never flips the setting by accident
+  if (typeof input.display_address_masked === "boolean") {
+    payload.display_address_masked = input.display_address_masked;
+  }
 
   if (typeof input.lat === "number" && typeof input.lng === "number") {
     payload.geom = `SRID=4326;POINT(${input.lng} ${input.lat})`;
@@ -177,7 +213,6 @@ const payload: Record<string, unknown> = {
   if (id) {
     payload.status = "draft";
     payload.rejected_reason = null;
-
     const { error } = await supabase
       .from("listings")
       .update(payload)
@@ -283,6 +318,7 @@ export async function submitForReview(listingId: string, payload: ListingDraft) 
     lat: payload.lat ?? 0,
     lng: payload.lng ?? 0,
   });
+
   detailsStepSchema.parse({
     pack_tier: payload.pack_tier,
     property_type: payload.property_type!,
@@ -320,8 +356,8 @@ export async function submitForReview(listingId: string, payload: ListingDraft) 
     })
     .eq("id", listingId)
     .eq("member_id", user.id);
-  if (error) throw new Error(error.message);
 
+  if (error) throw new Error(error.message);
 
   revalidatePath("/account/listings");
   return { ok: true };
@@ -347,11 +383,10 @@ export async function withdrawListing(listingId: string) {
     .from("listings")
     .update({ status: "withdrawn" })
     .eq("id", listingId);
+
   if (error) throw new Error(error.message);
 
   // Refresh the search view, but don't fail the action if the RPC errors.
-  // `.rpc()` returns a builder, not a promise, so we await it first
-  // and then catch any failure separately.
   try {
     await supabase.rpc("refresh_listings_search");
   } catch {

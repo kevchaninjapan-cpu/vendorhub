@@ -1,0 +1,88 @@
+// src/components/home/CompareSection.tsx
+// Short "Agent vs VendorHub" comparison. Fee figures come from the shared
+// agentFees and packs files, so they always match the savings calculator.
+// Stacks into cards on phones (no sideways scrolling).
+
+import Link from "next/link";
+import { PACKS, nzd } from "@/components/pricing/packs";
+import { agentFeeBreakdown } from "@/lib/valuation/agentFees";
+
+const EXAMPLE_PRICE = 1_200_000;
+const cheapest = PACKS.reduce((a, b) => (b.upfront < a.upfront ? b : a));
+
+export const COMPARE_ROWS: { label: string; agent: string; us: string }[] = [
+  {
+    label: "What you pay",
+    agent: `Commission. On a $1.2m sale, typical fees start from ${nzd(agentFeeBreakdown(EXAMPLE_PRICE).total)} incl. GST.`,
+    us: `A fixed pack price, from ${nzd(cheapest.upfront)} + ${nzd(cheapest.monthly)}/month incl. GST. No commission.`,
+  },
+  {
+    label: "Who sets the price",
+    agent: "You, guided by the agent's appraisal.",
+    us: "You, with a free valuation estimate to start from.",
+  },
+  {
+    label: "Who talks to buyers",
+    agent: "The agent, on your behalf.",
+    us: "You, directly, in one inbox.",
+  },
+  {
+    label: "Viewings",
+    agent: "Run by the agent.",
+    us: "You set the times and buyers book online.",
+  },
+  {
+    label: "Offers",
+    agent: "Presented to you by the agent.",
+    us: "You see every offer in writing and reply yourself.",
+  },
+  {
+    label: "Legal side",
+    agent: "Your lawyer or conveyancer.",
+    us: "Your lawyer or conveyancer, the same as any sale.",
+  },
+];
+
+export function CompareTable({ rows = COMPARE_ROWS }: { rows?: typeof COMPARE_ROWS }) {
+  return (
+    <div className="rounded-[28px] bg-white p-4 shadow-md sm:p-6">
+      <div className="hidden grid-cols-[1fr_1.3fr_1.3fr] gap-4 px-3 pb-3 text-xs font-bold tracking-widest sm:grid">
+        <span className="text-slate-500"> </span>
+        <span className="text-slate-500">WITH AN AGENT</span>
+        <span className="text-sunday-purple">WITH VENDORHUB</span>
+      </div>
+      <ul className="space-y-2">
+        {rows.map((r) => (
+          <li key={r.label} className="grid gap-2 rounded-2xl bg-slate-50 p-4 sm:grid-cols-[1fr_1.3fr_1.3fr] sm:gap-4">
+            <p className="font-bold text-slate-900">{r.label}</p>
+            <div>
+              <p className="text-xs font-bold tracking-widest text-slate-500 sm:hidden">WITH AN AGENT</p>
+              <p className="text-sm text-slate-600">{r.agent}</p>
+            </div>
+            <div className="rounded-xl bg-blue-50 px-3 py-2 sm:-my-1">
+              <p className="text-xs font-bold tracking-widest text-sunday-purple sm:hidden">WITH VENDORHUB</p>
+              <p className="text-sm font-semibold text-slate-900">{r.us}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function CompareSection() {
+  return (
+    <section id="compare" className="mx-auto max-w-5xl scroll-mt-24 px-6 pt-28">
+      <p className="text-center text-xs font-bold tracking-widest text-sunday-purple">AGENT VS VENDORHUB</p>
+      <h2 className="mt-2 text-center text-3xl sm:text-4xl">Same sale. You keep the commission.</h2>
+      <div className="mt-10">
+        <CompareTable />
+      </div>
+      <p className="mt-8 text-center">
+        <Link href="/compare" className="text-sm font-bold text-sunday-purple hover:underline">
+          See the full comparison {"\u2192"}
+        </Link>
+      </p>
+    </section>
+  );
+}

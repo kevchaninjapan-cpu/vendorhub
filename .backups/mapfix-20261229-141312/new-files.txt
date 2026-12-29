@@ -1,0 +1,1 @@
+public\maplibre\maplibre-gl-worker.mjs
