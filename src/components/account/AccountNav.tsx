@@ -10,6 +10,7 @@ const LINKS = [
   { label: "Offers", href: "/account/offers" },
   { label: "Messages", href: "/account/messages" },
   { label: "Saved homes", href: "/account/saved" },
+  { label: "Alerts", href: "/account/alerts" },
   { label: "E-valuation", href: "/account/valuation" },
   { label: "Verification", href: "/account/verify" },
 ];

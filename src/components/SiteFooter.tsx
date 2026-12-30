@@ -18,6 +18,7 @@ const COLUMNS = [
     title: "BUY",
     links: [
       { href: "/buy", label: "Browse homes" },
+        { href: "/buying", label: "How buying works" },
       { href: "/help#buying", label: "Buying questions" },
     ],
   },

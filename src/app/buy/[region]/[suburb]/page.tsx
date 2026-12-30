@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getSuburbSummary, searchListings } from "@/lib/marketplace/queries";
 import { nzd } from "@/lib/marketplace/format";
 import ListingCard from "../../ListingCard";
+import SaveSearchButton from "@/components/alerts/SaveSearchButton";
 
 export const revalidate = 600; // 10 min
 
@@ -77,7 +78,11 @@ export default async function SuburbLandingPage({
 
       {results.length === 0 ? (
         <div className="rounded-[28px] bg-sunday-peach-soft p-10 text-center">
-          <p className="text-slate-700">No active listings in {summary.name} right now.</p>
+          <h2 className="text-xl">No homes in {summary.name} yet</h2>
+          <p className="mt-2 text-slate-600">Be first to hear when a home is listed here.</p>
+          <div className="mt-5 flex justify-center">
+            <SaveSearchButton filters={{ suburb: summary.name }} variant="primary" />
+          </div>
           <Link
             href={`/buy?suburb=${encodeURIComponent(summary.name)}`}
             className="mt-5 inline-flex h-11 items-center rounded-full border border-slate-200 bg-white px-6 text-sm font-bold text-slate-900 transition hover:border-sunday-purple hover:text-sunday-purple"

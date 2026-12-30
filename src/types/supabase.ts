@@ -556,6 +556,59 @@ export type Database = {
           },
         ]
       }
+      listing_sales: {
+        Row: {
+          listing_id: string
+          marked_by: string | null
+          offer_id: string | null
+          price: number | null
+          sold_at: string
+          source: string
+          undone_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          listing_id: string
+          marked_by?: string | null
+          offer_id?: string | null
+          price?: number | null
+          sold_at?: string
+          source: string
+          undone_at?: string | null
+        }
+        Update: {
+          listing_id?: string
+          marked_by?: string | null
+          offer_id?: string | null
+          price?: number | null
+          sold_at?: string
+          source?: string
+          undone_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_sales_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: true
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_sales_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: true
+            referencedRelation: "listings_search"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_sales_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_views: {
         Row: {
           id: number
@@ -987,6 +1040,8 @@ export type Database = {
           counter_of: string | null
           created_at: string
           expires_at: string | null
+          fell_through_at: string | null
+          fell_through_reason: string | null
           finance_condition: boolean | null
           id: string
           lim_condition: boolean | null
@@ -995,6 +1050,7 @@ export type Database = {
           proposed_by: string
           settlement_date: string | null
           status: Database["public"]["Enums"]["offer_status"]
+          unconditional_at: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -1006,6 +1062,8 @@ export type Database = {
           counter_of?: string | null
           created_at?: string
           expires_at?: string | null
+          fell_through_at?: string | null
+          fell_through_reason?: string | null
           finance_condition?: boolean | null
           id?: string
           lim_condition?: boolean | null
@@ -1014,6 +1072,7 @@ export type Database = {
           proposed_by?: string
           settlement_date?: string | null
           status?: Database["public"]["Enums"]["offer_status"]
+          unconditional_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -1024,6 +1083,8 @@ export type Database = {
           counter_of?: string | null
           created_at?: string
           expires_at?: string | null
+          fell_through_at?: string | null
+          fell_through_reason?: string | null
           finance_condition?: boolean | null
           id?: string
           lim_condition?: boolean | null
@@ -1032,6 +1093,7 @@ export type Database = {
           proposed_by?: string
           settlement_date?: string | null
           status?: Database["public"]["Enums"]["offer_status"]
+          unconditional_at?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1905,6 +1967,7 @@ export type Database = {
             }
             Returns: string
           }
+      admin_undo_sold: { Args: { p_listing_id: string }; Returns: undefined }
       akl_comparables: {
         Args: {
           p_cv_max?: number
@@ -1956,6 +2019,10 @@ export type Database = {
       claim_message_notification: {
         Args: { p_conversation_id: string; p_to_buyer: boolean }
         Returns: boolean
+      }
+      confirm_unconditional: {
+        Args: { p_offer_id: string }
+        Returns: undefined
       }
       confirm_viewing_request: {
         Args: { p_minutes: number; p_request_id: string; p_starts_at: string }
@@ -2261,6 +2328,10 @@ export type Database = {
         Args: { p_conversation_id: string }
         Returns: undefined
       }
+      mark_sold_outside: {
+        Args: { p_listing_id: string; p_price?: number }
+        Returns: undefined
+      }
       mark_verification_docs_deleted: {
         Args: { p_id: string }
         Returns: undefined
@@ -2488,6 +2559,10 @@ export type Database = {
           p_reason: string
           p_verification_id: string
         }
+        Returns: undefined
+      }
+      sale_fell_through: {
+        Args: { p_offer_id: string; p_reason?: string }
         Returns: undefined
       }
       seller_listing_insights: { Args: { p_listing_id: string }; Returns: Json }
@@ -3155,6 +3230,7 @@ export type Database = {
         | "sold"
         | "withdrawn"
         | "rejected"
+        | "payment_hold"
       media_type: "photo" | "floor_plan" | "video" | "tour_3d"
       method_of_sale: "asking_price" | "negotiation" | "tender" | "beo"
       offer_status:
@@ -3329,6 +3405,7 @@ export const Constants = {
         "sold",
         "withdrawn",
         "rejected",
+        "payment_hold",
       ],
       media_type: ["photo", "floor_plan", "video", "tour_3d"],
       method_of_sale: ["asking_price", "negotiation", "tender", "beo"],

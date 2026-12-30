@@ -34,12 +34,37 @@ async function isLiveListing(listingId: string): Promise<boolean> {
   return Boolean(data);
 }
 
+// Links end in the listing's 6-character code (e.g. "remuera-g8qlru").
+// When a link changes (for example the seller hides their street address),
+// old links still work: we find the listing by that code instead.
+const SHORT_ID_AT_END = /-([a-z0-9]{6})$/;
+
+async function currentSlugFor(oldSlug: string, statuses: string[]): Promise<string | null> {
+  const m = SHORT_ID_AT_END.exec(oldSlug);
+  if (!m) return null;
+  const { data } = await db()
+    .from("listings")
+    .select("slug")
+    .eq("short_id", m[1])
+    .in("status", statuses)
+    .maybeSingle();
+  const slug = (data as { slug: string | null } | null)?.slug ?? null;
+  return slug && slug !== oldSlug ? slug : null;
+}
+
 // The function filters to live listings and masks hidden addresses.
 export async function getListingBySlug(slug: string): Promise<PublicListing | null> {
   const { data, error } = await db().rpc("marketplace_listing_by_slug", { p_slug: slug });
   if (error) return null;
   const rows = asArray<PublicListing>(data);
-  return rows[0] ?? null;
+  if (rows[0]) return rows[0];
+
+  // An older link to the same listing
+  const current = await currentSlugFor(slug, LIVE_STATUSES);
+  if (!current) return null;
+  const { data: again, error: againError } = await db().rpc("marketplace_listing_by_slug", { p_slug: current });
+  if (againError) return null;
+  return asArray<PublicListing>(again)[0] ?? null;
 }
 
 export async function getListingMedia(listingId: string) {
@@ -271,4 +296,55 @@ export async function listSuburbs(region: string) {
     .eq("region", region)
     .order("name");
   return (data ?? []) as unknown as SuburbRow[];
+}
+
+// ---- Sold listings ------------------------------------------------------------
+// A link to a sold home shows a "Sold" page instead of "not found". Only safe,
+// public details are read: suburb and region (never the street address), no
+// prices and no sale price.
+
+export type SoldListing = {
+  id: string;
+  slug: string;
+  headline: string | null;
+  suburb: string | null;
+  region: string | null;
+  property_type: string | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  parking: number | null;
+  cover_url: string | null;
+  sold_at: string | null;
+};
+
+export async function getSoldListingBySlug(slug: string): Promise<SoldListing | null> {
+  const anyDb = db() as unknown as import("@supabase/supabase-js").SupabaseClient;
+  const cols = "id, slug, headline, suburb, region, property_type, bedrooms, bathrooms, parking";
+  const { data } = await anyDb.from("listings").select(cols).eq("slug", slug).eq("status", "sold").maybeSingle();
+  let row = data as Omit<SoldListing, "cover_url" | "sold_at"> | null;
+  if (!row) {
+    // An older link to the same listing
+    const current = await currentSlugFor(slug, ["sold"]);
+    if (current) {
+      const { data: again } = await anyDb
+        .from("listings")
+        .select(cols)
+        .eq("slug", current)
+        .eq("status", "sold")
+        .maybeSingle();
+      row = again as Omit<SoldListing, "cover_url" | "sold_at"> | null;
+    }
+  }
+  if (!row) return null;
+
+  const [{ data: cover }, { data: sale }] = await Promise.all([
+    anyDb.from("listing_media").select("public_url").eq("listing_id", row.id).eq("is_cover", true).limit(1).maybeSingle(),
+    anyDb.from("listing_sales").select("sold_at").eq("listing_id", row.id).is("undone_at", null).maybeSingle(),
+  ]);
+
+  return {
+    ...row,
+    cover_url: (cover as { public_url: string | null } | null)?.public_url ?? null,
+    sold_at: (sale as { sold_at: string } | null)?.sold_at ?? null,
+  };
 }

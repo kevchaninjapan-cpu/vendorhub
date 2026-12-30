@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SalePanel from "@/components/sales/SalePanel";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { redirect } from "next/navigation";
@@ -18,6 +19,7 @@ type Listing = {
   headline: string | null;
   asking_price: number | null;
   ready_to_buy: boolean;
+  display_address_masked: boolean | null;
   published_at: string | null;
   rejected_reason: string | null;
   updated_at: string;
@@ -26,6 +28,9 @@ type Listing = {
 export const metadata: Metadata = { title: "My listings — VendorHub" };
 
 const toSlug = (s: string) => s.toLowerCase().trim().replace(/\s+/g, "-");
+
+// Listings whose address setting and pin can be changed on the Location page
+const LOCATION_EDITABLE: Listing["status"][] = ["pending_review", "live", "under_offer", "payment_hold"];
 
 // Public address of a listing, or null if it doesn't have one yet
 function publicPath(l: Listing): string | null {
@@ -55,7 +60,7 @@ async function getData(): Promise<Listing[]> {
     .from("listings")
     .select(
       "id, short_id, slug, region, suburb, status, pack_tier, formatted_address, headline, " +
-        "asking_price, ready_to_buy, published_at, rejected_reason, updated_at"
+        "asking_price, ready_to_buy, display_address_masked, published_at, rejected_reason, updated_at"
     )
     .eq("member_id", user.id)
     .order("updated_at", { ascending: false })
@@ -99,6 +104,7 @@ export default async function MyListingsPage({
             const editable = ["draft", "rejected"].includes(l.status);
             const hasStats = ["live", "under_offer", "sold", "withdrawn"].includes(l.status);
             const path = publicPath(l);
+            const hidden = l.display_address_masked !== false;
             return (
               <li key={l.id} className={card}>
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -109,6 +115,11 @@ export default async function MyListingsPage({
                       {l.ready_to_buy && (
                         <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200/70">
                           Ready to buy
+                        </span>
+                      )}
+                      {hidden && (
+                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600 ring-1 ring-inset ring-slate-200">
+                          Address hidden
                         </span>
                       )}
                     </div>
@@ -158,7 +169,13 @@ export default async function MyListingsPage({
                       </Link>
                     </>
                   )}
+                  {LOCATION_EDITABLE.includes(l.status) && (
+                    <Link href={`/account/listings/${l.id}/location`} className={pillOutline}>
+                      Location and privacy
+                    </Link>
+                  )}
                 </div>
+                {["live", "under_offer"].includes(l.status) && <SalePanel listingId={l.id} />}
               </li>
             );
           })}

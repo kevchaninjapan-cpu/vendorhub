@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
@@ -7,7 +7,9 @@ import {
   getListingBySlug,
   getListingMedia,
   getOpenHomes,
+  getSoldListingBySlug,
 } from "@/lib/marketplace/queries";
+import SoldListingView from "@/components/listings/SoldListingView";
 import { nzd, area, priceLabel, summaryLine } from "@/lib/marketplace/format";
 import PhotoGallery from "./PhotoGallery";
 import EnquiryForm from "./EnquiryForm";
@@ -23,6 +25,11 @@ export const revalidate = 300;
 
 type RouteParams = { region: string; suburb: string; slug: string };
 
+// The one place this page builds a listing's link
+function listingPath(l: { region: string | null; suburb: string | null; slug: string }): string {
+  return `/listings/${l.region?.toLowerCase()}/${l.suburb?.toLowerCase().replace(/\s+/g, "-")}/${l.slug}`;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -30,7 +37,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const listing = await getListingBySlug(slug);
-  if (!listing) return { title: "Listing not found — VendorHub" };
+  if (!listing) {
+    const sold = await getSoldListingBySlug(slug);
+    if (sold) return { title: `Sold: ${sold.headline ?? sold.suburb ?? "Home"} - VendorHub`, robots: { index: false } };
+    return { title: "Listing not found - VendorHub" };
+  }
+  // Hidden addresses come back from the database as "Suburb, Region"
   const title = listing.headline ?? listing.formatted_address ?? "Listing";
   return {
     title: `${title} — VendorHub`,
@@ -41,9 +53,7 @@ export async function generateMetadata({
       type: "website",
     },
     alternates: {
-      canonical: `/listings/${listing.region?.toLowerCase()}/${listing.suburb
-        ?.toLowerCase()
-        .replace(/\s+/g, "-")}/${listing.slug}`,
+      canonical: listingPath(listing),
     },
   };
 }
@@ -55,7 +65,20 @@ export default async function PublicListingPage({
 }) {
   const { slug } = await params;
   const listing = await getListingBySlug(slug);
-  if (!listing) notFound();
+
+  if (!listing) {
+    const sold = await getSoldListingBySlug(slug);
+    if (sold) {
+      // An older link to a sold home: send it to the current link
+      if (sold.slug && sold.slug !== slug) permanentRedirect(listingPath(sold));
+      return <SoldListingView listing={sold} />;
+    }
+    notFound();
+  }
+
+  // An older link (for example from before the seller hid their street
+  // address): send it to the current link, so the old one stops showing
+  if (listing.slug && listing.slug !== slug) permanentRedirect(listingPath(listing));
 
   const [media, openHomes] = await Promise.all([
     getListingMedia(listing.id),
@@ -74,6 +97,7 @@ export default async function PublicListingPage({
   } = await supabaseAuth.auth.getUser();
   const isSignedIn = !!user;
   const isOwnListing = user?.id === listing.member_id;
+
   // Only what the offer button needs. The rest of the listing stays on the server.
   const offerListing = {
     id: listing.id,
@@ -98,15 +122,14 @@ export default async function PublicListingPage({
 
   // Starter is the default pack, so only Pro and Elite get a label (matches the search cards)
   const showPack = !!listing.pack_tier && listing.pack_tier !== "starter";
+  const masked = !!listing.display_address_masked;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "RealEstateListing",
     name: listing.headline ?? listing.formatted_address,
     description: listing.description ?? undefined,
-    url: `${process.env.NEXT_PUBLIC_SITE_URL}/listings/${listing.region?.toLowerCase()}/${listing.suburb
-      ?.toLowerCase()
-      .replace(/\s+/g, "-")}/${listing.slug}`,
+    url: `${process.env.NEXT_PUBLIC_SITE_URL}${listingPath(listing)}`,
     image: media.find((m) => m.is_cover)?.public_url,
     offers: listing.asking_price
       ? {
@@ -115,18 +138,19 @@ export default async function PublicListingPage({
           priceCurrency: "NZD",
         }
       : undefined,
+    // Hidden addresses: suburb and region only, and no map position
     address: listing.formatted_address
       ? {
           "@type": "PostalAddress",
-          streetAddress: listing.street_address,
+          streetAddress: masked ? undefined : listing.street_address ?? undefined,
           addressLocality: listing.suburb,
           addressRegion: listing.region,
-          postalCode: listing.postcode,
+          postalCode: masked ? undefined : listing.postcode ?? undefined,
           addressCountry: "NZ",
         }
       : undefined,
     geo:
-      listing.lng != null && listing.lat != null
+      !masked && listing.lng != null && listing.lat != null
         ? {
             "@type": "GeoCoordinates",
             latitude: listing.lat,
@@ -153,6 +177,7 @@ export default async function PublicListingPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
+
       <main className="mx-auto max-w-7xl px-6 py-8">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="text-sm font-semibold text-slate-500">
@@ -197,12 +222,15 @@ export default async function PublicListingPage({
                   Ref {listing.short_id}
                 </span>
               </div>
-
               <h1 className="mt-4 text-3xl sm:text-4xl">
                 {listing.headline ?? listing.formatted_address}
               </h1>
-              <p className="mt-2 text-slate-600">{listing.formatted_address}</p>
-
+              <p className="mt-2 text-slate-600">
+                {listing.formatted_address}
+                {masked ? (
+                  <span className="ml-2 text-sm text-slate-500">(street address shared on enquiry)</span>
+                ) : null}
+              </p>
               <p className="mt-5 text-3xl font-extrabold tracking-tight text-sunday-purple">
                 {priceLabel({
                   method: listing.method_of_sale,
@@ -281,6 +309,12 @@ export default async function PublicListingPage({
                 Get in touch with the seller through VendorHub&apos;s secure messaging.
               </p>
               <EnquiryForm listingId={listing.id} />
+              <p className="mt-4 border-t border-slate-100 pt-4 text-xs text-slate-600">
+                New to private sales?{" "}
+                <Link href="/buying" className="font-bold text-sunday-purple hover:underline">
+                  See how buying works
+                </Link>
+              </p>
             </div>
 
             <SaveButton listingId={listing.id} />

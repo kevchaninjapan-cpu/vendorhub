@@ -323,7 +323,7 @@ export async function syncSubscription(subId: string): Promise<void> {
       if (error) throw new Error(error.message);
       update.held_from_status = null;
       refresh = true;
-    } else if (sub.status === "canceled" && billing.cancel_reason !== "sold" && [...ON_MARKET, "payment_hold"].includes(listing.status)) {
+    } else if (sub.status === "canceled" && billing.cancel_reason !== "sold" && ["pending_review", "live", "payment_hold"].includes(listing.status)) {
       const { error } = await d.from("listings").update({ status: "withdrawn" }).eq("id", listingId).eq("status", listing.status);
       if (error) throw new Error(error.message);
       update.held_from_status = null;

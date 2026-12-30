@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { toast } from "sonner";
+import Link from "next/link";
 import ListingCard from "./ListingCard";
+import SaveSearchButton from "@/components/alerts/SaveSearchButton";
 import MapCanvas from "./MapCanvas";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/Spinner";
@@ -154,7 +156,10 @@ export default function SearchView({
           </h1>
           <p className="mt-1 text-slate-600">Independent listings across New Zealand</p>
         </div>
-        <ViewToggle view={view} onChange={setView} />
+        <div className="flex flex-wrap items-center gap-3">
+          <SaveSearchButton filters={filters} />
+          <ViewToggle view={view} onChange={setView} />
+        </div>
       </header>
 
       <Filters
@@ -175,7 +180,7 @@ export default function SearchView({
                 ))}
               </div>
             ) : data.results.length === 0 ? (
-              <EmptyState onClear={clearFilters} hasFilters={activeFilterCount > 0} />
+              <EmptyState onClear={clearFilters} hasFilters={activeFilterCount > 0} filters={filters} />
             ) : (
               <div className={"grid gap-5 " + gridCols}>
                 {data.results.map((l) => (
@@ -363,25 +368,46 @@ function Filters({
   );
 }
 
-function EmptyState({ onClear, hasFilters }: { onClear: () => void; hasFilters: boolean }) {
+function EmptyState({
+  onClear,
+  hasFilters,
+  filters,
+}: {
+  onClear: () => void;
+  hasFilters: boolean;
+  filters: SearchFilters;
+}) {
+  const linkBtn =
+    "inline-flex h-11 items-center justify-center rounded-full border border-slate-200 bg-white px-6 text-sm font-bold text-slate-900 transition hover:border-sunday-purple hover:text-sunday-purple";
   return (
-    <div className="rounded-[28px] bg-sunday-peach-soft p-12 text-center">
+    <div className="rounded-[28px] bg-sunday-peach-soft p-8 text-center sm:p-12">
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm">
-        🏡
+        <span aria-hidden="true">{"\u{1F3E1}"}</span>
       </div>
-      <h2 className="text-xl">No properties found</h2>
+      <h2 className="text-xl">{hasFilters ? "No homes match your search" : "No homes here yet"}</h2>
       <p className="mt-2 text-slate-600">
-        {hasFilters
-          ? "Try widening your filters or clearing them."
-          : "Check back soon — new listings arrive daily."}
+        Be first to hear when a home is listed here.
+        {hasFilters ? " Or try widening your filters." : ""}
       </p>
-      {hasFilters && (
-        <div className="mt-6">
+      <div className="mt-6 flex justify-center">
+        <SaveSearchButton filters={filters} variant="primary" />
+      </div>
+      <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        {hasFilters && (
           <Button variant="secondary" onClick={onClear}>
             Clear all filters
           </Button>
-        </div>
-      )}
+        )}
+        <Link href="/buy/auckland" className={linkBtn}>
+          Browse suburbs
+        </Link>
+      </div>
+      <p className="mt-6 text-sm text-slate-600">
+        Own a home too?{" "}
+        <Link href="/valuation" className="font-bold text-sunday-purple hover:underline">
+          Get a free valuation
+        </Link>
+      </p>
     </div>
   );
 }

@@ -1,0 +1,1 @@
+src\app\(site)\buying\page.tsx

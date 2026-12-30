@@ -1,0 +1,6 @@
+src\lib\listings\geom.ts
+src\lib\listings\location-actions.ts
+src\components\listings\location\LocationSettings.tsx
+src\app\(authenticated)\account\listings\[id]\location\page.tsx
+supabase\migrations\20261229_listing_slug_privacy.sql
+supabase\migrations\20261229_listing_slug_privacy_undo.sql

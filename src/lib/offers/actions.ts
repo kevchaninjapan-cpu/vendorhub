@@ -64,6 +64,7 @@ function humaniseError(msg: string): string {
     NOT_YOUR_TURN: "You're waiting on the other party to respond to this offer.",
     NOT_PARTICIPANT: "You aren't part of this offer.",
     AMOUNT_INVALID: "Please enter a valid amount.",
+    SALE_IN_PROGRESS: "You have already accepted an offer. If that sale falls through, mark it on My listings first.",
   };
   for (const key of Object.keys(map)) if (msg.includes(key)) return map[key];
   return msg;
@@ -214,6 +215,8 @@ export async function acceptOffer(offerId: string): Promise<ActionResult<{ id: s
 
     const { error } = await supabase.rpc("accept_offer", { p_offer_id: offerId });
     if (error) throw new Error(error.message);
+    try { await (supabaseAdmin as unknown as { rpc: (fn: string) => PromiseLike<unknown> }).rpc("refresh_listings_search"); } catch { /* non-fatal */ }
+    revalidatePath("/account/listings");
 
     if (offer) {
       const info = await listingInfo(offer.listing_id);

@@ -1,6 +1,5 @@
 "use client";
-
-// Tabs shown on each of the seller's listing pages: Insights, Viewings, Documents, Edit.
+// Tabs shown on each of the seller's listing pages: Insights, Viewings, Documents, Location, Edit.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -11,6 +10,7 @@ export default function ListingTabs({ listingId }: { listingId: string }) {
     { label: "Insights", href: `${base}/insights` },
     { label: "Viewings", href: `${base}/viewings` },
     { label: "Documents", href: `${base}/documents` },
+    { label: "Location", href: `${base}/location` },
     { label: "Edit listing", href: `${base}/edit` },
   ];
 

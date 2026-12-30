@@ -108,13 +108,9 @@ export default function ValuationResultCard({ matchedAddress, valuation, dvrReco
   const compsCount = comparables?.count ?? 0;
 
   const hasEstimate = estimate?.point != null && estimate?.low != null && estimate?.high != null;
+  // Lowest common fee structure, so the figure is never overstated
   const fees = hasEstimate ? agentFeeRange(estimate.point!) : null;
-  const feeText =
-    fees && fees.high > 0
-      ? formatFee(fees.low) === formatFee(fees.high)
-        ? formatFee(fees.low)
-        : `${formatFee(fees.low)}\u2013${formatFee(fees.high)}`
-      : null;
+  const feeText = fees && fees.low > 0 ? formatFee(fees.low) : null;
 
   const reasons = confidence?.reasons ?? [];
 
@@ -154,8 +150,14 @@ export default function ValuationResultCard({ matchedAddress, valuation, dvrReco
               <div className="rounded-[20px] bg-sunday-peach-soft p-5">
                 <p className="text-xs font-bold uppercase tracking-widest text-slate-700">If you sell with an agent</p>
                 <p className="mt-2 text-sm text-slate-700">Typical agent fees on a home like this:</p>
-                <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">{feeText}</p>
-                <p className="mt-1 text-xs text-slate-600">Including GST, based on the midpoint estimate.</p>
+                <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+                  <span className="text-base font-semibold text-slate-700">from </span>
+                  {feeText}
+                </p>
+                <p className="mt-1 text-xs text-slate-600">
+                  Including GST, based on the midpoint estimate and the lowest common fee structure. Many agencies
+                  charge more.
+                </p>
                 <p className="mt-4 text-sm font-semibold text-slate-900">
                   With VendorHub, you pay a fixed pack price instead of commission.
                 </p>
