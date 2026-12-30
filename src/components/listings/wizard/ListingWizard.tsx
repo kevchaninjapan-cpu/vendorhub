@@ -63,7 +63,8 @@ export function ListingWizard({ initial, mode = "create" }: Props) {
     setBusy(true);
     setErr(null);
     try {
-      await submitForReview(draft.id, draft);
+      const submitted = await submitForReview(draft.id, draft);
+      if (submitted.checkoutUrl) { window.location.assign(submitted.checkoutUrl); return; }
       router.push(`/account/listings?submitted=${draft.id}`);
     } catch (e: any) {
       setErr(e?.message ?? "Could not submit");

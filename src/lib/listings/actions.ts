@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { checkoutOrigin, getBilling, PAID_SUB_STATUSES, startCheckout } from "@/lib/stripe/server";
 import { createServerClient } from "@supabase/ssr";
 import {
   addressStepSchema,
@@ -217,7 +218,8 @@ export async function createOrUpdateDraft(
       .from("listings")
       .update(payload)
       .eq("id", id)
-      .eq("member_id", user.id);
+      .eq("member_id", user.id)
+      .in("status", ["draft", "rejected"]);
     if (error) throw new Error(error.message);
   } else {
     const { data, error } = await supabase
@@ -345,22 +347,59 @@ export async function submitForReview(listingId: string, payload: ListingDraft) 
     .returns<{ id: string; is_cover: boolean }[]>();
 
   if (!media || media.length < 4) throw new Error("Add at least 4 photos");
-  if (!media.some((m) => m.is_cover)) throw new Error("Choose a cover photo");
+    if (!media.some((m) => m.is_cover)) throw new Error("Choose a cover photo");
 
-  const { error } = await supabase
+  // The pack comes from the saved listing, not the browser, so the price can't be tampered with
+  const { data: current } = await supabase
     .from("listings")
-    .update({
-      status: "pending_review",
-      disclosures: payload.disclosures ?? {},
-      rejected_reason: null,
-    })
+    .select("status, pack_tier")
+    .eq("id", listingId)
+    .eq("member_id", user.id)
+    .returns<{ status: string; pack_tier: "starter" | "pro" | "elite" }[]>()
+    .single();
+  if (!current) throw new Error("Listing not found");
+  if (!["draft", "rejected"].includes(current.status)) {
+    throw new Error(`Cannot submit a listing in status "${current.status}"`);
+  }
+
+  // Keep the disclosures while the seller is paying
+  const { error: saveError } = await supabase
+    .from("listings")
+    .update({ disclosures: payload.disclosures ?? {} })
     .eq("id", listingId)
     .eq("member_id", user.id);
+  if (saveError) throw new Error(saveError.message);
 
-  if (error) throw new Error(error.message);
+  // Already paid for this listing (e.g. resubmitting after changes): no new charge
+  const billing = await getBilling(listingId);
+  if (billing?.stripe_subscription_id && PAID_SUB_STATUSES.has(billing.status)) {
+    if (billing.pack_tier !== current.pack_tier) {
+      throw new Error("This listing was paid for on a different pack. Changing packs after paying isn't available yet - please contact us.");
+    }
+    const { error } = await supabase
+      .from("listings")
+      .update({ status: "pending_review", rejected_reason: null })
+      .eq("id", listingId)
+      .eq("member_id", user.id);
+    if (error) throw new Error(error.message);
+    revalidatePath("/account/listings");
+    return { ok: true as const, checkoutUrl: null as string | null };
+  }
+  if (billing?.status === "unpaid" && billing.pay_url) {
+    return { ok: true as const, checkoutUrl: billing.pay_url as string | null };
+  }
 
-  revalidatePath("/account/listings");
-  return { ok: true };
+  // Not paid yet: send the seller to Stripe. The listing moves to review
+  // only after Stripe confirms the payment.
+  const h = await headers();
+  const checkoutUrl = await startCheckout({
+    listingId,
+    memberId: user.id,
+    email: user.email ?? undefined,
+    packTier: current.pack_tier,
+    origin: checkoutOrigin(h.get("origin")),
+  });
+  return { ok: true as const, checkoutUrl: checkoutUrl as string | null };
 }
 
 // ─── Seller withdraws a live or pending listing ────────────────────────────

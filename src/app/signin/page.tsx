@@ -2,6 +2,7 @@
 
 // src/app/signin/page.tsx
 import Link from "next/link";
+import { safeRedirect } from "@/lib/security/safe-redirect";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import AuthShell from "@/components/auth/AuthShell";
@@ -12,14 +13,7 @@ import { authStyles as s } from "@/components/auth/authStyles";
 
 // Only allow addresses on VendorHub, so a crafted link can't send someone to
 // another website after they sign in.
-function safeNext(value: string | null): string {
-  if (!value) return "/account";
-  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return "/account";
-  if (value.startsWith("/signin") || value.startsWith("/auth/sign-in") || value.startsWith("/sign-in")) {
-    return "/account";
-  }
-  return value;
-}
+const safeNext = (value: string | null) => safeRedirect(value, "/account", ["/signin", "/auth/sign-in", "/sign-in"]);
 
 export default function SignInPage() {
   return (

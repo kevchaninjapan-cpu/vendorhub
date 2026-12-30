@@ -2,6 +2,7 @@
 
 import type { ListingDraft } from "@/types/marketplace";
 import { notice, pillOutline, pillPrimary } from "@/components/account/styles";
+import { PACKS, nzd } from "@/components/pricing/packs";
 
 type Props = {
   draft: ListingDraft;
@@ -19,6 +20,7 @@ const SALE_METHOD: Record<string, string> = {
 
 export function Step5Review({ draft, busy, onBack, onSubmit }: Props) {
   const d = draft.disclosures ?? {};
+  const pack = PACKS.find((p) => p.id === draft.pack_tier);
   const readyToBuy = !!d.lim_provided && !!d.title_provided && !!d.weathertightness_disclosed;
 
   // Sanity-check which fields are missing so users see what to go fix
@@ -130,8 +132,15 @@ export function Step5Review({ draft, busy, onBack, onSubmit }: Props) {
       </div>
 
       <div className={notice.info}>
-        Your listing will be sent for <strong>review</strong>. A VendorHub team member will check and publish it,
-        usually within one business day.
+        {pack && (
+          <>
+            Next, you&apos;ll pay securely with Stripe: <strong>{nzd(pack.upfront + pack.monthly)}</strong> today
+            ({pack.name} pack {nzd(pack.upfront)} plus your first month), then {nzd(pack.monthly)} a month until your
+            home sells.{" "}
+          </>
+        )}
+        Your listing then goes to <strong>review</strong>. A VendorHub team member will check and publish it,
+        usually within one business day. If you&apos;ve already paid for this listing, you won&apos;t be charged again.
       </div>
 
       <div className="flex justify-between border-t border-slate-200/70 pt-5">
@@ -141,7 +150,7 @@ export function Step5Review({ draft, busy, onBack, onSubmit }: Props) {
         <button onClick={onSubmit} disabled={busy || missing.length > 0} className={pillPrimary}>
           {missing.length > 0
             ? `Complete ${missing.length} more field${missing.length === 1 ? "" : "s"}`
-            : "Submit for review"}
+            : "Pay and submit"}
         </button>
       </div>
     </section>

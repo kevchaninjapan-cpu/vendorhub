@@ -9,7 +9,7 @@ describe("validateValuationInput", () => {
       source: "COUNCIL_CV",
     },
     property: {
-      category: "RESIDENTIAL",
+      category: "Residential",
     },
   };
 
@@ -44,7 +44,7 @@ describe("validateValuationInput", () => {
         spread: 0.08,
       },
       property: {
-        category: "RESIDENTIAL",
+        category: "Residential",
         suburb: "Mt Eden",
         landAreaSqm: 450,
       },
@@ -65,7 +65,7 @@ describe("validateValuationInput", () => {
   });
 
   it("rejects missing ratingValuation", () => {
-    const result = validateValuationInput({ property: { category: "RESIDENTIAL" } });
+    const result = validateValuationInput({ property: { category: "Residential" } });
     expect(result.ok).toBe(false);
     expect(getErrors(result)[0]).toContain("ratingValuation is required");
   });

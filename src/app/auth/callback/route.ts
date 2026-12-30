@@ -1,16 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { safeRedirect } from "@/lib/security/safe-redirect";
 
 // Email links (password reset) land here with a one-time code.
 // Only addresses on VendorHub are allowed for ?next=, so a crafted link
 // can't send someone to another website afterwards.
-function safeNext(value: string | null): string {
-  const fallback = "/signin/reset-password";
-  if (!value) return fallback;
-  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return fallback;
-  return value;
-}
+const safeNext = (value: string | null) => safeRedirect(value, "/signin/reset-password");
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);

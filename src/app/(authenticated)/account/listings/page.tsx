@@ -12,7 +12,7 @@ type Listing = {
   slug: string | null;
   region: string | null;
   suburb: string | null;
-  status: "draft" | "pending_review" | "live" | "under_offer" | "sold" | "withdrawn" | "rejected";
+  status: "draft" | "pending_review" | "live" | "under_offer" | "sold" | "withdrawn" | "rejected" | "payment_hold";
   pack_tier: "starter" | "pro" | "elite";
   formatted_address: string | null;
   headline: string | null;
@@ -174,6 +174,7 @@ const STATUS: Record<Listing["status"], { label: string; cls: string }> = {
   live: { label: "Live", cls: "bg-emerald-50 text-emerald-700 ring-emerald-200/70" },
   under_offer: { label: "Under offer", cls: "bg-sunday-peach-soft text-slate-800 ring-orange-200/70" },
   sold: { label: "Sold", cls: "bg-blue-50 text-sunday-purple ring-blue-200/70" },
+  payment_hold: { label: "Payment needed", cls: "bg-amber-50 text-amber-800 ring-amber-200/70" },
   withdrawn: { label: "Withdrawn", cls: "bg-slate-100 text-slate-600 ring-slate-200" },
   rejected: { label: "Rejected", cls: "bg-red-50 text-red-700 ring-red-200/70" },
 };

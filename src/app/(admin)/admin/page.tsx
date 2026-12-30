@@ -20,7 +20,7 @@ type Stats = {
   unanswered: { conversation_id: string; listing_title: string; waiting_since: string }[];
 };
 
-const LISTING_ORDER = ["pending_review", "live", "under_offer", "draft", "sold", "withdrawn", "rejected"];
+const LISTING_ORDER = ["pending_review", "live", "under_offer", "draft", "sold", "withdrawn", "payment_hold", "rejected"];
 const label = (s: string) => s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 
 function Card({ title, value, sub, href, highlight }: { title: string; value: number; sub?: string; href?: string; highlight?: boolean }) {
