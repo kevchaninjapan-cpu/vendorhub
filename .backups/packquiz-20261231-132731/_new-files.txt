@@ -1,0 +1,3 @@
+src\components\pricing\quiz.ts
+src\components\pricing\PackQuiz.tsx
+src\app\(site)\pricing\quiz\page.tsx

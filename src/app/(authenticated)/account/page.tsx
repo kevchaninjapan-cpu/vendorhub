@@ -6,6 +6,9 @@ import { getUnreadMessageCount } from "@/lib/messages/queries";
 import SignOutButton from "@/components/account/SignOutButton";
 import PageHeader from "@/components/account/PageHeader";
 import { card, notice, pillOutline, pillPrimary, textLink } from "@/components/account/styles";
+import { getMyViewings } from "@/lib/viewings/mine";
+import { formatNzDate, formatNzTime } from "@/lib/viewings/time";
+import type { Negotiation } from "@/components/offers/NegotiationsBoard";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +23,18 @@ function adminDb() {
 async function countWhere(table: string, column: string, value: string): Promise<number> {
   const { count } = await adminDb().from(table).select("id", { count: "exact", head: true }).eq(column, value);
   return count ?? 0;
+}
+
+// Offers where it's this person's turn to reply (as buyer or seller). Never breaks the page.
+async function offersWaiting(supabase: unknown): Promise<number> {
+  try {
+    const client = supabase as { rpc: (fn: string) => PromiseLike<{ data: unknown; error: unknown }> };
+    const { data, error } = await client.rpc("my_negotiations");
+    if (error || !Array.isArray(data)) return 0;
+    return (data as Negotiation[]).filter((n) => n.my_turn).length;
+  } catch {
+    return 0;
+  }
 }
 
 const nzDate = (iso: string | null | undefined) =>
@@ -41,7 +56,19 @@ export default async function MyAccountPage() {
   if (userErr || !user) redirect("/signin");
 
   const db = adminDb();
-  const [{ data: profileRow }, { data: verRow }, listings, offers, saved, convRes, unread] = await Promise.all([
+  const [
+    { data: profileRow },
+    { data: verRow },
+    listings,
+    offers,
+    saved,
+    alerts,
+    viewingsEver,
+    convRes,
+    unread,
+    myViewings,
+    waiting,
+  ] = await Promise.all([
     db.from("profiles").select("id, email, full_name, role, created_at").eq("id", user.id).maybeSingle(),
     db
       .from("verifications")
@@ -53,11 +80,15 @@ export default async function MyAccountPage() {
     countWhere("listings", "member_id", user.id),
     countWhere("offers", "buyer_id", user.id),
     countWhere("saved_listings", "user_id", user.id),
+    countWhere("saved_searches", "user_id", user.id),
+    countWhere("viewings", "buyer_id", user.id),
     db
       .from("listing_conversations")
       .select("id", { count: "exact", head: true })
       .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`),
     getUnreadMessageCount(),
+    getMyViewings(user.id),
+    offersWaiting(supabase),
   ]);
 
   const profile = profileRow as {
@@ -68,31 +99,84 @@ export default async function MyAccountPage() {
   } | null;
   const verification = verRow as { status: string; decided_at: string | null; created_at: string } | null;
   const conversations = convRes.count ?? 0;
-  const isNew = listings === 0 && offers === 0 && saved === 0 && conversations === 0;
+  const isSeller = listings > 0;
+  const isNew =
+    listings === 0 && offers === 0 && saved === 0 && conversations === 0 && alerts === 0 && viewingsEver === 0;
   const verStatus = verification?.status ?? "none";
   const firstName = profile?.full_name?.trim().split(/\s+/)[0];
+  const nextViewing = myViewings.upcoming[0];
 
   return (
     <>
       <PageHeader
         eyebrow="My account"
         title={firstName ? `Kia ora, ${firstName}` : "Kia ora"}
-        description="Everything for buying and selling with VendorHub, in one place."
+        description={
+          isSeller
+            ? "Everything for selling and buying with VendorHub, in one place."
+            : "Everything for finding and buying a home with VendorHub, in one place."
+        }
       />
 
       {/* At-a-glance numbers */}
       <section aria-label="Summary" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <Stat href="/account/listings" label="My listings" value={listings} tint="bg-blue-50" />
-        <Stat
-          href="/account/messages"
-          label="Conversations"
-          value={conversations}
-          tint="bg-sunday-peach-soft"
-          note={unread > 0 ? `${unread} new` : undefined}
-        />
-        <Stat href="/account/saved" label="Saved homes" value={saved} tint="bg-sunday-mint" />
-        <Stat href="/account/offers" label="Offers made" value={offers} tint="bg-sunday-butter" />
+        {isSeller ? (
+          <>
+            <Stat href="/account/listings" label="My listings" value={listings} tint="bg-blue-50" />
+            <Stat
+              href="/account/messages"
+              label="Conversations"
+              value={conversations}
+              tint="bg-sunday-peach-soft"
+              note={unread > 0 ? `${unread} new` : undefined}
+            />
+            <Stat href="/account/saved" label="Saved homes" value={saved} tint="bg-sunday-mint" />
+            <Stat
+              href="/account/offers"
+              label="Offers made"
+              value={offers}
+              tint="bg-sunday-butter"
+              note={waiting > 0 ? `${waiting} waiting` : undefined}
+            />
+          </>
+        ) : (
+          <>
+            <Stat href="/account/saved" label="Saved homes" value={saved} tint="bg-sunday-mint" />
+            <Stat href="/account/alerts" label="Alerts" value={alerts} tint="bg-blue-50" />
+            <Stat
+              href="/account/viewings"
+              label="Viewings booked"
+              value={myViewings.upcoming.length}
+              tint="bg-sunday-peach-soft"
+              note={nextViewing ? `Next: ${formatNzDate(nextViewing.start)}` : undefined}
+            />
+            <Stat
+              href="/account/offers"
+              label="Offers made"
+              value={offers}
+              tint="bg-sunday-butter"
+              note={waiting > 0 ? `${waiting} waiting` : undefined}
+            />
+          </>
+        )}
       </section>
+
+      {/* Offers waiting for a reply */}
+      {waiting > 0 ? (
+        <section className={notice.warning + " mt-6"}>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                {waiting === 1 ? "An offer is waiting for your reply" : `${waiting} offers are waiting for your reply`}
+              </h2>
+              <p className="mt-1">Replying quickly keeps the negotiation moving.</p>
+            </div>
+            <Link href="/account/offers" className={pillPrimary}>
+              Open offers {"\u2192"}
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       {isNew ? (
         <section className="mt-6 rounded-2xl bg-sunday-purple p-6 text-white shadow-xl sm:p-8">
@@ -100,8 +184,38 @@ export default async function MyAccountPage() {
           <p className="mt-1 text-white/85">Here&apos;s how to get started. Pick whichever fits you.</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl bg-white p-5 text-slate-800">
+              <h3 className="text-base font-bold text-slate-900">Buying a home</h3>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
+                <li>
+                  <Link href="/buy" className={textLink}>
+                    Browse homes for sale
+                  </Link>{" "}
+                  and save the ones you like.
+                </li>
+                <li>Set up an alert. Search, then choose Get alerts for this search.</li>
+                <li>
+                  <Link href="/account/verify" className={textLink}>
+                    Verify your identity
+                  </Link>{" "}
+                  to make offers and download documents.
+                </li>
+                <li>
+                  <Link href="/buying/making-an-offer" className={textLink}>
+                    Read how making an offer works
+                  </Link>
+                  .
+                </li>
+              </ol>
+            </div>
+            <div className="rounded-2xl bg-white p-5 text-slate-800">
               <h3 className="text-base font-bold text-slate-900">Selling a home</h3>
               <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
+                <li>
+                  <Link href="/account/valuation" className={textLink}>
+                    Get a free estimate
+                  </Link>{" "}
+                  of what your home is worth.
+                </li>
                 <li>
                   <Link href="/account/listings/new" className={textLink}>
                     Create your listing
@@ -112,39 +226,54 @@ export default async function MyAccountPage() {
                 <li>Submit it for review. We check it before it goes live.</li>
               </ol>
             </div>
-            <div className="rounded-2xl bg-white p-5 text-slate-800">
-              <h3 className="text-base font-bold text-slate-900">Buying a home</h3>
-              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
-                <li>
-                  <Link href="/buy" className={textLink}>
-                    Browse homes for sale
-                  </Link>{" "}
-                  and save the ones you like.
-                </li>
-                <li>
-                  <Link href="/account/verify" className={textLink}>
-                    Verify your identity
-                  </Link>{" "}
-                  to make offers and download documents.
-                </li>
-                <li>
-                  Curious what a home is worth?{" "}
-                  <Link href="/account/valuation" className={textLink}>
-                    Get a free estimate
-                  </Link>
-                  .
-                </li>
-              </ol>
-            </div>
           </div>
         </section>
+      ) : null}
+
+      {/* Next viewing */}
+      {nextViewing ? (
+        <section className={card + " mt-6"}>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-bold tracking-widest text-sunday-purple">YOUR NEXT VIEWING</p>
+              <p className="mt-1 text-lg font-bold text-slate-900">{formatNzDate(nextViewing.start)}</p>
+              <p className="text-sm font-semibold text-slate-700">
+                {formatNzTime(nextViewing.start)} &ndash; {formatNzTime(nextViewing.end)}
+              </p>
+              <p className="mt-2 font-bold text-slate-900">{nextViewing.title}</p>
+              <p className="text-sm text-slate-600">{nextViewing.location}</p>
+            </div>
+            <Link href="/account/viewings" className={pillOutline}>
+              All viewings {"\u2192"}
+            </Link>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Buying checklist for people who haven't listed a home */}
+      {!isSeller && !isNew ? (
+        <BuyingChecklist
+          items={[
+            { done: saved > 0, label: "Save homes you like", hint: "Press Save this listing on any home.", href: "/buy", cta: "Browse homes" },
+            { done: alerts > 0, label: "Set up an alert", hint: "Search, then choose Get alerts for this search.", href: "/buy", cta: "Search homes" },
+            {
+              done: verStatus === "approved",
+              label: "Get verified",
+              hint: verStatus === "pending" ? "Your identity check is under review." : "Needed before you can make an offer.",
+              href: "/account/verify",
+              cta: verStatus === "pending" ? "View status" : "Verify now",
+            },
+            { done: viewingsEver > 0, label: "Book a viewing", hint: "Choose an open home time on a listing.", href: "/buy", cta: "Find a home" },
+            { done: offers > 0, label: "Make an offer", hint: "Read the guide first.", href: "/buying/making-an-offer", cta: "Read the guide" },
+          ]}
+        />
       ) : null}
 
       {/* Identity verification */}
       <div className="mt-6">
         {verStatus === "approved" ? (
           <section className={notice.success}>
-            <h2 className="text-base font-bold">✓ Identity verified</h2>
+            <h2 className="text-base font-bold">{"\u2713"} Identity verified</h2>
             <p className="mt-1">
               Verified on {nzDate(verification?.decided_at)}. You can make offers and download property documents.
             </p>
@@ -167,11 +296,11 @@ export default async function MyAccountPage() {
                 <p className="mt-1">
                   {verStatus === "rejected"
                     ? "Your last check wasn't approved. You can submit new documents at any time."
-                    : "Upload your ID and proof of address to make offers and download property documents. It takes a few minutes."}
+                    : "Verified buyers can make offers and download property documents. It shows owners you're a genuine buyer. It's free, takes a few minutes and is usually approved within one business day."}
                 </p>
               </div>
               <Link href="/account/verify" className={pillPrimary}>
-                {verStatus === "rejected" ? "Try again" : "Verify now"} →
+                {verStatus === "rejected" ? "Try again" : "Verify now"} {"\u2192"}
               </Link>
             </div>
           </section>
@@ -180,21 +309,53 @@ export default async function MyAccountPage() {
 
       {/* Main actions */}
       <div className="mt-6 grid gap-5 md:grid-cols-2">
+        {isSeller ? (
+          <>
+            <ActionCard
+              title="My listings"
+              text="Manage your drafts, live listings and offers."
+              href="/account/listings"
+              cta="Open my listings"
+              primary
+            />
+            <ActionCard
+              title="Buyer pipeline"
+              text="Every buyer who has enquired, booked a viewing or made an offer on your listings."
+              href="/account/pipeline"
+              cta="Open pipeline"
+            />
+          </>
+        ) : (
+          <>
+            <ActionCard
+              title="Saved homes"
+              text={saved === 0 ? "Homes you save will appear here." : `${saved} saved home${saved === 1 ? "" : "s"}.`}
+              href={saved === 0 ? "/buy" : "/account/saved"}
+              cta={saved === 0 ? "Browse homes" : "View saved"}
+              primary
+            />
+            <ActionCard
+              title="Alerts"
+              text={
+                alerts === 0
+                  ? "Get an email when a new home matches your search."
+                  : `${alerts} alert${alerts === 1 ? "" : "s"}. We email you when a new home matches.`
+              }
+              href={alerts === 0 ? "/buy" : "/account/alerts"}
+              cta={alerts === 0 ? "Search homes" : "Manage alerts"}
+            />
+          </>
+        )}
         <ActionCard
-          title="My listings"
-          text={listings === 0 ? "You haven't created a listing yet." : "Manage your drafts, live listings and offers."}
-          href={listings === 0 ? "/account/listings/new" : "/account/listings"}
-          cta={listings === 0 ? "Create a listing" : "Open my listings"}
-          primary
+          title="My viewings"
+          text={
+            myViewings.upcoming.length === 0
+              ? "Open homes and private viewings you book will appear here."
+              : `${myViewings.upcoming.length} upcoming viewing${myViewings.upcoming.length === 1 ? "" : "s"}.`
+          }
+          href="/account/viewings"
+          cta="View viewings"
         />
-        {listings > 0 ? (
-          <ActionCard
-            title="Buyer pipeline"
-            text="Every buyer who has enquired, booked a viewing or made an offer on your listings."
-            href="/account/pipeline"
-            cta="Open pipeline"
-          />
-        ) : null}
         <ActionCard
           title="Messages"
           badge={
@@ -208,12 +369,41 @@ export default async function MyAccountPage() {
           href="/account/messages"
           cta="View messages"
         />
-        <ActionCard
-          title="Saved homes"
-          text={saved === 0 ? "Homes you save will appear here." : `${saved} saved home${saved === 1 ? "" : "s"}.`}
-          href="/account/saved"
-          cta="View saved"
-        />
+        {isSeller ? (
+          <>
+            <ActionCard
+              title="Saved homes"
+              text={saved === 0 ? "Homes you save will appear here." : `${saved} saved home${saved === 1 ? "" : "s"}.`}
+              href="/account/saved"
+              cta="View saved"
+            />
+            <ActionCard
+              title="Alerts"
+              text={alerts === 0 ? "Get an email when a new home matches your search." : `${alerts} alert${alerts === 1 ? "" : "s"}.`}
+              href={alerts === 0 ? "/buy" : "/account/alerts"}
+              cta={alerts === 0 ? "Search homes" : "Manage alerts"}
+            />
+          </>
+        ) : (
+          <>
+            <ActionCard
+              title="Offers"
+              text={
+                offers === 0
+                  ? "Make an offer and keep track of every reply."
+                  : `${offers} offer${offers === 1 ? "" : "s"} made. See every reply in one place.`
+              }
+              href="/account/offers"
+              cta="View offers"
+            />
+            <ActionCard
+              title="Selling a home?"
+              text="Get a free estimate, then create your listing."
+              href="/account/listings/new"
+              cta="Create a listing"
+            />
+          </>
+        )}
       </div>
 
       {/* Profile */}
@@ -262,6 +452,53 @@ function Stat({
   );
 }
 
+function BuyingChecklist({
+  items,
+}: {
+  items: { done: boolean; label: string; hint: string; href: string; cta: string }[];
+}) {
+  const done = items.filter((i) => i.done).length;
+  return (
+    <section className={card + " mt-6"} aria-labelledby="checklist-heading">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="checklist-heading" className="text-lg font-bold">
+          Your buying checklist
+        </h2>
+        <p className="text-sm font-semibold text-slate-600">
+          {done} of {items.length} done
+        </p>
+      </div>
+      <ul className="mt-4 space-y-2">
+        {items.map((i) => (
+          <li key={i.label} className="flex items-start gap-3 rounded-xl bg-slate-50 px-4 py-3">
+            <span
+              aria-hidden="true"
+              className={
+                "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold " +
+                (i.done ? "bg-sunday-purple text-white" : "bg-white text-slate-400 ring-1 ring-inset ring-slate-300")
+              }
+            >
+              {i.done ? "\u2713" : ""}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-slate-900">
+                {i.label}
+                <span className="sr-only">{i.done ? " (done)" : " (not done yet)"}</span>
+              </p>
+              <p className="text-xs text-slate-600">{i.hint}</p>
+            </div>
+            {!i.done ? (
+              <Link href={i.href} className="shrink-0 text-sm font-bold text-sunday-purple hover:underline">
+                {i.cta}
+              </Link>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function ActionCard({
   title,
   badge,
@@ -286,7 +523,7 @@ function ActionCard({
       <p className="mt-1 flex-1 text-sm text-slate-600">{text}</p>
       <div className="mt-5">
         <Link href={href} className={primary ? pillPrimary : pillOutline}>
-          {cta} →
+          {cta} {"\u2192"}
         </Link>
       </div>
     </section>

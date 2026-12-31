@@ -60,7 +60,43 @@ const CLOSED: Record<string, { text: string; cls: string }> = {
   expired: { text: "Expired", cls: "bg-slate-100 text-slate-500 ring-slate-200" },
 };
 
-export default function NegotiationsBoard({ items, emptyText }: { items: Negotiation[]; emptyText: string }) {
+// Shown once an offer is accepted. Plain steps, no legal advice.
+function WhatHappensNext({ role, conditions }: { role: "buyer" | "seller"; conditions: string[] }) {
+  const steps =
+    role === "buyer"
+      ? [
+          "Contact your lawyer or conveyancer now. Tell them the accepted price, the conditions and the settlement date.",
+          "Your lawyer prepares or checks the sale and purchase agreement with the owner's lawyer.",
+          "Your lawyer will explain the deposit. It's normally paid into a trust account, so don't pay the owner directly.",
+          conditions.length > 0
+            ? `Meet your conditions (${conditionsText(conditions).toLowerCase()}) by the dates in the agreement.`
+            : "Get ready for settlement day with your lawyer.",
+        ]
+      : [
+          "Contact your lawyer or conveyancer now. Tell them the accepted price, the conditions and the settlement date.",
+          "Your lawyer prepares or checks the sale and purchase agreement with the buyer's lawyer.",
+          "Have your documents ready for your lawyer, such as the LIM and record of title.",
+          "Use the sale options on My listings to update your listing as the sale moves forward.",
+        ];
+  return (
+    <div className="mt-5 rounded-2xl bg-sunday-mint p-5">
+      <p className="font-bold text-slate-900">Offer accepted. What happens next</p>
+      <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate-700">
+        {steps.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ol>
+      <p className="mt-3 text-xs text-slate-600">
+        This is general information, not legal advice.{" "}
+        <Link href="/buying/making-an-offer" className={textLink}>
+          Read the offers guide
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+export default function NegotiationsBoard({ items, emptyText }: { items: Negotiation[]; emptyText: React.ReactNode }) {
   if (items.length === 0) {
     return <div className="rounded-2xl bg-slate-50 p-8 text-center text-sm text-slate-600">{emptyText}</div>;
   }
@@ -255,6 +291,8 @@ function Thread({ n }: { n: Negotiation }) {
         </div>
       ) : null}
 
+      {latest.status === "accepted" ? <WhatHappensNext role={n.role} conditions={latest.conditions} /> : null}
+
       {/* History, oldest first */}
       <ol className="mt-5 space-y-4 border-l-2 border-slate-200 pl-5">
         {n.offers.map((s, i) => {
@@ -308,11 +346,6 @@ function Thread({ n }: { n: Negotiation }) {
           <Link href={`/account/messages/${n.conversation_id}`} className={textLink}>
             Message {otherShort}
           </Link>
-        ) : null}
-        {latest.status === "accepted" ? (
-          <p className="text-slate-600">
-            Next step: arrange the sale and purchase agreement with your lawyer or conveyancer.
-          </p>
         ) : null}
       </div>
     </li>

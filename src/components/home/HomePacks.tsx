@@ -77,7 +77,7 @@ export default function HomePacks() {
             Compare all features
           </Link>
           {"  \u00B7  "}
-          <Link href="/help#selling" className="font-bold text-sunday-purple hover:underline">
+          <Link href="/pricing/quiz" className="font-bold text-sunday-purple hover:underline">
             Help me choose
           </Link>
         </p>

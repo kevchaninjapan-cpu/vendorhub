@@ -32,6 +32,13 @@ export default function PricingPage() {
         ))}
       </div>
 
+      <p className="mt-10 text-center text-slate-600">
+        Not sure which pack to choose?{" "}
+        <Link href="/pricing/quiz" className="font-bold text-sunday-purple hover:underline">
+          Help me choose
+        </Link>
+      </p>
+
       <ul className="mt-14 flex flex-wrap justify-center gap-3">
         {PROMISES.map((t) => (
           <li

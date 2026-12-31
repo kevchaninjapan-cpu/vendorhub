@@ -12,10 +12,10 @@ export const metadata: Metadata = {
     "Buy a home direct from the owner. See how searching, viewing and making an offer work on VendorHub.",
 };
 
-const TRUST = ["Talk directly to the owner", "Free for buyers", "Look for the Ready to buy badge"];
+const TRUST = ["Talk directly to the owner", "Free for buyers", "Look for the Ready to buy badge", "Email alerts for new homes"];
 
 const STEPS = [
-  { n: "01", title: "Find a home", desc: "Search by suburb or on the map, and save the ones you like." },
+  { n: "01", title: "Find a home", desc: "Search by suburb or on the map, save the ones you like, and set up an email alert for new homes." },
   { n: "02", title: "Ask and view", desc: "Message the owner and book an open home or a private viewing." },
   {
     n: "03",
@@ -113,6 +113,25 @@ export default function BuyingPage() {
         </ul>
       </section>
 
+      {/* Alerts */}
+      <section className="mt-20 rounded-[28px] bg-blue-50 p-6 sm:p-8" aria-labelledby="alerts-heading">
+        <h2 id="alerts-heading" className="text-2xl">
+          Be first to hear about new homes
+        </h2>
+        <p className="mt-3 text-slate-700">
+          Search for homes, then choose <strong>Get alerts for this search</strong>. We&apos;ll email you when a new
+          home matches.
+        </p>
+        <ul className="mt-4 list-disc space-y-2 pl-5 text-slate-700">
+          <li>At most one email a day, and only when something new matches.</li>
+          <li>Street addresses that owners have hidden are never shown.</li>
+          <li>Pause or delete an alert any time from your account.</li>
+        </ul>
+        <Link href="/buy" className={btnPrimary + " mt-6"}>
+          Find homes and set up an alert
+        </Link>
+      </section>
+
       {/* Before you make an offer */}
       <section className="mt-20 rounded-[28px] bg-sunday-mint p-6 sm:p-8" aria-labelledby="checks-heading">
         <h2 id="checks-heading" className="text-2xl">
@@ -124,7 +143,10 @@ export default function BuyingPage() {
           ))}
         </ul>
         <p className="mt-4 text-xs text-slate-600">
-          This is general information, not legal advice. Talk to a lawyer or conveyancer about your purchase.
+          This is general information, not legal advice. Talk to a lawyer or conveyancer about your purchase.{" "}
+            <Link href="/buying/making-an-offer" className="font-bold text-sunday-purple hover:underline">
+              Read the guide to making an offer
+            </Link>
         </p>
       </section>
 

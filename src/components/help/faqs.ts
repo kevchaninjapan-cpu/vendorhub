@@ -66,6 +66,14 @@ export const BUYER_FAQS: Faq[] = [
     q: "What happens to my deposit?",
     a: "Your deposit is usually paid into the seller's lawyer's trust account and held there under the terms of your agreement. Never pay a deposit directly to the owner or into a personal bank account. Your lawyer will confirm the amount, timing and account details for your purchase.",
   },
+  {
+    q: "Can I get alerts for new homes?",
+    a: "Yes. Search for homes on the Buy page, then choose Get alerts for this search. You need to be signed in. We email you when a new home matches, at most once a day and only when there's something new. Street addresses that owners have hidden are never shown. You can have up to 10 alerts.",
+  },
+  {
+    q: "How do I stop or change an alert?",
+    a: "Choose Stop this alert at the bottom of any alert email, or open Alerts in your account to pause, switch on or delete an alert. Pausing keeps the alert, so you can switch it back on later.",
+  },
 ];
 
 export const ACCOUNT_FAQS: Faq[] = [
