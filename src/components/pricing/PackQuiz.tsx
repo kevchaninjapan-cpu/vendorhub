@@ -3,17 +3,17 @@
 // src/components/pricing/PackQuiz.tsx
 // "Help me choose a pack": four short questions, then a recommended pack with
 // the reasons, the price and a button that carries the choice into sign-up.
-// Prices and features come from packs.ts, and the savings line uses the same
-// fee rules as the savings calculator, so the numbers always match.
-
+// Prices and features come from packs.ts, and the savings line uses the shared
+// savings maths (./savings), so the numbers always match the calculator.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { PACKS, nzd, packTotal } from "./packs";
-import { agentFeeBreakdown } from "@/lib/valuation/agentFees";
+import { PACKS, nzd } from "./packs";
+import { firstPayment } from "./firstPayment";
+import { DEFAULT_MONTHS, DEFAULT_PRICE, estimateSavings } from "./savings";
 import { QUESTIONS, recommend, type QuizAnswers } from "./quiz";
 
-const MONTHS = 2;
-const EXAMPLE_PRICE = 1_200_000;
+const MONTHS = DEFAULT_MONTHS;
+const EXAMPLE_PRICE = DEFAULT_PRICE;
 
 const btnPrimary =
   "inline-flex h-12 items-center justify-center rounded-full bg-sunday-purple px-7 text-sm font-bold text-white shadow-xl transition hover:-translate-y-0.5 hover:bg-blue-700 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none";
@@ -66,12 +66,12 @@ export default function PackQuiz() {
       );
     }
     const other = result.closeCall ? PACKS.find((p) => p.id === result.closeCall) : undefined;
-    const keep = Math.max(0, agentFeeBreakdown(EXAMPLE_PRICE).total - packTotal(pack, MONTHS));
+    const keep = estimateSavings(EXAMPLE_PRICE, MONTHS).packs.find((r) => r.pack.id === pack.id)?.saving ?? 0;
 
     return (
       <div className="space-y-6" aria-live="polite">
         <div className="rounded-[28px] bg-sunday-purple p-6 text-white shadow-xl sm:p-10">
-          <p className="text-xs font-bold tracking-widest text-white/80">YOUR BEST FIT</p>
+          <p className="text-xs font-bold tracking-widest text-white/80">{result.budgetConflict ? "NEEDS MATCH - ABOVE BUDGET" : "YOUR BEST FIT"}</p>
           <h2 ref={headingRef} tabIndex={-1} className="mt-2 text-3xl outline-none sm:text-4xl">
             The {pack.name} Pack
           </h2>
@@ -81,7 +81,9 @@ export default function PackQuiz() {
             <span className="ml-2 inline-block whitespace-nowrap text-white/85">+ {nzd(pack.monthly)}/month while listed</span>
           </p>
           <p className="mt-3 max-w-xl text-white/90">{pack.summary}</p>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+          {result.budgetConflict && <p role="status" className="mt-4 rounded-xl bg-white p-4 text-slate-900">Your stated budget is below the first payment for the tools or support you selected. Review your answers or compare packages before continuing.</p>}
+            <p className="mt-3 text-sm">You manage your own sale. Optional services and external advertising cost extra. Assistance is subject to availability.</p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Link
               href={`/auth/sign-up?pack=${pack.id}`}
               className="inline-flex h-12 items-center justify-center rounded-full bg-white px-7 text-sm font-bold text-sunday-purple shadow-md transition hover:-translate-y-0.5"
@@ -95,7 +97,7 @@ export default function PackQuiz() {
               Compare all features
             </Link>
           </div>
-          <p className="mt-5 text-xs text-white/75">All prices include GST. Nothing to pay until you list.</p>
+          <p className="mt-5 text-xs text-white/75">All prices include GST. Your first payment is {nzd(firstPayment(pack))} (upfront fee plus first month), taken when you submit your listing. Nothing to pay until then.</p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
@@ -118,7 +120,7 @@ export default function PackQuiz() {
             </ul>
             {other ? (
               <p className="mt-5 rounded-2xl bg-sunday-butter px-4 py-3 text-sm text-slate-800">
-                It was a close call. The {other.name} Pack could suit you too.{" "}
+                Optional alternative: {other.name} costs {nzd(firstPayment(other) - firstPayment(pack))} more initially and {nzd(other.monthly - pack.monthly)} more per month.{" "}
                 <Link href={`/auth/sign-up?pack=${other.id}`} className="font-bold text-sunday-purple underline underline-offset-2">
                   Choose {other.name} instead
                 </Link>
@@ -142,8 +144,8 @@ export default function PackQuiz() {
               ))}
             </ul>
             <p className="mt-5 rounded-2xl bg-sunday-mint px-4 py-3 text-sm text-slate-800">
-              On a {nzd(EXAMPLE_PRICE)} sale you&apos;d keep at least <strong>{nzd(keep)}</strong> compared with typical
-              agent fees (the pack for {MONTHS} months, including GST).{" "}
+              On a {nzd(EXAMPLE_PRICE)} sale, your estimated fee savings are <strong>{nzd(keep)}</strong> compared with
+              typical agent fees (the pack for {MONTHS} months, including GST).{" "}
               <Link href="/pricing#savings" className="font-bold text-sunday-purple underline underline-offset-2">
                 Try your own price
               </Link>
@@ -152,7 +154,8 @@ export default function PackQuiz() {
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <button type="button" onClick={restart} className={btnOutline}>
+          <button type="button" onClick={() => setStep(0)} className={btnOutline}>Review answers</button>
+            <button type="button" onClick={restart} className={btnOutline}>
             Start over
           </button>
         </div>

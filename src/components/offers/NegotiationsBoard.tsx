@@ -87,7 +87,15 @@ function WhatHappensNext({ role, conditions }: { role: "buyer" | "seller"; condi
         ))}
       </ol>
       <p className="mt-3 text-xs text-slate-600">
-        This is general information, not legal advice.{" "}
+        {role === "seller" ? (
+            <>
+              <Link href="/account/sales" className={textLink}>
+                Track this sale
+              </Link>
+              {". "}
+            </>
+          ) : null}
+          This is general information, not legal advice.{" "}
         <Link href="/buying/making-an-offer" className={textLink}>
           Read the offers guide
         </Link>

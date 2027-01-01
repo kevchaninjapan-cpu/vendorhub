@@ -18,8 +18,8 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) {
         setReady(true);
       } else {
         setError("Invalid or expired reset link. Please request a new one.");
@@ -44,10 +44,10 @@ export default function ResetPasswordPage() {
     setLoading(true);
 
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) {
-        setError(error.message);
+      const res = await fetch("/api/auth/reset-password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) {
+        setError(data?.error ?? "Unable to reset your password. Please try again.");
         return;
       }
       router.push("/account");
@@ -94,7 +94,7 @@ export default function ResetPasswordPage() {
               minLength={8}
               autoComplete="new-password"
             />
-            <span className={s.hint}>At least 8 characters.</span>
+            <span className={s.hint}>At least 8 characters. Use a unique, preferably longer password.</span>
           </label>
 
           <label className={s.label}>

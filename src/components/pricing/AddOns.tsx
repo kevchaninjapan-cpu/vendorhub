@@ -22,7 +22,7 @@ const ADD_ONS: AddOn[] = [
   {
     id: "listing",
     name: "Listing concierge",
-    desc: "We set up and polish your listing for you.",
+    desc: "Request listing preparation assistance; scope and price confirmed separately.",
     panel: "bg-blue-50",
     iconTone: "bg-blue-50 text-sunday-purple",
     icon: (
@@ -37,7 +37,7 @@ const ADD_ONS: AddOn[] = [
   {
     id: "social",
     name: "Social media advertising concierge",
-    desc: "We plan and run your social media ads.",
+    desc: "Request advertising assistance; service fee and ad spend quoted separately.",
     panel: "bg-sunday-peach-soft",
     iconTone: "bg-sunday-peach-soft text-orange-600",
     icon: (
@@ -52,7 +52,7 @@ const ADD_ONS: AddOn[] = [
   {
     id: "photos",
     name: "Professional photo bundle",
-    desc: "Professional photos to make your home stand out.",
+    desc: "Request professional photography, subject to availability and quote.",
     panel: "bg-sunday-mint",
     iconTone: "bg-sunday-mint text-emerald-700",
     icon: (
@@ -66,7 +66,7 @@ const ADD_ONS: AddOn[] = [
   {
     id: "hosting",
     name: "Open home hosting",
-    desc: "A VendorHub host runs your open homes.",
+    desc: "Not currently available.",
     panel: "bg-sunday-butter",
     iconTone: "bg-sunday-butter text-amber-700",
     icon: (
@@ -86,11 +86,11 @@ export default function AddOns() {
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-bold tracking-widest text-sunday-purple">ADD-ONS</p>
         <h2 className="mt-3 text-3xl sm:text-4xl">Extra help when you need it</h2>
-        <p className="mt-3 text-lg text-slate-600">Add any of these to any pack.</p>
+        <p className="mt-3 text-lg text-slate-600">Optional services require a separate quote and confirmation. Advertising spend and third-party fees are separate.</p>
       </div>
 
       <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
-        {ADD_ONS.map((a) => (
+        {ADD_ONS.filter((a) => a.id !== "hosting").map((a) => (
           <article
             key={a.id}
             className="flex min-w-0 flex-col rounded-[28px] bg-white p-3 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-lg"
@@ -100,7 +100,7 @@ export default function AddOns() {
               aria-hidden="true"
               className={"flex min-h-[19rem] items-center justify-center overflow-hidden rounded-[20px] px-4 py-8 sm:px-5 " + a.panel}
             >
-              {a.visual}
+              {a.id === "hosting" ? <span>Not available</span> : a.visual}
             </div>
 
             <div className="flex items-start gap-4 px-4 pb-4 pt-5">
@@ -149,7 +149,7 @@ function ListingVisual() {
     <div className={mini}>
       <div className="flex items-center justify-between">
         <p className="font-bold text-slate-900">Your listing</p>
-        <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-sunday-purple">Done for you</span>
+        <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-sunday-purple">Example</span>
       </div>
 
       <ul className="mt-3 space-y-2">
@@ -163,7 +163,7 @@ function ListingVisual() {
         ))}
       </ul>
 
-      <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800">✓ Ready to publish</p>
+      <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800">Example checklist</p>
     </div>
   );
 }

@@ -19,6 +19,10 @@ const GROUPS: { title: string | null; links: { label: string; href: string }[] }
     links: [
       { label: "My listings", href: "/account/listings" },
       { label: "Buyer pipeline", href: "/account/pipeline" },
+      { label: "Buyer contacts", href: "/account/contacts" },
+      { label: "Recommended actions", href: "/account/actions" },
+      { label: "Marketing performance", href: "/account/marketing" },
+        { label: "Sale progress", href: "/account/sales" },
       { label: "E-valuation", href: "/account/valuation" },
     ],
   },
@@ -32,7 +36,7 @@ const GROUPS: { title: string | null; links: { label: string; href: string }[] }
   { title: "Account", links: [{ label: "Verification", href: "/account/verify" }] },
 ];
 
-export default function AccountNav() {
+export default function AccountNav({ actionsCount = 0 }: { actionsCount?: number }) {
   const pathname = usePathname();
 
   // "Overview" only matches exactly. The others also match their sub-pages.
@@ -63,6 +67,12 @@ export default function AccountNav() {
                 }
               >
                 {item.label}
+                {item.href === "/account/actions" && actionsCount > 0 ? (
+                  <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-800">
+                    {actionsCount}
+                    <span className="sr-only"> waiting for you</span>
+                  </span>
+                ) : null}
               </Link>
             );
           })}

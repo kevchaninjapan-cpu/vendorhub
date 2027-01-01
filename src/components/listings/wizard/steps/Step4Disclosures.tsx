@@ -42,8 +42,7 @@ export function Step4Disclosures({ draft, busy, onBack, onNext }: Props) {
         <p className="text-xs font-bold tracking-widest text-sunday-purple">STEP 4 OF 5</p>
         <h2 className="mt-1 text-2xl">Disclosures</h2>
         <p className="mt-2 rounded-xl bg-sunday-mint px-4 py-3 text-sm text-slate-700">
-          Providing a LIM, title and weathertightness disclosure unlocks the <strong>Ready to buy</strong> badge, so
-          buyers know your listing is move-in ready.
+          The <strong>Ready to buy</strong> badge shows buyers that the essential property documents and disclosures are prepared. It needs a reviewed LIM, title, building report and council file, and a verified seller. It is not a guarantee of property condition.
         </p>
       </header>
 

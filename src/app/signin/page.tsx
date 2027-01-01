@@ -27,11 +27,23 @@ function SignInForm() {
   const params = useSearchParams();
   const next = safeNext(params.get("redirect") ?? params.get("next"));
 
+  const signUpHref = "/auth/sign-up?next=" + encodeURIComponent(next);
+  const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(params.get("error") === "invalid_link" ? "Your confirmation link is invalid or expired. Try signing in or request a new confirmation email." : null);
 
+  const [resendNotice, setResendNotice] = useState("");
+  const resend = async () => {
+    if (!email.trim()) { setResendNotice("Enter your email address first."); return; }
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/resend-confirmation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, next }) });
+      setResendNotice(res.ok ? "If confirmation is needed, check your inbox for a new email." : "Unable to request a link. Please try again later.");
+    } catch { setResendNotice("Unable to request a link. Please try again later."); }
+    finally { setLoading(false); }
+  };
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -63,7 +75,7 @@ function SignInForm() {
     <AuthShell
       title="Welcome back"
       intro="Sign in to your VendorHub account to continue."
-      headerLink={{ href: "/auth/sign-up", label: "Create account" }}
+      headerLink={{ href: signUpHref, label: "Create account" }}
     >
       <form onSubmit={handleSignIn} className="mt-8 grid gap-5">
         <label className={s.label}>
@@ -82,7 +94,7 @@ function SignInForm() {
         <label className={s.label}>
           Password
           <input
-            type="password"
+            type={showPassword ? "text" : "password"}
             className={s.input}
             placeholder={"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"}
             value={password}
@@ -98,6 +110,9 @@ function SignInForm() {
           </Link>
         </div>
 
+        <button type="button" aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)} className={"text-left text-sm " + s.link}>{showPassword ? "Hide password" : "Show password"}</button>
+        <button type="button" disabled={loading} onClick={resend} className={s.link}>Resend confirmation email</button>
+        <p role="status" className={s.hint}>{resendNotice}</p>
         {error && (
           <p className={s.error} role="alert">
             {error}
@@ -110,8 +125,8 @@ function SignInForm() {
 
         <p className={s.footer}>
           Don&apos;t have an account?{" "}
-          <Link href="/auth/sign-up" className={s.link}>
-            Create one
+          <Link href={signUpHref} className={s.link}>
+            Create a free account
           </Link>
         </p>
       </form>

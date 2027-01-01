@@ -1,0 +1,6 @@
+﻿[
+    "src\\app\\auth\\sign-up\\page.tsx",
+    "src\\app\\signin\\page.tsx",
+    "src\\lib\\auth\\onboarding.test.ts",
+    "src\\lib\\auth\\onboarding.ts"
+]

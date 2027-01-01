@@ -1,0 +1,9 @@
+﻿[
+    "src\\components\\listings\\wizard\\MarketingPlan.tsx",
+    "src\\components\\listings\\wizard\\steps\\Step4Disclosures.tsx",
+    "src\\components\\listings\\wizard\\steps\\Step5Review.tsx",
+    "src\\components\\pricing\\AddOns.tsx",
+    "src\\lib\\listings\\marketing-actions.ts",
+    "src\\lib\\listings\\marketing-plan.test.ts",
+    "src\\lib\\listings\\marketing-plan.ts"
+]

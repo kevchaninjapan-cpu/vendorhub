@@ -1,0 +1,11 @@
+﻿[
+    "src\\app\\(site)\\pricing\\quiz\\page.tsx",
+    "src\\components\\help\\faqs.ts",
+    "src\\components\\home\\CompareSection.tsx",
+    "src\\components\\home\\HomePacks.tsx",
+    "src\\components\\pricing\\AddOns.tsx",
+    "src\\components\\pricing\\PackQuiz.tsx",
+    "src\\components\\pricing\\packs.ts",
+    "src\\components\\pricing\\quiz-commercial.test.ts",
+    "src\\components\\pricing\\quiz.ts"
+]

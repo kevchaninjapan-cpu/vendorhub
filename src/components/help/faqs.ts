@@ -12,11 +12,11 @@ export const SELLER_FAQS: Faq[] = [
   },
   {
     q: "What does it cost?",
-    a: "You choose a pack with a fixed upfront fee and a small monthly fee while your home is listed. There's no commission, whatever your home sells for. All prices include GST.",
+    a: "You choose a pack with a fixed upfront fee and a monthly listing fee while your home is listed. There's no commission, whatever your home sells for. All prices include GST.",
   },
   {
     q: "When do I pay?",
-    a: "Creating your account is free. You only pay when you're ready to list: your pack's upfront fee, paid securely by card, then a small monthly fee while your home is listed. Nothing more when it sells.",
+    a: "Creating your account is free. You only pay when you're ready to list: your pack's upfront fee, paid securely by card, then a monthly listing fee while your home is listed. Your first payment is the upfront fee plus the first month. Nothing more when it sells.",
   },
   {
     q: "What if my home doesn't sell?",
@@ -32,7 +32,7 @@ export const SELLER_FAQS: Faq[] = [
   },
   {
     q: "Which pack should I choose?",
-    a: "Starter suits confident sellers who want the tools and will run the sale themselves. Pro adds wider reach and more help, and Elite is the most hands-on, including offer management and handover to your lawyer.",
+    a: "Starter suits confident sellers who want the tools and will run the sale themselves. Pro adds advanced automation and marketing tools. Elite adds document organisation and priority support, subject to availability. You remain responsible for your sale. External advertising costs extra.",
   },
   {
     q: "What is the Ready to buy badge?",

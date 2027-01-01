@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { emailUser } from "@/lib/email/notify";
 import { formatDateOnly } from "@/lib/viewings/request-schema";
+import { sendSaleReminders } from "@/lib/crm/sale-reminders";
 
 // Daily: one email per seller listing their follow-ups due today or
 // overdue (Pro and Elite listings). Each task is reminded at most once a
@@ -23,7 +24,13 @@ export async function GET(req: Request) {
   if (!authorised(req)) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const dry = new URL(req.url).searchParams.get("dry") === "1";
 
-  const { data, error } = await supabaseAdmin.rpc("crm_due_reminders");
+  // Use the version that also covers email and added contacts. If it is not there yet, fall back to the original.
+    let usedAllTasks = true;
+    let { data, error } = await supabaseAdmin.rpc("vh_due_reminders_all");
+    if (error) {
+      usedAllTasks = false;
+      ({ data, error } = await supabaseAdmin.rpc("crm_due_reminders"));
+    }
   if (error) {
     console.error("[crm-reminders] lookup failed:", error.message);
     return NextResponse.json({ error: "Lookup failed" }, { status: 500 });
@@ -51,7 +58,7 @@ export async function GET(req: Request) {
         path: "/account/pipeline",
         label: "crm.reminder",
       });
-      const { error: markErr } = await supabaseAdmin.rpc("crm_mark_reminded", {
+      const { error: markErr } = await supabaseAdmin.rpc(usedAllTasks ? "vh_mark_reminded_all" : "crm_mark_reminded", {
         p_ids: tasks.map((t) => t.task_id),
       });
       if (markErr) console.error("[crm-reminders] mark failed:", markErr.message);
@@ -59,5 +66,7 @@ export async function GET(req: Request) {
     }
   }
 
-  return NextResponse.json({ dry, tasks: rows.length, sellers: bySeller.size, emails_sent: sent });
+  // Sale dates (conditions, deposit, inspection, settlement). This never throws, so it cannot stop the reminders above.
+    const sale = await sendSaleReminders(dry);
+    return NextResponse.json({ dry, tasks: rows.length, sellers: bySeller.size, emails_sent: sent, sale_reminders: sale });
 }

@@ -65,7 +65,7 @@ export default async function ListingDocuments({ listingId }: { listingId: strin
     <section className="rounded-2xl bg-surface p-6 shadow-md sm:p-8">
       <h2 className="text-xl">Property documents</h2>
       <p className="mt-1 text-sm text-slate-600">
-        Documents the seller has provided for this property.
+        Documents the seller has provided for this property. A Ready to buy badge does not certify the property&apos;s condition, legal compliance or value, so get your own independent advice. If you have contacted the seller about this property, they can see when access to a document was authorised for your account. Some documents may need the seller&apos;s approval first. If a download is refused, message the seller to ask.
       </p>
 
       <ul className="mt-5 space-y-2">
@@ -84,7 +84,7 @@ export default async function ListingDocuments({ listingId }: { listingId: strin
               <div className="min-w-0">
                 <p className="text-sm font-bold text-slate-900">{DOCUMENT_TYPE_LABELS[d.doc_type]}</p>
                 <p className="truncate text-xs text-slate-500">
-                  {d.label || d.file_name}
+                  {d.label || "Provided by the seller"}
                   {d.file_size ? ` · ${formatFileSize(d.file_size)}` : ""}
                 </p>
               </div>

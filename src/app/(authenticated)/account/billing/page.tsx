@@ -8,7 +8,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
-import { PACKS, nzd } from "@/components/pricing/packs";
+import { PACKS } from "@/components/pricing/packs";
+import { monthlyFeeText } from "@/lib/stripe/billing-rules";
 import { notice, pillOutline, pillPrimary } from "@/components/account/styles";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ type Row = {
   current_period_end: string | null;
   pay_url: string | null;
   cancel_reason: string | null;
+  monthly_amount?: number | null;
   listings: { headline: string | null; formatted_address: string | null; status: string } | null;
 };
 
@@ -55,6 +57,18 @@ async function getSupabase() {
   );
 }
 
+// Reads the fee each seller actually agreed to. Until the billing-amounts database
+// change is applied, the column does not exist, so fall back to reading without it.
+async function loadRows(supabase: Awaited<ReturnType<typeof getSupabase>>): Promise<Row[]> {
+  const base = "listing_id, pack_tier, status, current_period_end, pay_url, cancel_reason, listings(headline, formatted_address, status)";
+  const query = (columns: string) =>
+    supabase.from("listing_billing").select(columns).neq("status", "checkout").order("created_at", { ascending: false });
+  const first = await query(base + ", monthly_amount");
+  if (!first.error) return (first.data ?? []) as unknown as Row[];
+  const second = await query(base);
+  return (second.data ?? []) as unknown as Row[];
+}
+
 export default async function BillingPage({
   searchParams,
 }: {
@@ -65,12 +79,7 @@ export default async function BillingPage({
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/signin?next=/account/billing");
 
-  const { data } = await supabase
-    .from("listing_billing")
-    .select("listing_id, pack_tier, status, current_period_end, pay_url, cancel_reason, listings(headline, formatted_address, status)")
-    .neq("status", "checkout")
-    .order("created_at", { ascending: false });
-  const rows = (data ?? []) as unknown as Row[];
+  const rows = await loadRows(supabase);
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-10">
@@ -121,7 +130,7 @@ export default async function BillingPage({
                   <div>
                     <p className="font-bold text-slate-900">{title}</p>
                     <p className="text-sm text-slate-600">
-                      {pack ? `${pack.name} pack - ${nzd(pack.monthly)} a month until sold` : r.pack_tier}
+                      {pack ? `${pack.name} pack - ${monthlyFeeText(r.monthly_amount)}` : r.pack_tier}
                     </p>
                   </div>
                   <span className={`rounded-full px-3 py-1 text-xs font-bold ${s.cls}`}>{s.label}</span>
@@ -135,6 +144,9 @@ export default async function BillingPage({
                 {r.status === "canceled" && r.cancel_reason === "sold" && (
                   <p className="text-sm text-slate-700">Stopped automatically because your home sold.</p>
                 )}
+                  {r.status === "canceled" && r.cancel_reason === "withdrawn" && (
+                    <p className="text-sm text-slate-700">Stopped because you withdrew this listing. You will not be charged again.</p>
+                  )}
                 {r.pay_url && ["past_due", "unpaid"].includes(r.status) && (
                   <div className="flex flex-wrap items-center gap-3">
                     <a href={r.pay_url} className={pillPrimary}>Pay now</a>

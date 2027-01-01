@@ -1,0 +1,10 @@
+﻿[
+    {
+        "Dest":  "src\\components\\home\\HeroAddressSearch.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\lib\\valuation\\addressResolver.ts",
+        "Existed":  true
+    }
+]

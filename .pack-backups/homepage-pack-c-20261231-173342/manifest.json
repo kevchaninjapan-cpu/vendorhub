@@ -1,0 +1,42 @@
+﻿[
+    {
+        "Dest":  "src\\app\\(site)\\page.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\HeroAddressSearch.tsx",
+        "Existed":  false
+    },
+    {
+        "Dest":  "src\\components\\home\\SequenceVisual.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\homepage-regression.test.ts",
+        "Existed":  false
+    },
+    {
+        "Dest":  "src\\components\\pricing\\PackQuiz.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\pricing\\SavingsCalculator.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\pricing\\savings.test.ts",
+        "Existed":  false
+    },
+    {
+        "Dest":  "src\\components\\pricing\\savings.ts",
+        "Existed":  false
+    },
+    {
+        "Dest":  "src\\components\\valuation\\ValuationRangeBar.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\valuation\\ValuationResultCard.tsx",
+        "Existed":  true
+    }
+]

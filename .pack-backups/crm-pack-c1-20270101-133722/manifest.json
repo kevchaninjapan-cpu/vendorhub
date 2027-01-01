@@ -1,0 +1,20 @@
+[
+    {
+        "path":  "src\\app\\(authenticated)\\account\\contacts\\page.tsx"
+    },
+    {
+        "path":  "src\\app\\(authenticated)\\account\\contacts\\[listing]\\[kind]\\[id]\\page.tsx"
+    },
+    {
+        "path":  "src\\lib\\crm\\buyer-contact-actions.ts"
+    },
+    {
+        "path":  "src\\lib\\crm\\buyer-contacts-server.ts"
+    },
+    {
+        "path":  "src\\lib\\crm\\buyer-contacts.test.ts"
+    },
+    {
+        "path":  "src\\lib\\crm\\buyer-contacts.ts"
+    }
+]

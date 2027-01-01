@@ -11,6 +11,8 @@ import { supabaseBrowser } from "@/lib/supabaseBrowser";
 import AuthShell from "@/components/auth/AuthShell";
 import { authStyles as s } from "@/components/auth/authStyles";
 import { PACKS, nzd, type PackId } from "@/components/pricing/packs";
+import { onboardingDestination, initialIntent, signInHref } from "@/lib/auth/onboarding";
+import { firstPayment } from "@/components/pricing/firstPayment";
 
 // Only accept the three real pack names; anything else counts as "no pack chosen".
 function toPackId(value: string | null): PackId | null {
@@ -26,25 +28,39 @@ export default function SignUpPage() {
   );
 }
 
-type Done = { email: string; signedIn: boolean; pack: PackId | null };
+type Done = { email: string; signedIn: boolean; pack: PackId | null; destination: string };
 
 function SignUpForm() {
   const params = useSearchParams();
 
-  const [pack, setPack] = useState<PackId | null>(() => toPackId(params.get("pack")));
+  const [pack, setPack] = useState<PackId | null>(() => toPackId(params.get("pack") ?? new URLSearchParams((params.get("next") ?? "").split("?")[1] ?? "").get("pack")));
+  const [intent, setIntent] = useState(() => initialIntent(params.get("intent"), pack, params.get("next")));
+  const [showPassword, setShowPassword] = useState(false);
+  const destination = onboardingDestination(intent, intent === "sell" ? pack : null, params.get("next"));
+  const loginHref = signInHref(destination);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
 
-  const chosen = PACKS.find((p) => p.id === pack) ?? null;
+  const chosen = intent === "sell" ? PACKS.find((p) => p.id === pack) ?? null : null;
 
   // Keep the address bar in step with the choice, so a refresh keeps it too.
-  function choosePack(id: PackId) {
+  function choosePack(id: PackId | null) {
     setPack(id);
     const url = new URL(window.location.href);
-    url.searchParams.set("pack", id);
+    if (id) url.searchParams.set("pack", id); else url.searchParams.delete("pack");
+    window.history.replaceState(null, "", url.toString());
+  }
+
+  function chooseIntent(value: "buy" | "sell" | "explore") {
+    setIntent(value);
+    if (value !== "sell") setPack(null);
+    const url = new URL(window.location.href);
+    url.searchParams.set("intent", value);
+    url.searchParams.delete("next");
+    if (value !== "sell") url.searchParams.delete("pack");
     window.history.replaceState(null, "", url.toString());
   }
 
@@ -58,7 +74,10 @@ function SignUpForm() {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: pack ? { data: { selected_pack: pack } } : undefined,
+        options: {
+            data: { onboarding_intent: intent, ...(intent === "sell" && pack ? { selected_pack: pack } : {}) },
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
+          },
       });
 
       if (error) {
@@ -73,7 +92,7 @@ function SignUpForm() {
         return;
       }
 
-      setDone({ email: email.trim(), signedIn: !!data.session, pack });
+      setDone({ email: email.trim(), signedIn: !!data.session, pack: intent === "sell" ? pack : null, destination });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
@@ -99,8 +118,8 @@ function SignUpForm() {
             </p>
           )}
         </div>
-        <Link href={done.signedIn ? "/account" : "/signin"} className={"mt-6 " + s.button}>
-          {done.signedIn ? "Go to your account" : "Go to sign in"}
+        <Link href={done.signedIn ? done.destination : signInHref(done.destination)} className={"mt-6 " + s.button}>
+          {done.signedIn ? "Continue to VendorHub" : "Go to sign in"}
         </Link>
       </AuthShell>
     );
@@ -109,20 +128,30 @@ function SignUpForm() {
   return (
     <AuthShell
       eyebrow="Get started"
-      title="Create your account"
+      title="Create your free account"
       intro={
         chosen ? (
           <>
             You&apos;re signing up with the <strong className="text-slate-900">{chosen.name} pack</strong>.
           </>
         ) : (
-          "Join VendorHub to start creating your listings."
+          "One free account for buying and selling. No payment or card needed to join."
         )
       }
-      headerLink={{ href: "/signin", label: "Sign in" }}
+      headerLink={{ href: loginHref, label: "Sign in" }}
     >
       {/* ---------- Pack choice ---------- */}
-      <fieldset className="mt-6">
+      <fieldset className="mt-6" disabled={loading}>
+          <legend className="text-sm font-bold">What would you like to do?</legend>
+          <div className="mt-3 grid gap-2">
+            {([ ["buy", "Buy a home"], ["sell", "Sell my home"], ["explore", "Just exploring"] ] as const).map(([value, label]) => (
+              <label key={value} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm font-semibold has-[:checked]:border-sunday-purple has-[:checked]:bg-blue-50">
+                <input type="radio" name="intent" checked={intent === value} onChange={() => chooseIntent(value)} className="accent-sunday-purple" />{label}
+              </label>
+            ))}
+          </div>
+      </fieldset>
+        {intent === "sell" && <fieldset className="mt-6" disabled={loading}>
         <div className="flex items-baseline justify-between gap-3">
           <legend className="text-sm font-bold text-slate-900">Your pack</legend>
           <Link href="/pricing#packs" className={"text-xs " + s.link}>
@@ -160,10 +189,11 @@ function SignUpForm() {
         </div>
         <p className={"mt-2 " + s.hint} aria-live="polite">
           {chosen
-            ? `${nzd(chosen.upfront)} upfront + ${nzd(chosen.monthly)}/mo while listed. Nothing is charged at sign-up.`
+            ? `${nzd(chosen.upfront)} upfront + ${nzd(chosen.monthly)}/month while listed. First payment ${nzd(firstPayment(chosen))} incl. GST when you submit your listing. Nothing is charged at sign-up.`
             : "Optional. You can choose a pack later."}
         </p>
-      </fieldset>
+          <button type="button" onClick={() => choosePack(null)} className={"mt-3 text-sm " + s.link}>Choose a pack later</button>
+      </fieldset>}
 
       {/* ---------- Account details ---------- */}
       <form onSubmit={submit} className="mt-6 grid gap-5 border-t border-slate-100 pt-6">
@@ -186,7 +216,7 @@ function SignUpForm() {
         <label className={s.label}>
           Password
           <input
-            type="password"
+            type={showPassword ? "text" : "password"}
             className={s.input}
             placeholder={"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"}
             value={password}
@@ -201,6 +231,7 @@ function SignUpForm() {
           <span className={s.hint}>At least 8 characters.</span>
         </label>
 
+        <button type="button" aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)} className={"text-left text-sm " + s.link}>{showPassword ? "Hide password" : "Show password"}</button>
         {error && (
           <p className={s.error} role="alert">
             {error}
@@ -208,12 +239,12 @@ function SignUpForm() {
         )}
 
         <button type="submit" disabled={loading} className={s.button}>
-          {loading ? "Creating\u2026" : chosen ? `Create account with ${chosen.name}` : "Create account"}
+          {loading ? "Creating\u2026" : "Create free account"}
         </button>
 
         <p className={s.footer}>
           Already have an account?{" "}
-          <Link href="/signin" className={s.link}>
+          <Link href={loginHref} className={s.link}>
             Sign in
           </Link>
         </p>

@@ -1,0 +1,30 @@
+[
+    {
+        "path":  "src\\app\\(authenticated)\\account\\listings\\[id]\\external-enquiries\\page.tsx",
+        "existed":  true
+    },
+    {
+        "path":  "src\\app\\api\\crm\\inbound\\route.ts",
+        "existed":  true
+    },
+    {
+        "path":  "src\\app\\api\\crm\\inbound\\resend\\route.ts",
+        "existed":  false
+    },
+    {
+        "path":  "src\\app\\api\\cron\\external-notifications\\route.ts",
+        "existed":  false
+    },
+    {
+        "path":  "src\\components\\crm\\AliasCopy.tsx",
+        "existed":  false
+    },
+    {
+        "path":  "src\\lib\\crm\\resend-inbound.test.ts",
+        "existed":  false
+    },
+    {
+        "path":  "src\\lib\\crm\\resend-inbound.ts",
+        "existed":  false
+    }
+]

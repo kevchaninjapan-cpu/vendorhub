@@ -9,6 +9,7 @@ import { card, notice, pillOutline, pillPrimary, textLink } from "@/components/a
 import { getMyViewings } from "@/lib/viewings/mine";
 import { formatNzDate, formatNzTime } from "@/lib/viewings/time";
 import type { Negotiation } from "@/components/offers/NegotiationsBoard";
+import ActionsSummary from "@/components/crm/ActionsSummary";
 
 export const dynamic = "force-dynamic";
 
@@ -161,6 +162,8 @@ export default async function MyAccountPage() {
         )}
       </section>
 
+      {isSeller ? <ActionsSummary skipOffers={waiting > 0} /> : null}
+
       {/* Offers waiting for a reply */}
       {waiting > 0 ? (
         <section className={notice.warning + " mt-6"}>
@@ -222,7 +225,7 @@ export default async function MyAccountPage() {
                   </Link>
                   . It saves as a draft as you go.
                 </li>
-                <li>Upload a LIM and record of title to earn the Ready to buy badge.</li>
+                <li>Prepare your information pack (LIM, title, building report and more) to earn the Ready to buy badge.</li>
                 <li>Submit it for review. We check it before it goes live.</li>
               </ol>
             </div>

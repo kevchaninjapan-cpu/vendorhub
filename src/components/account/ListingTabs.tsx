@@ -10,6 +10,7 @@ export default function ListingTabs({ listingId }: { listingId: string }) {
     { label: "Insights", href: `${base}/insights` },
     { label: "Viewings", href: `${base}/viewings` },
     { label: "Documents", href: `${base}/documents` },
+    { label: "Information pack", href: `${base}/information-pack` },
     { label: "Location", href: `${base}/location` },
     { label: "Edit listing", href: `${base}/edit` },
   ];

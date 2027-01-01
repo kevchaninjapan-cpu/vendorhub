@@ -1,0 +1,42 @@
+﻿[
+    {
+        "Dest":  "src\\app\\(site)\\page.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\app\\globals.css",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\SiteMobileMenu.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\CompareSection.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\FeatureBento.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\HomePacks.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\SafetySection.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\SequenceVisual.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\StickyPhoneBar.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\pricing\\startingPrice.ts",
+        "Existed":  false
+    }
+]

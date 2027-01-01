@@ -1,17 +1,17 @@
 // src/components/home/SafetySection.tsx
 // Five reassurance points. Each one describes something VendorHub already does.
-
 import Link from "next/link";
+import Band, { type BandTone } from "./Band";
 
 export const SAFETY_POINTS = [
   {
-    title: "Identity-verified buyers",
-    desc: "Only buyers who have verified their identity can make an offer on your home.",
+    title: "Identity checks before offers",
+    desc: "Buyers must pass an identity check before they can make an offer on your home.",
     icon: <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3zm-3 9 2 2 4-4" />,
   },
   {
     title: "Talk in one inbox",
-    desc: "Chat with buyers in your VendorHub messages, so you decide when to share your phone number or email.",
+    desc: "Chat with buyers in your VendorHub messages. You decide when to share your phone number or email.",
     icon: <path d="M4 5h16v11H8l-4 4V5z" />,
   },
   {
@@ -46,9 +46,9 @@ export function SafetyIcon({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function SafetySection() {
+export default function SafetySection({ tone = "plain" }: { tone?: BandTone }) {
   return (
-    <section id="safety" className="mx-auto max-w-7xl scroll-mt-24 px-6 pt-28">
+    <Band id="safety" tone={tone}>
       <div className="max-w-2xl">
         <p className="text-xs font-bold tracking-widest text-sunday-purple">SAFETY</p>
         <h2 className="mt-2 text-3xl sm:text-4xl">Selling privately, safely</h2>
@@ -56,7 +56,8 @@ export default function SafetySection() {
           You stay in control of who you talk to, who visits and what you agree to.
         </p>
       </div>
-      <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {SAFETY_POINTS.map((p) => (
           <li key={p.title} className="rounded-[28px] bg-white p-6 shadow-md">
             <SafetyIcon>{p.icon}</SafetyIcon>
@@ -65,11 +66,12 @@ export default function SafetySection() {
           </li>
         ))}
       </ul>
-      <p className="mt-8">
+
+      <p className="mt-6">
         <Link href="/safety" className="text-sm font-bold text-sunday-purple hover:underline">
           How we keep private sales safe {"\u2192"}
         </Link>
       </p>
-    </section>
+    </Band>
   );
 }

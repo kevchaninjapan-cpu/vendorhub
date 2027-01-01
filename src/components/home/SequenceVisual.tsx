@@ -1,8 +1,11 @@
 // src/components/home/SequenceVisual.tsx
-// Small "product peek" visuals for the four steps in "The sequence of sale".
+// Small "product peek" visuals for the four steps in "How it works".
 // Each one is a mini version of a real VendorHub screen, built from plain markup,
 // so there are no extra image files to load and it stays sharp on every screen.
+// All of them show made-up numbers and names, so each carries an "Example preview" label.
 import Image from "next/image";
+import { nzd } from "@/components/pricing/packs";
+import { DEFAULT_MONTHS, DEFAULT_PRICE, estimateSavings, featuredPack } from "@/components/pricing/savings";
 
 type Props = {
   /** 0 = estimate savings, 1 = set up listing, 2 = manage enquiries, 3 = convert and close */
@@ -18,18 +21,20 @@ const tiny = "text-xs font-bold tracking-widest text-slate-500";
 
 export default function SequenceVisual({ step, className = "" }: Props) {
   const tint = TINTS[step % TINTS.length];
-
   return (
     <div
       // Decorative. The text beside it already explains the step.
       aria-hidden="true"
       className={
-        "relative flex min-h-[17rem] items-center justify-center overflow-hidden rounded-[28px] p-6 sm:p-8 " +
+        "relative flex min-h-[17rem] items-center justify-center overflow-hidden rounded-[28px] p-6 pt-12 sm:p-8 sm:pt-12 " +
         tint +
         " " +
         className
       }
     >
+      <span className="absolute left-4 top-4 rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
+        Example preview
+      </span>
       {step === 0 && <Savings />}
       {step === 1 && <Listing />}
       {step === 2 && <Inbox />}
@@ -39,37 +44,43 @@ export default function SequenceVisual({ step, className = "" }: Props) {
 }
 
 /* ---------- 01 Estimate savings: the calculator ---------- */
+// Figures come from the shared savings maths (agentFees.ts and packs.ts), the same as the
+// calculator, so nothing here is typed in by hand.
 function Savings() {
+  const pack = featuredPack();
+  const est = estimateSavings(DEFAULT_PRICE, DEFAULT_MONTHS);
+  const row = est.packs.find((r) => r.pack.id === pack.id) ?? est.packs[0];
+  const share = Math.min(100, Math.max(0, Math.round((row.saving / Math.max(est.agentFee, 1)) * 100)));
   return (
     <div className={panel}>
-      <p className={tiny}>ESTIMATED PROPERTY VALUE</p>
-      <p className="mt-1 text-2xl font-extrabold text-slate-900">$1,200,000</p>
-
+      <p className={tiny}>EXAMPLE SALE PRICE</p>
+      <p className="mt-1 text-2xl font-extrabold text-slate-900">{nzd(DEFAULT_PRICE)}</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-slate-50 p-3">
-          <p className="text-xs text-slate-500">Agent fee (2.5%)</p>
-          <p className="mt-0.5 font-bold text-slate-900">$30,000</p>
+          <p className="text-xs text-slate-500">Typical agent fees</p>
+          <p className="mt-0.5 font-bold text-slate-900">{nzd(est.agentFee)}</p>
         </div>
         <div className="rounded-xl bg-slate-50 p-3">
-          <p className="text-xs text-slate-500">VendorHub Pro</p>
-          <p className="mt-0.5 font-bold text-slate-900">$1,990</p>
+          <p className="text-xs text-slate-500">
+            VendorHub {pack.name} ({DEFAULT_MONTHS} months)
+          </p>
+          <p className="mt-0.5 font-bold text-slate-900">{nzd(row.total)}</p>
         </div>
       </div>
-
       <div className="mt-3 rounded-xl bg-sunday-purple p-4 text-white">
-        <p className="text-xs font-bold tracking-widest text-white/75">YOU COULD SAVE</p>
-        <p className="mt-0.5 text-3xl font-extrabold">$28,010</p>
+        <p className="text-xs font-bold tracking-widest text-white/75">ESTIMATED FEE SAVINGS</p>
+        <p className="mt-0.5 text-3xl font-extrabold">{nzd(row.saving)}</p>
         <div className="mt-3 h-2 rounded-full bg-white/20">
-          <div className="h-2 w-[93%] rounded-full bg-sunday-peach" />
+          <div className="h-2 rounded-full bg-sunday-peach" style={{ width: share + "%" }} />
         </div>
       </div>
     </div>
   );
 }
 
-/* ---------- 02 Set up your listing once: a listing going out to the portals ---------- */
+/* ---------- 02 Set up your listing once: a listing ready to share ---------- */
 function Listing() {
-  const channels = ["Trade Me", "realestate.co.nz", "HouGarden", "Social media"];
+  const channels = ["Facebook", "WhatsApp", "Email", "Copy link"];
   return (
     <div className={panel + " p-3"}>
       <div className="relative h-32 overflow-hidden rounded-xl bg-slate-100">
@@ -84,20 +95,18 @@ function Listing() {
           Ready to publish
         </span>
       </div>
-
       <div className="px-2 pb-2 pt-3">
         <p className="text-xl font-extrabold text-slate-900">$1,895,000</p>
         <p className="text-sm font-semibold text-slate-700">22 Kauri Street, Grey Lynn</p>
-        <p className="text-xs text-slate-500">3 bed · 2 bath · 1 car</p>
-
-        <p className={tiny + " mt-4"}>PUBLISHED TO</p>
+        <p className="text-xs text-slate-500">3 bed {"\u00B7"} 2 bath {"\u00B7"} 1 car</p>
+        <p className={tiny + " mt-4"}>SHARE YOUR LISTING</p>
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {channels.map((c) => (
             <li
               key={c}
               className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-sunday-purple ring-1 ring-inset ring-blue-200/70"
             >
-              ✓ {c}
+              {c}
             </li>
           ))}
         </ul>
@@ -113,7 +122,6 @@ function Inbox() {
     { initials: "DM", tone: "bg-sunday-peach-soft text-slate-800", name: "Daniel & Mei", text: "Is the LIM available?", chip: "Auto-reply sent", chipTone: "bg-blue-50 text-sunday-purple", unread: false },
     { initials: "SP", tone: "bg-sunday-butter text-slate-800", name: "Sam P.", text: "Thanks, we're keen!", chip: "", chipTone: "", unread: true },
   ];
-
   return (
     <div className={panel + " p-4"}>
       <div className="flex items-center justify-between px-1 pb-3">
@@ -122,7 +130,6 @@ function Inbox() {
           3 new
         </span>
       </div>
-
       <ul className="space-y-2">
         {rows.map((r) => (
           <li
@@ -164,8 +171,7 @@ function Offer() {
         <span className="rounded-full bg-sunday-peach px-2.5 py-0.5 text-xs font-bold text-sunday-ink">New</span>
       </div>
       <p className="mt-1 text-3xl font-extrabold text-slate-900">$1,820,000</p>
-      <p className="mt-1 text-xs text-slate-500">Subject to finance · Settlement 12 Feb</p>
-
+      <p className="mt-1 text-xs text-slate-500">Subject to finance {"\u00B7"} Settlement 12 Feb</p>
       <div className="mt-4 flex gap-2">
         <span className="flex h-10 flex-1 items-center justify-center rounded-full bg-sunday-purple text-sm font-bold text-white shadow-md">
           Accept
@@ -174,10 +180,9 @@ function Offer() {
           Counter
         </span>
       </div>
-
       <div className="mt-4 flex items-center gap-3 rounded-xl bg-emerald-50 px-3 py-2.5">
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-emerald-700">
-          ✓
+          {"\u2713"}
         </span>
         <p className="text-xs font-semibold text-emerald-900">Contract-ready documents prepared</p>
       </div>

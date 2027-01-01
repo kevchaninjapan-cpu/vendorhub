@@ -20,7 +20,7 @@ import {
 import { fetchPublicDocuments } from "./public-read";
 
 const BUCKET = "listing-disclosures";
-const SIGNED_URL_TTL_SECONDS = 30 * 60; // 30 minutes
+const SIGNED_URL_TTL_SECONDS = 60; // 60 seconds. The download starts straight away.
 
 const ERRORS: Record<string, string> = {
   AUTH_REQUIRED: "Please sign in first.",
@@ -30,6 +30,8 @@ const ERRORS: Record<string, string> = {
   VERIFICATION_REQUIRED: "Please complete identity verification to download this document.",
   NOT_LISTING_OWNER: "You can only manage documents on your own listings.",
   INVALID_PATH: "That upload couldn't be matched to this listing. Please try again.",
+  DOCUMENT_NOT_PUBLISHED: "The seller hasn't finished preparing this document for buyers yet.",
+  ACCESS_APPROVAL_REQUIRED: "The seller needs to approve your access to this document. Send them a message to ask.",
 };
 
 async function getSupabase() {
@@ -106,7 +108,9 @@ export async function createDocumentUploadUrl(
     const { supabase, user } = await requireUser();
     await assertOwner(supabase, listingId, user.id);
 
-    const path = `${user.id}/${listingId}/${Date.now()}-${safeFileName(fileName)}`;
+    // The storage name is random, so an address in the original filename never appears in a download link.
+    const ext = safeFileName(/\.[a-z0-9]{1,5}$/i.exec(fileName)?.[0] ?? ".bin").toLowerCase();
+    const path = `${user.id}/${listingId}/${Date.now()}-${crypto.randomUUID()}${ext}`;
     const { data, error } = await supabase.storage.from(BUCKET).createSignedUploadUrl(path);
     if (error) throw new Error(error.message);
 

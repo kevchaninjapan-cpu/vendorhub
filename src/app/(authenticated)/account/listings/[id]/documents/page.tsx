@@ -77,7 +77,7 @@ export default async function ListingDocumentsPage({ params }: Props) {
         back={{ href: "/account/listings", label: "My listings" }}
         eyebrow={title}
         title="Documents"
-        description="Share your LIM, record of title and reports with buyers."
+        description="Upload your documents here. Each one needs a privacy review on the Information pack tab before buyers can see it."
       />
       <ListingTabs listingId={listing.id} />
 

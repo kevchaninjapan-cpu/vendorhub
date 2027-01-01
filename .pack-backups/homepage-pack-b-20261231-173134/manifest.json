@@ -1,0 +1,42 @@
+﻿[
+    {
+        "Dest":  "src\\app\\(site)\\page.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\SiteFooter.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\Band.tsx",
+        "Existed":  false
+    },
+    {
+        "Dest":  "src\\components\\home\\BuyerSection.tsx",
+        "Existed":  false
+    },
+    {
+        "Dest":  "src\\components\\home\\CompareSection.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\FaqSection.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\FeatureBento.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\HomePacks.tsx",
+        "Existed":  true
+    },
+    {
+        "Dest":  "src\\components\\home\\HowItWorks.tsx",
+        "Existed":  false
+    },
+    {
+        "Dest":  "src\\components\\home\\SafetySection.tsx",
+        "Existed":  true
+    }
+]

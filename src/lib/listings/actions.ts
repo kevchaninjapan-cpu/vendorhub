@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
-import { checkoutOrigin, getBilling, PAID_SUB_STATUSES, startCheckout } from "@/lib/stripe/server";
+import { cancelListingBilling, checkoutOrigin, getBilling, PAID_SUB_STATUSES, startCheckout } from "@/lib/stripe/server";
 import { createServerClient } from "@supabase/ssr";
 import {
   addressStepSchema,
@@ -414,8 +414,17 @@ export async function withdrawListing(listingId: string) {
     .single();
 
   if (!listing || listing.member_id !== user.id) throw new Error("Not allowed");
-  if (!["live", "under_offer", "pending_review"].includes(listing.status)) {
+  if (!["live", "under_offer", "pending_review", "payment_hold"].includes(listing.status)) {
     throw new Error(`Cannot withdraw a listing in status "${listing.status}"`);
+  }
+
+  // Stop the monthly fee first. If that fails, the listing is left as it is, so
+  // nobody keeps paying for a listing they believe has been withdrawn.
+  try {
+    await cancelListingBilling(listingId, "withdrawn");
+  } catch (e) {
+    console.error("[withdraw] could not stop billing for listing", listingId, e);
+    throw new Error("We could not stop your monthly fee, so your listing has not been withdrawn. Please try again, or contact us.");
   }
 
   const { error } = await supabase

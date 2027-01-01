@@ -1,9 +1,9 @@
 "use client";
 
 // src/components/home/StickyPhoneBar.tsx
-// Phone-only bar fixed to the bottom of the screen with "Start my sale" and
-// "Free valuation". It appears once the hero has scrolled away, and hides
-// while someone is typing in a form (so it doesn't sit on top of the
+// Phone-only bar fixed to the bottom of the screen with "Free valuation" (main
+// action) and "Start my sale". It appears once the hero has scrolled away, and
+// hides while someone is typing in a form (so it doesn't sit on top of the
 // keyboard) and when the footer is on screen. Hidden on larger screens.
 
 import Link from "next/link";
@@ -68,16 +68,16 @@ export default function StickyPhoneBar() {
     >
       <div className="mx-auto flex max-w-md gap-2">
         <Link
-          href="/pricing#packs"
+          href="/valuation"
           className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-sunday-purple px-4 text-sm font-bold text-white shadow-md transition hover:bg-blue-700"
         >
-          Start my sale
+          Free valuation
         </Link>
         <Link
-          href="/valuation"
+          href="/pricing#packs"
           className="inline-flex h-12 flex-1 items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 transition hover:border-sunday-purple hover:text-sunday-purple"
         >
-          Free valuation
+          Start my sale
         </Link>
       </div>
     </div>

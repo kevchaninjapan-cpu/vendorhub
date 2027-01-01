@@ -5,6 +5,7 @@ import { listSessionsForOwner } from "@/lib/viewings/actions";
 import { listRequestsForOwner } from "@/lib/viewings/requests";
 import ViewingsManager from "@/components/listings/viewings/ViewingsManager";
 import RequestsManager from "@/components/listings/viewings/RequestsManager";
+import PastViewingsSection from "@/components/crm/PastViewingsSection";
 import PageHeader from "@/components/account/PageHeader";
 import ListingTabs from "@/components/account/ListingTabs";
 import { notice } from "@/components/account/styles";
@@ -73,6 +74,7 @@ export default async function ListingViewingsPage({ params }: Props) {
           requests={requests}
         />
         <ViewingsManager listingId={listing.id} sessions={sessions} />
+          <PastViewingsSection listingId={listing.id} />
       </div>
     </div>
   );

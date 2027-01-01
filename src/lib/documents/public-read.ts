@@ -29,8 +29,13 @@ export async function fetchPublicDocuments(listingId: string): Promise<PublicLis
     .select("id, listing_id, doc_type, visibility, file_name, file_size, mime_type, label, created_at, updated_at")
     .eq("listing_id", listingId)
     .neq("visibility", "private")
+    .eq("privacy_status", "seller_reviewed")
     .order("doc_type");
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    // The database change has not been applied yet: show no documents rather than unreviewed ones.
+    if (/privacy_status/.test(error.message)) return [];
+    throw new Error(error.message);
+  }
   return (data ?? []) as unknown as PublicListingDocument[];
 }

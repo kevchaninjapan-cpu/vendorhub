@@ -70,9 +70,13 @@ export default function ValuationRangeBar({
         ? `The range is based on the middle half of ${compsCount} similar properties in this area.`
         : "The range is based on similar properties in this area.",
     );
-    if (!isSymmetric) {
+    // The range can stretch further either way, so say which, rather than assuming "up".
+    if (isSymmetric) {
+      parts.push(`It stretches about ${avgPct}% either side of the midpoint, so the value could be higher or lower.`);
+    } else {
+      const further = upsidePct > downsidePct ? "above" : "below";
       parts.push(
-        `It's uneven: there's more room above the midpoint (+${upsidePct}%) than below (\u2212${downsidePct}%), because some similar homes are worth more.`,
+        `It stretches further ${further} the midpoint (\u2212${downsidePct}% below, +${upsidePct}% above), but the value could still be higher or lower.`,
       );
     }
     if (totalSpreadPct <= 12) {

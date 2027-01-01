@@ -53,7 +53,7 @@ export default function ListingCard(props: Props) {
             </span>
           ) : null}
           {l.ready_to_buy ? (
-            <span className="rounded-full bg-sunday-peach px-2.5 py-1 text-xs font-bold text-sunday-ink shadow-sm">
+            <span title="Essential property documents prepared and available" className="rounded-full bg-sunday-peach px-2.5 py-1 text-xs font-bold text-sunday-ink shadow-sm">
               Ready to buy
             </span>
           ) : null}

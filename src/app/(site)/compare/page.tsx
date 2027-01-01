@@ -13,17 +13,17 @@ export default function ComparePage() {
     <main className="mx-auto max-w-7xl px-6 py-12 sm:py-20">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-bold tracking-widest text-sunday-purple">AGENT VS VENDORHUB</p>
-        <h1 className="mt-3 text-4xl sm:text-5xl">Same sale. You keep the commission.</h1>
+        <h1 className="mt-3 text-4xl sm:text-5xl">Compare your selling options</h1>
         <p className="mt-4 text-lg text-slate-600">
-          See what changes when you sell privately, and how much you could keep.
+          See how costs, responsibilities and support differ when you sell privately or through an agent.
         </p>
       </div>
 
       <div className="mx-auto mt-12 max-w-5xl">
         <CompareTable />
         <p className="mt-4 text-xs text-slate-500">
-          Agent fees use the lowest commission structure commonly published or quoted by New Zealand agencies,
-          including GST. Actual fees vary and can be negotiated.
+          Agent fees use an example commission structure based on published New Zealand agency rates,
+          including GST. Actual fees vary and can be negotiated, and some agencies charge less.
         </p>
       </div>
 

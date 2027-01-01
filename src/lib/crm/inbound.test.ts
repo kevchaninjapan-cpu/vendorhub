@@ -1,0 +1,4 @@
+import { describe,it,expect } from "vitest";
+import { authorised,parseInbound } from "./inbound";
+const good={recipient:"remuera-12345678@leads.vendorhub.co.nz",sender:"buyer@example.com",eventId:"test-1",subject:"Viewing",body:"Can I view?"};
+describe("CRM inbound",()=>{it("fails closed",()=>expect(authorised(null,undefined)).toBe(false));it("checks secret",()=>expect(authorised("Bearer "+"a".repeat(32),"a".repeat(32))).toBe(true));it("rejects wrong secret",()=>expect(authorised("Bearer "+"b".repeat(32),"a".repeat(32))).toBe(false));it("accepts valid message",()=>expect(parseInbound(good)).toEqual(good));it("rejects foreign domain",()=>expect(parseInbound({...good,recipient:"x@example.com"})).toBeNull());it("rejects long body",()=>expect(parseInbound({...good,body:"x".repeat(12001)})).toBeNull());it("rejects missing event",()=>expect(parseInbound({...good,eventId:""})).toBeNull());});

@@ -1,0 +1,26 @@
+[
+    {
+        "path":  "src\\app\\(authenticated)\\account\\messages\\external\\[id]\\page.tsx",
+        "existed":  true
+    },
+    {
+        "path":  "src\\app\\api\\crm\\inbound\\resend\\route.ts",
+        "existed":  true
+    },
+    {
+        "path":  "src\\app\\api\\cron\\external-replies\\route.ts",
+        "existed":  false
+    },
+    {
+        "path":  "src\\lib\\crm\\external-reply-actions.ts",
+        "existed":  false
+    },
+    {
+        "path":  "src\\lib\\crm\\external-reply.test.ts",
+        "existed":  false
+    },
+    {
+        "path":  "src\\lib\\crm\\external-reply.ts",
+        "existed":  false
+    }
+]

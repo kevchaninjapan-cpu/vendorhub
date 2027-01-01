@@ -1,0 +1,22 @@
+[
+    {
+        "path":  "src\\app\\(authenticated)\\account\\listings\\page.tsx",
+        "existed":  true
+    },
+    {
+        "path":  "src\\app\\(authenticated)\\account\\listings\\[id]\\external-enquiries\\page.tsx",
+        "existed":  false
+    },
+    {
+        "path":  "src\\app\\api\\crm\\inbound\\route.ts",
+        "existed":  false
+    },
+    {
+        "path":  "src\\lib\\crm\\inbound.test.ts",
+        "existed":  false
+    },
+    {
+        "path":  "src\\lib\\crm\\inbound.ts",
+        "existed":  false
+    }
+]

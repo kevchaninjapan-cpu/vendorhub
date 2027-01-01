@@ -1,91 +1,17 @@
 import Link from "next/link";
 import { listMyConversations } from "@/lib/messages/queries";
-import { formatNzDate, formatNzTime } from "@/lib/viewings/time";
 import PageHeader from "@/components/account/PageHeader";
-import { pillOutline } from "@/components/account/styles";
-
-export const dynamic = "force-dynamic";
-
-export default async function MessagesPage() {
-  const items = await listMyConversations();
-
-  return (
-    <div className="max-w-4xl">
-      <PageHeader
-        eyebrow="Inbox"
-        title="Messages"
-        description="Questions, viewing requests and replies with buyers and sellers."
-      />
-
-      {items.length === 0 ? (
-        <div className="rounded-[28px] bg-sunday-peach-soft p-12 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm">
-            💬
-          </div>
-          <h2 className="text-xl">No messages yet</h2>
-          <p className="mx-auto mt-2 max-w-md text-slate-600">
-            Questions you send from a listing, or that buyers send about yours, will appear here.
-          </p>
-          <Link href="/buy" className={pillOutline + " mt-6"}>
-            Browse homes
-          </Link>
-        </div>
-      ) : (
-        <ul className="space-y-3">
-          {items.map((i) => {
-            const isUnread = i.unread > 0;
-            return (
-              <li key={i.id}>
-                <Link
-                  href={`/account/messages/${i.id}`}
-                  className={
-                    "flex gap-4 rounded-2xl p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sunday-purple/30 " +
-                    (isUnread ? "bg-surface ring-2 ring-inset ring-sunday-purple/30" : "bg-surface")
-                  }
-                >
-                  <span
-                    aria-hidden="true"
-                    className={
-                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg " +
-                      (i.role === "seller" ? "bg-blue-50" : "bg-sunday-mint")
-                    }
-                  >
-                    {i.role === "seller" ? "🏡" : "🔑"}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className={"truncate " + (isUnread ? "font-extrabold text-slate-900" : "font-bold text-slate-800")}>
-                        {i.listing_title}
-                      </p>
-                      <span className="shrink-0 text-xs font-semibold text-slate-400">
-                        {formatNzTime(i.last_message_at)}, {formatNzDate(i.last_message_at)}
-                      </span>
-                    </div>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {i.role === "seller" ? `Buyer: ${i.other_name}` : "You enquired as a buyer"}
-                    </p>
-                    {i.last_body ? (
-                      <p
-                        className={
-                          "mt-1 truncate text-sm " +
-                          (i.last_kind === "system" ? "italic text-slate-400" : "text-slate-600")
-                        }
-                      >
-                        {i.last_body}
-                      </p>
-                    ) : null}
-                  </div>
-                  {isUnread ? (
-                    <span className="self-center rounded-full bg-sunday-purple px-2.5 py-1 text-xs font-bold text-white">
-                      {i.unread}
-                    </span>
-                  ) : null}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
+import { externalItems } from "@/lib/crm/external-inbox";
+import { filterInbox,sourceLabels,type UnifiedItem } from "@/lib/crm/unified-inbox";
+export const dynamic="force-dynamic";
+export default async function MessagesPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+ const p=await searchParams;const get=(k:string)=>typeof p[k]==="string"?p[k] as string:"";
+ const [native,external]=await Promise.all([listMyConversations(),externalItems()]);
+ const all:UnifiedItem[]=[...native.map((i):UnifiedItem=>({id:i.id,kind:"native",listingId:i.listing_id,title:i.listing_title,name:i.other_name,source:"vendorhub",sources:["vendorhub"],preview:i.last_body??"",at:i.last_message_at,unread:i.unread,archived:false,role:i.role})),...external.items];
+ const f={q:get("q"),property:get("property"),source:get("source"),view:get("view")};const items=filterInbox(all,f);
+ const properties=[...new Map(all.map(i=>[i.listingId,i.title])).entries()];
+ return <div className="max-w-4xl space-y-5"><PageHeader eyebrow="Inbox" title="Messages" description="Manage VendorHub conversations and external property enquiries in one place." />{external.failed&&<p role="alert" className="rounded-xl bg-amber-50 p-3">External enquiries are temporarily unavailable. VendorHub messages are still shown.</p>}
+ <form className="grid gap-3 rounded-2xl bg-surface p-4 sm:grid-cols-2" action="/account/messages"><label className="text-sm">Search<input name="q" defaultValue={f.q} placeholder="Buyer, email or property" className="mt-1 w-full rounded-lg border p-2" /></label><label className="text-sm">Property<select name="property" defaultValue={f.property} className="mt-1 w-full rounded-lg border p-2"><option value="">All properties</option>{properties.map(([id,title])=><option key={id} value={id}>{title}</option>)}</select></label><label className="text-sm">Source<select name="source" defaultValue={f.source} className="mt-1 w-full rounded-lg border p-2"><option value="">All channels</option>{Object.entries(sourceLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label className="text-sm">Status<select name="view" defaultValue={f.view} className="mt-1 w-full rounded-lg border p-2"><option value="">Active</option><option value="unread">Unread</option><option value="archived">Archived external</option></select></label><button className="rounded-xl bg-sunday-purple px-4 py-2 font-semibold text-white">Apply filters</button><Link href="/account/messages" className="self-center text-sm underline">Clear filters</Link></form>
+ <p className="text-sm text-slate-600">{items.length} conversations · {all.filter(i=>!i.archived).reduce((n,i)=>n+i.unread,0)} unread messages</p>
+ {items.length===0?<div className="rounded-[28px] bg-sunday-peach-soft p-10 text-center"><h2 className="text-xl">No matching messages</h2><p className="mt-2 text-slate-600">New property enquiries and conversations will appear here.</p><Link href="/buy" className="mt-4 inline-block underline">Browse homes</Link></div>:<ul className="space-y-3">{items.map(i=><li key={`${i.kind}:${i.id}`}><Link href={i.kind==="external"?`/account/messages/external/${i.id}`:`/account/messages/${i.id}`} className={`block rounded-2xl bg-surface p-5 shadow-sm hover:shadow-md ${i.unread?"ring-2 ring-inset ring-sunday-purple/30":""}`}><div className="flex flex-wrap items-center justify-between gap-2"><strong className="break-all">{i.name}</strong><span className="text-xs text-slate-500">{new Date(i.at).toLocaleString("en-NZ",{timeZone:"Pacific/Auckland"})}</span></div><p className="text-sm text-slate-600">{i.title} · {i.role==="buyer"?"Buying":"Selling"}</p><div className="my-2 flex flex-wrap gap-2"><span className="rounded-full bg-sunday-peach-soft px-2 py-1 text-xs">{sourceLabels[i.source]??i.source}</span>{i.unread>0&&<span className="rounded-full bg-sunday-purple px-2 py-1 text-xs text-white">{i.unread} unread</span>}{i.archived&&<span className="text-xs">Archived</span>}</div><p className="truncate text-sm text-slate-600">{i.preview}</p></Link></li>)}</ul>}</div>;
 }

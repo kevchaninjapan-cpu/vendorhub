@@ -1,0 +1,22 @@
+import {describe,it,expect} from "vitest";
+import {createHmac} from "node:crypto";
+import {verifySignature,recipient,prepareEmail,inboundReady} from "./resend-inbound";
+const addr="remuera-12345678-fb@leads.vendorhub.co.nz", now=1700000000000, raw='{"type":"email.received"}', key=Buffer.alloc(32,7), secret="whsec_"+key.toString("base64");
+const sign=()=>new Headers({"svix-id":"msg_test","svix-timestamp":String(now/1000),"svix-signature":"v1,"+createHmac("sha256",key).update(`msg_test.${now/1000}.${raw}`).digest("base64")});
+const email={to:[addr],from:"buyer@example.com",text:"Hello",subject:"Viewing",authentication:{dmarc:"pass"}};
+describe("Resend inbound",()=>{
+ it("accepts valid signature",()=>expect(verifySignature(raw,sign(),secret,now)).toBe(true));
+ it("rejects altered body",()=>expect(verifySignature(raw+" ",sign(),secret,now)).toBe(false));
+ it("rejects stale events",()=>expect(verifySignature(raw,sign(),secret,now+301000)).toBe(false));
+ it("rejects absent headers",()=>expect(verifySignature(raw,new Headers(),secret,now)).toBe(false));
+ it("matches exact domain",()=>expect(recipient({to:[addr]})).toBe(addr));
+ it("rejects multiple properties",()=>expect(recipient({to:[addr,"other@leads.vendorhub.co.nz"]})).toBeNull());
+ it("rejects foreign domain",()=>expect(recipient({to:["x@example.com"]})).toBeNull());
+ it("normalises plain text",()=>expect(prepareEmail(email).message?.body).toBe("Hello"));
+ it("rejects DMARC failure",()=>expect(prepareEmail({...email,authentication:{dmarc:"fail"}}).reason).toBe("filtered"));
+ it("rejects automated reply",()=>expect(prepareEmail({...email,headers:{"Auto-Submitted":"auto-replied"}}).reason).toBe("filtered"));
+ it("does not import HTML-only mail",()=>expect(prepareEmail({...email,text:null,html:"<b>test</b>"}).reason).toBe("no_plain_text"));
+ it("limits body",()=>expect(prepareEmail({...email,text:"x".repeat(12001)}).message?.body.length).toBe(12000));
+ it("defaults inactive",()=>expect(inboundReady({})).toBe(false));
+ it("requires signoff",()=>expect(inboundReady({VH_INBOUND_ENABLED:"true",RESEND_INBOUND_API_KEY:"key",RESEND_WEBHOOK_SECRET:"secret"})).toBe(false));
+});

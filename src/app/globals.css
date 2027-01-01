@@ -110,14 +110,11 @@
 
   --background: 247 245 255;
   --foreground: var(--vh-ink);
-
   --surface: 255 255 255;
   --surface-2: 239 236 250;
-
   --muted: var(--vh-muted);
   --muted-foreground: var(--vh-muted);
   --border: var(--vh-border);
-
   --primary: var(--vh-purple);
   --primary-foreground: 255 255 255;
 }
@@ -126,14 +123,11 @@
 .dark {
   --background: 19 18 31;
   --foreground: var(--vh-white);
-
   --surface: 27 26 51;
   --surface-2: 36 34 64;
-
   --muted: 211 206 234;
   --muted-foreground: 211 206 234;
   --border: 54 52 79;
-
   --primary: 169 157 255;
   --primary-foreground: 19 18 31;
 }
@@ -141,7 +135,6 @@
 /* ================================
    Base styles
    ================================ */
-
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -155,7 +148,6 @@ body {
 /* ================================
    Animations
    ================================ */
-
 @keyframes vh-slide-in {
   from {
     transform: translateX(32px);
@@ -212,6 +204,26 @@ body {
   animation: vh-fade-out 0.2s ease-in forwards;
 }
 
+/* ================================
+   Reduced motion
+   For people who ask their device to limit movement: no sliding, pulsing,
+   spinning or smooth scrolling. Content still appears, just without the motion.
+   ================================ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @layer base {
   html {
     font-size: 18px; /* bump from default 16px - all rem units scale up */
@@ -236,5 +248,12 @@ body {
   ::backdrop,
   ::file-selector-button {
     border-color: var(--color-gray-200, currentColor);
+  }
+
+  /* Clear keyboard focus ring. Sits in the base layer, so any element that
+     sets its own focus style (for example the form fields) keeps it. */
+  :where(a, button, summary, select, textarea, input, [tabindex]):focus-visible {
+    outline: 3px solid rgb(var(--primary));
+    outline-offset: 2px;
   }
 }

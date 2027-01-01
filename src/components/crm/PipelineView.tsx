@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import type { ActionResult } from "@/lib/documents/schema";
 import { addTask, deleteTask, setTaskDone, updateLead } from "@/lib/crm/actions";
 import LeadEmailComposer from "./LeadEmailComposer";
+import InterestPill from "./InterestPill";
+import LostReasonPicker from "./LostReasonPicker";
 import { formatNzDate } from "@/lib/viewings/time";
 import { formatDateOnly } from "@/lib/viewings/request-schema";
 import { field, pillPrimary, pillSm, textLink } from "@/components/account/styles";
@@ -31,6 +33,9 @@ export type Lead = {
   offer_amount: number | null;
   offer_by: "buyer" | "seller" | null;
   tasks: Task[];
+  interest_level?: "hot" | "warm" | "cold" | "none" | null;
+  interest_source?: string | null;
+  lost_reason?: string | null;
 };
 export type DueTask = { id: string; title: string; due_on: string; listing_id: string; buyer_id: string; overdue: boolean };
 export type PipelineData = {
@@ -257,7 +262,10 @@ function Board({
                 <li key={leadKey(l)} className="rounded-xl bg-surface p-3 text-sm shadow-sm">
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-bold text-slate-900">{l.name}</p>
-                    {l.temperature ? <TempPill t={l.temperature} /> : null}
+                    <span className="flex flex-col items-end gap-1">
+                        {l.temperature ? <TempPill t={l.temperature} /> : null}
+                        <InterestPill lead={l} />
+                      </span>
                   </div>
                   {showListing ? <p className="truncate text-xs text-slate-500">{l.listing_title}</p> : null}
                   <select
@@ -321,6 +329,7 @@ function LeadCard({
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-base font-bold text-slate-900">{lead.name}</p>
             {lead.temperature ? <TempPill t={lead.temperature} /> : null}
+              <InterestPill lead={lead} />
           </div>
           {showListing ? <p className="truncate text-sm text-slate-500">{lead.listing_title}</p> : null}
           <p className="mt-1 text-xs text-slate-500">
@@ -445,7 +454,8 @@ function LeadCard({
                 </div>
               </div>
 
-              <LeadEmailComposer
+              {lead.stage === "lost" ? <LostReasonPicker listingId={lead.listing_id} kind="native" contactId={lead.buyer_id} current={lead.lost_reason ?? ""} /> : null}
+                <LeadEmailComposer
                   listingId={lead.listing_id}
                   buyerId={lead.buyer_id}
                   buyerName={lead.name}

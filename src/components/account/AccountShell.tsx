@@ -1,7 +1,7 @@
 // Frame for every account page: side menu on the left (a scrolling row on phones), page on the right.
 // The header with the VendorHub logo comes from the signed-in layout.
 import Link from "next/link";
-import AccountNav from "./AccountNav";
+import AccountNavWithCount from "@/components/crm/AccountNavWithCount";
 
 export default function AccountShell({ children }: { children: React.ReactNode }) {
   return (
@@ -10,7 +10,7 @@ export default function AccountShell({ children }: { children: React.ReactNode }
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl bg-surface p-4 shadow-md">
             <p className="px-3 pt-1 text-xs font-bold tracking-widest text-slate-500">MY ACCOUNT</p>
-            <AccountNav />
+            <AccountNavWithCount />
             <div className="mt-4 hidden border-t border-slate-200/70 px-3 pt-4 lg:block">
               <Link
                 href="/"

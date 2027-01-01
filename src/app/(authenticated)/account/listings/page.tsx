@@ -154,6 +154,7 @@ export default async function MyListingsPage({
                       View listing
                     </Link>
                   ) : null}
+                  <Link href={`/account/listings/${l.id}/external-enquiries`} className={pillOutline}>Property email and enquiries</Link>
                   {hasStats && (
                     <Link href={`/account/listings/${l.id}/insights`} className={pillOutline}>
                       Insights

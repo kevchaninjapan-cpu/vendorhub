@@ -5,6 +5,11 @@
 // the rate_limits table and are only reachable with the server-only key.
 // If the counter can't be reached, the request is allowed (fail open) and
 // the error is logged, so an outage never blocks real users.
+//
+// Speed: asking Supabase "who is this?" is a network call. It is only made when
+// the browser actually has a Supabase login cookie. Visitors without one are
+// anonymous by definition, so they skip that call and are limited by IP as before.
+
 import "server-only";
 import { createHash } from "crypto";
 import { cookies, headers } from "next/headers";
@@ -31,11 +36,13 @@ export const RATE_RULES = {
     windowSeconds: DAY,
     message: "You've reached today's limit of free estimates. Sign in for more, or try again tomorrow.",
   },
+  // Address suggestions as people type. The home page box and the valuation page share this.
+  // Raised from 60 to 180 an hour (Pack G) because autocomplete uses several searches per address.
   "valuation-search": {
-    anon: 60,
+    anon: 180,
     user: 600,
     windowSeconds: HOUR,
-    message: "Too many address searches. Please wait a little and try again.",
+    message: "Too many address searches. Please wait a few minutes and try again.",
   },
   "valuation-resolve": {
     anon: 30,
@@ -78,22 +85,33 @@ export const RATE_RULES = {
     user: 10,
     windowSeconds: HOUR,
     message: "Too many attempts. Please wait a little and try again.",
-  },} satisfies Record<string, Rule>;
+  },
+} satisfies Record<string, Rule>;
 
 export type RateBucket = keyof typeof RATE_RULES;
+
+/** Supabase keeps a signed-in session in cookies called sb-<project>-auth-token (sometimes in numbered pieces). */
+function hasSupabaseSessionCookie(all: { name: string }[]): boolean {
+  return all.some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+}
 
 async function identify(): Promise<{ subject: string; signedIn: boolean }> {
   try {
     const cookieStore = await cookies();
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      { cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} } }
-    );
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (user) return { subject: "u:" + user.id, signedIn: true };
+    const all = cookieStore.getAll();
+
+    // Only ask Supabase who this is when there is a login cookie to check.
+    if (hasSupabaseSessionCookie(all)) {
+      const supabase = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { cookies: { getAll: () => all, setAll: () => {} } }
+      );
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user) return { subject: "u:" + user.id, signedIn: true };
+    }
   } catch {
     /* fall through to IP */
   }

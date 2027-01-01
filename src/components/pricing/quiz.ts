@@ -27,13 +27,18 @@ export type QuizQuestion = {
 };
 
 export const QUESTIONS: QuizQuestion[] = [
+  { id: "budget", title: "What is your first-payment budget?", help: "Excludes optional services and external advertising.", options: [
+    { id: "starter", label: "Up to $1,000 (at least $548)", points: 1, reason: "You prefer a lower initial payment." },
+    { id: "pro", label: "$1,001 to $2,500", points: 2, reason: "You have room for advanced tools." },
+    { id: "elite", label: "$3,689 or more", points: 3, reason: "You have room for additional support." },
+  ] },
   {
     id: "who",
     title: "Who do you want to run your sale?",
     options: [
       { id: "me", label: "Me. I'll run it myself.", hint: "You want the tools and will do the work.", points: 1, reason: "You're happy to run the sale yourself." },
       { id: "together", label: "Me, with some help.", hint: "You'll lead, with extra support along the way.", points: 2, reason: "You want to lead the sale with some help." },
-      { id: "them", label: "Mostly someone else.", hint: "You want most of it handled for you.", points: 3, reason: "You'd like most of the sale handled for you." },
+      { id: "them", label: "Additional administrative help.", hint: "You stay responsible for the sale.", points: 3, reason: "You want additional administrative support." },
     ],
   },
   {
@@ -53,7 +58,7 @@ export const QUESTIONS: QuizQuestion[] = [
     options: [
       { id: "comfortable", label: "I'm comfortable handling them", points: 1, reason: "You're comfortable handling offers yourself." },
       { id: "guidance", label: "I'd like some guidance", points: 2, reason: "You'd like guidance with offers and paperwork." },
-      { id: "help", label: "I'd like help with them", points: 3, reason: "You want help managing offers and handing over to your lawyer." },
+      { id: "help", label: "I'd like administrative help", points: 3, reason: "You want help organising documents for your lawyer." },
     ],
   },
   {
@@ -61,8 +66,8 @@ export const QUESTIONS: QuizQuestion[] = [
     title: "How do you want to promote your home?",
     options: [
       { id: "basics", label: "The basics are enough", hint: "A great listing and your own property web page.", points: 1, reason: "A great listing and your own property page are enough to start." },
-      { id: "wider", label: "I want it seen more widely", hint: "Designed marketing material and paid social media ads.", points: 2, reason: "You want your home seen more widely, with ads and designed marketing." },
-      { id: "max", label: "As much exposure as possible", hint: "Everything, including advanced listing distribution.", points: 3, reason: "You want the most exposure you can get." },
+      { id: "wider", label: "I want it seen more widely", hint: "Designed marketing material and social advertising tools (ad spend extra).", points: 2, reason: "You want your home seen more widely, with ads and designed marketing." },
+      { id: "max", label: "As much exposure as possible", hint: "Marketing tools and additional administrative support.", points: 3, reason: "You want the most exposure you can get." },
     ],
   },
 ];
@@ -76,6 +81,7 @@ export type QuizResult = {
   reasons: string[];
   /** Set when the score is on the edge of two packs */
   closeCall: PackId | null;
+  budgetConflict: boolean;
 };
 
 export function isComplete(answers: QuizAnswers): boolean {
@@ -98,11 +104,10 @@ export function recommend(answers: QuizAnswers): QuizResult | null {
     score += o.points;
     reasons.push(o.reason);
   }
-  const pack = packForScore(score);
-  let closeCall: PackId | null = null;
-  if (score === 6) closeCall = "pro";
-  else if (score === 7) closeCall = "starter";
-  else if (score === 9) closeCall = "elite";
-  else if (score === 10) closeCall = "pro";
-  return { pack, score, reasons, closeCall };
+  const rank = answers.who === "them" || answers.offers === "help" ? 2 : answers.who === "together" || answers.time === "little" || answers.offers === "guidance" || (answers.reach === "wider" || answers.reach === "max") ? 1 : 0;
+  const ids: PackId[] = ["starter", "pro", "elite"];
+  const budgetRank = ids.indexOf(answers.budget as PackId);
+  const pack = ids[rank];
+  return { pack, score, reasons, closeCall: rank < 2 && budgetRank > rank ? ids[rank + 1] : null, budgetConflict: budgetRank < rank };
 }
+

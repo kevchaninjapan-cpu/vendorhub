@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import ValuationResultCard from "./ValuationResultCard";
 import { pillPrimary } from "@/components/account/styles";
+import { parseRetryAfterSeconds, searchPausedMessage } from "@/lib/valuation/searchCooldown";
 
 // -- Types ---------------------------------------------------------------
 
@@ -69,9 +70,14 @@ export default function ValuationSearch() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ResultShape | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Shown when the server says there have been too many address searches (HTTP 429)
+  const [searchNote, setSearchNote] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // No address searches are sent before this time after a "too many searches" answer
+  const pausedUntil = useRef(0);
+  const pausedText = useRef("");
 
   // -- Address from the home page hero (?address=...) ---------------------
   // Fills the box and shows matching addresses. It doesn't run an estimate
@@ -87,35 +93,72 @@ export default function ValuationSearch() {
   }, []);
 
   // -- Debounced address search -------------------------------------------
+  // Each new search cancels the one before it, so an older, slower answer can
+  // never replace the suggestions for what is now in the box.
   useEffect(() => {
     if (result && cleanAddress(result.matchedAddress) === query) {
       setSuggestions([]);
       setShowSuggestions(false);
-      return;
-    }
-    if (query.trim().length < 3) {
-      setSuggestions([]);
-      setShowSuggestions(false);
+      setLoadingSuggestions(false);
       return;
     }
 
+    if (query.trim().length < 3) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setLoadingSuggestions(false);
+      setSearchNote(null);
+      return;
+    }
+
+    // Told to slow down a moment ago? Say so instead of asking again.
+    if (Date.now() < pausedUntil.current) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setLoadingSuggestions(false);
+      setSearchNote(pausedText.current);
+      return;
+    }
+
+    setSearchNote(null);
+
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
         setLoadingSuggestions(true);
-        const res = await fetch(`/api/valuation/search?q=${encodeURIComponent(query)}&limit=8`);
+        const res = await fetch(`/api/valuation/search?q=${encodeURIComponent(query)}&limit=8`, {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+
+        if (res.status === 429) {
+          const seconds = parseRetryAfterSeconds(res.headers.get("Retry-After"));
+          pausedUntil.current = Date.now() + seconds * 1000;
+          pausedText.current = searchPausedMessage(seconds);
+          setSuggestions([]);
+          setShowSuggestions(false);
+          setSearchNote(pausedText.current);
+          return;
+        }
+
         if (!res.ok) throw new Error("Search failed");
         const data = await res.json();
+        if (controller.signal.aborted) return;
         setSuggestions(data.results || []);
         setShowSuggestions(true);
         setHighlightedIndex(-1);
       } catch {
+        if (controller.signal.aborted) return;
         setSuggestions([]);
       } finally {
-        setLoadingSuggestions(false);
+        if (!controller.signal.aborted) setLoadingSuggestions(false);
       }
     }, 400);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [query, result]);
 
   // -- Close suggestions on outside click ---------------------------------
@@ -185,8 +228,8 @@ export default function ValuationSearch() {
         return;
       }
       if (!res.ok) throw new Error("Valuation failed");
-      const data: ValuationApiResponse = await res.json();
 
+      const data: ValuationApiResponse = await res.json();
       setResult({
         matchedAddress: cleanAddress(data.subject?.address ?? item.situation_name),
         dvrRecordId: data.subject?.unit_of_property_id ?? "",
@@ -224,8 +267,8 @@ export default function ValuationSearch() {
         return;
       }
       if (!res.ok) throw new Error("Valuation failed");
-      const data: ValuationApiResponse = await res.json();
 
+      const data: ValuationApiResponse = await res.json();
       setResult({
         matchedAddress: cleanAddress(data.subject?.address ?? addr),
         dvrRecordId: data.subject?.unit_of_property_id ?? "",
@@ -252,10 +295,12 @@ export default function ValuationSearch() {
     setShowSuggestions(false);
     setResult(null);
     setError(null);
+    setSearchNote(null);
     inputRef.current?.focus();
   };
 
   // -- Render --------------------------------------------------------------
+
   return (
     <div ref={containerRef} className="w-full space-y-6">
       {/* -- Search input -- */}
@@ -348,6 +393,13 @@ export default function ValuationSearch() {
           </div>
         )}
       </form>
+
+      {/* -- Address search paused (too many searches) -- */}
+      {searchNote && (
+        <div role="status" aria-live="polite" className="rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+          {searchNote} You can still choose Get estimate.
+        </div>
+      )}
 
       {/* -- Error -- */}
       {error && (

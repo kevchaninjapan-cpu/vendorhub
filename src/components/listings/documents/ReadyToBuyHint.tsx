@@ -25,8 +25,7 @@ export default function ReadyToBuyHint({ documents }: { documents: Doc[] }) {
     >
       <h2 className="text-base font-semibold text-slate-900">Ready to buy badge</h2>
       <p className="mt-1 text-sm text-slate-600">
-        Listings with a LIM and record of title that buyers can see get a Ready to buy badge, and appear when buyers
-        filter for Ready to buy. Documents set to Only me don&apos;t count.
+        A LIM and record of title are only part of the Ready to buy standard. See the Information pack tab for the full list. Documents set to Only me, or not yet privacy-reviewed on the Information pack tab, don&apos;t count.
       </p>
 
       <ul className="mt-3 space-y-2 text-sm">
@@ -54,7 +53,7 @@ export default function ReadyToBuyHint({ documents }: { documents: Doc[] }) {
 
       {docsDone ? (
         <p className="mt-3 text-xs text-emerald-800">
-          Both documents are in. With the weathertightness tick, your listing shows the badge.
+          Both documents are in. Check the Information pack tab for the remaining requirements.
         </p>
       ) : null}
     </section>

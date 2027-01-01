@@ -1,45 +1,22 @@
 // src/components/home/FeatureBento.tsx
-// "What is VendorHub?" section of the landing page.
-// Six cards of different widths (a "bento" layout), each with a small mock-up of the feature.
+// "What's included" section of the landing page.
+// Five cards of different widths (a "bento" layout), each with a small mock-up of the feature.
 // Plain markup only, so there are no extra image files and it stays sharp on every screen.
 //
-// Savings figures are worked out from lib/valuation/agentFees (lowest common agent fee
-// structure, incl. GST) and the featured pack in packs.ts, so they always match the
-// savings calculator. Nothing is typed in by hand.
-
-import { PACKS, nzd, packTotal } from "@/components/pricing/packs";
-import { agentFeeBreakdown, describeStructure } from "@/lib/valuation/agentFees";
+// Savings and identity checks are not repeated here: the savings calculator and the
+// safety section already cover them, so each idea appears once on the page.
+// Mock-ups that show made-up numbers or names are labelled "Example preview".
+import Band, { type BandTone } from "./Band";
 
 const tiny = "text-xs font-bold tracking-widest text-slate-500";
 const card =
   "rounded-[28px] bg-white p-7 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-8";
 const wide = " lg:col-span-2 lg:grid lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-10";
+const full = " lg:col-span-3 lg:grid lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-10";
 
-// ---- Savings figures (same rules as the calculator) ----
-const MONTHS = 2;
-const EXAMPLE_PRICE = 1_200_000;
-const BADGE_LOW_PRICE = 500_000;
-const BADGE_HIGH_PRICE = 1_500_000;
-
-const PRO = PACKS.find((p) => p.featured) ?? PACKS[0];
-const PRO_TOTAL = packTotal(PRO, MONTHS);
-
-function keepAtLeast(price: number): number {
-  return Math.max(0, agentFeeBreakdown(price).total - PRO_TOTAL);
-}
-
-/** Rounds DOWN to whole thousands so an "at least" figure is never overstated. */
-function thousands(n: number): string {
-  return `$${Math.floor(n / 1_000)}k`;
-}
-
-function shortPrice(n: number): string {
-  return n >= 1_000_000 ? `$${(n / 1_000_000).toString()}m` : `$${Math.round(n / 1_000)}k`;
-}
-
-export default function FeatureBento() {
+export default function FeatureBento({ tone = "plain" }: { tone?: BandTone }) {
   return (
-    <section id="features" className="mx-auto max-w-7xl scroll-mt-24 px-6 pt-32">
+    <Band id="features" tone={tone}>
       <div className="max-w-2xl">
         <p className="text-xs font-bold tracking-widest text-sunday-purple">WHAT&apos;S INCLUDED</p>
         <h2 className="mt-2 text-3xl sm:text-4xl">Everything you need to sell without an agent</h2>
@@ -48,32 +25,20 @@ export default function FeatureBento() {
         </p>
       </div>
 
-      <div className="mt-12 grid gap-6 lg:grid-cols-3">
-        {/* 1. Savings (wide) */}
+      <div className="mt-8 grid gap-6 lg:grid-cols-3">
+        {/* 1. Listing (wide) */}
         <article className={card + wide}>
           <div>
-            <IconTile tone="bg-sunday-mint text-emerald-700">
-              <path d="M12 3v18" />
-              <path d="M16.5 7.5C16.5 6 14.5 5 12 5S7.5 6 7.5 8c0 4.5 9 2.5 9 7 0 2-2 3-4.5 3s-4.5-1-4.5-2.5" />
+            <IconTile tone="bg-sunday-butter text-slate-800">
+              <path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z" />
             </IconTile>
-            <h3 className="mt-5 text-xl font-bold">Keep more of your sale price</h3>
+            <h3 className="mt-5 text-xl font-bold">A listing that looks the part</h3>
             <p className="mt-2 text-slate-600">
-              Swap agent commission for one fixed pack price. You&apos;ll know exactly what you&apos;ll pay before you
-              start.
+              Our guided wizard helps you write a great listing and add photos. You get your own property web page,
+              ready to share on Facebook, WhatsApp and more.
             </p>
-            <div className="mt-5 inline-block rounded-2xl bg-sunday-mint px-5 py-3">
-              <p className="text-xs font-bold tracking-widest text-emerald-800">YOU COULD KEEP AT LEAST</p>
-              <p className="text-2xl font-extrabold text-slate-900">
-                {thousands(keepAtLeast(BADGE_LOW_PRICE))}
-                {"\u2013"}
-                {thousands(keepAtLeast(BADGE_HIGH_PRICE))}
-              </p>
-              <p className="text-xs text-slate-600">
-                With the {PRO.name} Pack, on sales from {shortPrice(BADGE_LOW_PRICE)} to {shortPrice(BADGE_HIGH_PRICE)}
-              </p>
-            </div>
           </div>
-          <SavingsVisual />
+          <ListingVisual />
         </article>
 
         {/* 2. Insights */}
@@ -111,42 +76,28 @@ export default function FeatureBento() {
             </IconTile>
             <h3 className="mt-5 text-xl font-bold">Never miss a buyer</h3>
             <p className="mt-2 text-slate-600">
-              Auto-replies, reminders and follow-ups keep buyers moving while you get on with life. Receive, counter
-              and accept offers on one clear timeline.
+              Auto-replies, reminders and follow-ups keep buyers moving while you get on with life.
             </p>
           </div>
           <AutomationVisual />
         </article>
 
-        {/* 5. Listing (wide) */}
-        <article className={card + wide}>
+        {/* 5. Documents (full width) */}
+        <article className={card + full}>
           <div>
-            <IconTile tone="bg-sunday-butter text-slate-800">
-              <path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z" />
+            <IconTile tone="bg-sunday-mint text-emerald-700">
+              <path d="M7 3h7l5 5v13H7V3zm7 0v5h5M10 13h6M10 17h6" />
             </IconTile>
-            <h3 className="mt-5 text-xl font-bold">A listing that looks the part</h3>
+            <h3 className="mt-5 text-xl font-bold">Documents buyers can see</h3>
             <p className="mt-2 text-slate-600">
-              Our guided wizard helps you write a great listing and add photos. You get your own property web page,
-              ready to share on Facebook, WhatsApp and more.
+              Upload your LIM and record of title so buyers can see key documents are available. It helps them move
+              faster and shows you&apos;re organised.
             </p>
           </div>
-          <ListingVisual />
-        </article>
-
-        {/* 6. Ready to buy */}
-        <article className={card}>
-          <IconTile tone="bg-sunday-mint text-emerald-700">
-            <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3zm-3 9 2 2 4-4" />
-          </IconTile>
-          <h3 className="mt-5 text-xl font-bold">Serious buyers, ready to move</h3>
-          <p className="mt-2 text-slate-600">
-            Upload your LIM and record of title to earn the Ready to buy badge. Only identity-verified buyers can make
-            an offer.
-          </p>
           <ReadyVisual />
         </article>
       </div>
-    </section>
+    </Band>
   );
 }
 
@@ -170,52 +121,27 @@ function IconTile({ tone, children }: { tone: string; children: React.ReactNode 
   );
 }
 
-// The visuals are decorative: the text beside them already says everything, so screen readers skip them.
-
-function SavingsVisual() {
-  const working = agentFeeBreakdown(EXAMPLE_PRICE);
-  const fee = working.total;
-  const keep = Math.max(0, fee - PRO_TOTAL);
-  const proWidth = Math.max(3, Math.round((PRO_TOTAL / Math.max(fee, 1)) * 100)) + "%";
-
+/** Small label so nobody mistakes a mock-up for real results. */
+function ExampleTag({ onDark = false }: { onDark?: boolean }) {
   return (
-    <div aria-hidden="true" className="mt-6 rounded-2xl bg-slate-50 p-5 lg:mt-0">
-      <p className={tiny}>ON A {shortPrice(EXAMPLE_PRICE).toUpperCase()} SALE</p>
-      <div className="mt-4 space-y-4">
-        <div>
-          <div className="flex justify-between gap-3 text-sm">
-            <span className="text-slate-600">Typical agent fees (incl. GST)</span>
-            <span className="font-bold text-slate-900">{nzd(fee)}</span>
-          </div>
-          <div className="mt-1.5 h-3 rounded-full bg-slate-200">
-            <div className="h-3 w-full rounded-full bg-sunday-peach" />
-          </div>
-          <p className="mt-1 text-xs text-slate-500">{describeStructure(working.structure)}</p>
-        </div>
-        <div>
-          <div className="flex justify-between gap-3 text-sm">
-            <span className="text-slate-600">
-              VendorHub {PRO.name} ({MONTHS} months)
-            </span>
-            <span className="font-bold text-slate-900">{nzd(PRO_TOTAL)}</span>
-          </div>
-          <div className="mt-1.5 h-3 rounded-full bg-slate-200">
-            <div className="h-3 min-w-3 rounded-full bg-sunday-purple" style={{ width: proWidth }} />
-          </div>
-        </div>
-      </div>
-      <p className="mt-5 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-800">
-        You keep at least {nzd(keep)}
-      </p>
-    </div>
+    <span
+      className={
+        "inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold " +
+        (onDark ? "bg-white/20 text-white" : "bg-slate-200/70 text-slate-600")
+      }
+    >
+      Example preview
+    </span>
   );
 }
 
+// The visuals are decorative: the text beside them already says everything, so screen readers skip them.
 function TransparencyVisual() {
   const bars = [30, 45, 38, 60, 52, 78, 100];
   return (
     <div aria-hidden="true" className="mt-6 rounded-2xl bg-slate-50 p-4">
-      <div className="flex items-start justify-between">
+      <ExampleTag />
+      <div className="mt-3 flex items-start justify-between">
         <div>
           <p className={tiny}>LISTING VIEWS</p>
           <p className="mt-0.5 text-2xl font-extrabold text-slate-900">1,284</p>
@@ -251,29 +177,33 @@ function ControlVisual() {
     { label: "Open home", value: "Sat 11:00 am" },
   ];
   return (
-    <ul aria-hidden="true" className="mt-6 space-y-2">
-      {rows.map((r) => (
-        <li key={r.label} className="flex items-center justify-between rounded-xl bg-white/15 px-4 py-3 text-sm">
-          <span className="text-white/80">{r.label}</span>
-          <span className="font-bold">{r.value}</span>
-        </li>
-      ))}
-      <li className="flex items-center justify-between rounded-xl bg-white/15 px-4 py-3 text-sm">
-        <span className="text-white/80">Accepting offers</span>
-        <span className="flex items-center gap-2 font-bold">
-          On
-          <span className="relative inline-flex h-5 w-9 items-center rounded-full bg-sunday-peach">
-            <span className="absolute right-0.5 h-4 w-4 rounded-full bg-white shadow" />
+    <div aria-hidden="true" className="mt-6">
+      <ExampleTag onDark />
+      <ul className="mt-3 space-y-2">
+        {rows.map((r) => (
+          <li key={r.label} className="flex items-center justify-between rounded-xl bg-white/15 px-4 py-3 text-sm">
+            <span className="text-white/80">{r.label}</span>
+            <span className="font-bold">{r.value}</span>
+          </li>
+        ))}
+        <li className="flex items-center justify-between rounded-xl bg-white/15 px-4 py-3 text-sm">
+          <span className="text-white/80">Accepting offers</span>
+          <span className="flex items-center gap-2 font-bold">
+            On
+            <span className="relative inline-flex h-5 w-9 items-center rounded-full bg-sunday-peach">
+              <span className="absolute right-0.5 h-4 w-4 rounded-full bg-white shadow" />
+            </span>
           </span>
-        </span>
-      </li>
-    </ul>
+        </li>
+      </ul>
+    </div>
   );
 }
 
 function AutomationVisual() {
   return (
     <div aria-hidden="true" className="mt-6 space-y-2.5 rounded-2xl bg-slate-50 p-4 lg:mt-0">
+      <ExampleTag />
       <div className="max-w-[80%] rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-sm text-slate-800 shadow-sm">
         Is the LIM available?
       </div>
@@ -287,10 +217,6 @@ function AutomationVisual() {
         <span>Reminder sent: open home tomorrow</span>
         <span className="shrink-0 rounded-full bg-white px-2 py-0.5 font-bold text-slate-600">Auto</span>
       </div>
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-sunday-mint px-4 py-2.5 text-sm">
-        <span className="font-bold text-emerald-900">Offer received: $1,820,000</span>
-        <span className="shrink-0 rounded-full bg-sunday-peach px-2.5 py-0.5 text-xs font-bold text-sunday-ink">New</span>
-      </div>
     </div>
   );
 }
@@ -299,7 +225,8 @@ function ListingVisual() {
   const steps = ["Details", "Photos", "Documents", "Publish"];
   return (
     <div aria-hidden="true" className="mt-6 rounded-2xl bg-slate-50 p-4 lg:mt-0">
-      <div className="flex gap-1.5">
+      <ExampleTag />
+      <div className="mt-3 flex gap-1.5">
         {steps.map((s, i) => (
           <span
             key={s}
@@ -333,10 +260,13 @@ function ListingVisual() {
 function ReadyVisual() {
   const docs = ["LIM report", "Record of title", "Builder's report (optional)"];
   return (
-    <div aria-hidden="true" className="mt-6 rounded-2xl bg-slate-50 p-4">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-sunday-mint px-3 py-1 text-xs font-bold text-emerald-800">
-        {"\u2713"} Ready to buy
-      </span>
+    <div aria-hidden="true" className="mt-6 rounded-2xl bg-slate-50 p-4 lg:mt-0">
+      <ExampleTag />
+      <div className="mt-3">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-sunday-mint px-3 py-1 text-xs font-bold text-emerald-800">
+          {"\u2713"} Key documents available
+        </span>
+      </div>
       <ul className="mt-3 space-y-1.5 text-sm">
         {docs.map((d, i) => (
           <li key={d} className="flex items-center justify-between rounded-xl bg-white px-3 py-2">
@@ -347,9 +277,6 @@ function ReadyVisual() {
           </li>
         ))}
       </ul>
-      <p className="mt-3 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-slate-700">
-        Offers from verified buyers only
-      </p>
     </div>
   );
 }

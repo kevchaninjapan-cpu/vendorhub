@@ -36,14 +36,14 @@ export type ResolveResult = {
 };
 
 /**
- * Resolve address → LINZ unit_of_property_id OR Auckland rate_account_key
+ * Resolve address -> LINZ unit_of_property_id OR Auckland rate_account_key
  */
 export async function resolveUnitIdFromAddress(
   address: string,
 ): Promise<ResolveResult> {
   const norm = normaliseAddress(address);
 
-  // ── If Auckland address, try Auckland first ───────────────
+  // If Auckland address, try Auckland first
   if (AUCKLAND_HINTS.test(address)) {
     const akl = await getAklRecordByAddress(address);
     if (akl) {
@@ -55,7 +55,7 @@ export async function resolveUnitIdFromAddress(
     }
   }
 
-  // ── 1. Exact match in DVR address map ─────────────────────
+  // 1. Exact match in DVR address map
   const { data: exact } = await supabaseAdmin
     .from("nz_address_property_map")
     .select("unit_of_property_id")
@@ -66,7 +66,7 @@ export async function resolveUnitIdFromAddress(
     return { unitId: exact.unit_of_property_id, aklKey: null, matchType: "exact" };
   }
 
-  // ── 2. Fuzzy match on DVR situation_name ──────────────────
+  // 2. Fuzzy match on DVR situation_name
   const words = norm.split(" ").filter((w) => w.length > 1);
   if (words.length >= 2) {
     const pattern = "%" + words.join("%") + "%";
@@ -82,7 +82,7 @@ export async function resolveUnitIdFromAddress(
     }
   }
 
-  // ── 3. Auckland Council fallback (any address) ────────────
+  // 3. Auckland Council fallback (any address)
   const akl = await getAklRecordByAddress(address);
   if (akl) {
     return {
@@ -95,21 +95,27 @@ export async function resolveUnitIdFromAddress(
   return { unitId: null, aklKey: null, matchType: "no_match" };
 }
 
+export type AddressSuggestion = {
+  unit_of_property_id: string | null;
+  akl_key: string | null;
+  situation_name: string;
+  capital_value: number | null;
+  source: string;
+};
+
 /**
- * Search addresses for autocomplete — Auckland-first if hint detected.
+ * Search addresses for autocomplete.
+ *
+ * Speed: the LINZ (DVR) and Auckland Council searches are started together instead
+ * of one after the other, so a search that has to fall back to Auckland no longer
+ * waits for two round trips. Which answer is used has not changed:
+ *   - Auckland-looking query: Auckland results if there are any, otherwise LINZ.
+ *   - Any other query: LINZ results if there are any, otherwise Auckland.
  */
 export async function searchAddresses(
   query: string,
   limit = 10,
-): Promise<
-  Array<{
-    unit_of_property_id: string | null;
-    akl_key: string | null;
-    situation_name: string;
-    capital_value: number | null;
-    source: string;
-  }>
-> {
+): Promise<AddressSuggestion[]> {
   const norm = normaliseAddress(query);
   const words = norm.split(" ").filter((w) => w.length > 1);
   if (words.length < 1) return [];
@@ -117,49 +123,35 @@ export async function searchAddresses(
   const pattern = "%" + words.join("%") + "%";
   const isAucklandQuery = AUCKLAND_HINTS.test(query);
 
-  // ── Auckland first if hinted ──────────────────────────────
-  if (isAucklandQuery) {
-    const aklResults = await searchAklAddresses(query, limit);
-    if (aklResults.length > 0) {
-      return aklResults.map((r) => ({
-        unit_of_property_id: null,
-        akl_key: r.rate_account_key,
-        situation_name: r.formatted_address ?? "",
-        capital_value: r.cv,
-        source: "AUCKLAND_COUNCIL",
-      }));
-    }
-  }
+  const [dvrRows, aklRows] = await Promise.all([
+    supabaseAdmin
+      .from("nz_dvr_114085")
+      .select("unit_of_property_id, situation_name, capital_value")
+      .ilike("situation_name", pattern)
+      .not("capital_value", "is", null)
+      .limit(limit)
+      .then(({ data }) => data ?? []),
+    // A failure here must not throw away good LINZ results
+    searchAklAddresses(query, limit).catch(() => []),
+  ]);
 
-  // ── DVR search ────────────────────────────────────────────
-  const { data: dvrResults } = await supabaseAdmin
-    .from("nz_dvr_114085")
-    .select("unit_of_property_id, situation_name, capital_value")
-    .ilike("situation_name", pattern)
-    .not("capital_value", "is", null)
-    .limit(limit);
-
-  const results = (dvrResults ?? []).map((r) => ({
+  const dvr: AddressSuggestion[] = dvrRows.map((r) => ({
     unit_of_property_id: r.unit_of_property_id,
-    akl_key: null as string | null,
+    akl_key: null,
     situation_name: r.situation_name,
     capital_value: r.capital_value,
     source: "LINZ_DVR",
   }));
 
-  // ── Fallback to Auckland if DVR returned nothing ──────────
-  if (results.length === 0) {
-    const aklResults = await searchAklAddresses(query, limit);
-    for (const r of aklResults) {
-      results.push({
-        unit_of_property_id: null,
-        akl_key: r.rate_account_key,
-        situation_name: r.formatted_address ?? "",
-        capital_value: r.cv,
-        source: "AUCKLAND_COUNCIL",
-      });
-    }
-  }
+  const akl: AddressSuggestion[] = aklRows.map((r) => ({
+    unit_of_property_id: null,
+    akl_key: r.rate_account_key,
+    situation_name: r.formatted_address ?? "",
+    capital_value: r.cv,
+    source: "AUCKLAND_COUNCIL",
+  }));
 
-  return results;
+  if (isAucklandQuery && akl.length > 0) return akl;
+  if (dvr.length > 0) return dvr;
+  return akl;
 }

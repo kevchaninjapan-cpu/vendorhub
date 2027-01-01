@@ -18,8 +18,8 @@ const COLUMNS = [
     title: "BUY",
     links: [
       { href: "/buy", label: "Browse homes" },
-        { href: "/buying", label: "How buying works" },
-        { href: "/buying/making-an-offer", label: "Making an offer" },
+      { href: "/buying", label: "How buying works" },
+      { href: "/buying/making-an-offer", label: "Making an offer" },
       { href: "/help#buying", label: "Buying questions" },
     ],
   },
@@ -40,7 +40,7 @@ export default function SiteFooter() {
   const linkClass = "text-slate-700 transition-colors hover:text-sunday-purple";
 
   return (
-    <footer className="mt-32 border-t border-slate-200/70 bg-surface">
+    <footer className="mt-16 border-t border-slate-200/70 bg-surface">
       <div className="mx-auto max-w-7xl px-6 py-14">
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
           {/* Brand */}

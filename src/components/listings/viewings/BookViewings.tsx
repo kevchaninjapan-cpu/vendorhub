@@ -235,7 +235,7 @@ export default function BookViewings({
                     </label>
                   </div>
                   <p className="text-xs text-slate-500">
-                    Your name and phone number will be shared with the seller so they know who&apos;s coming.
+                    The seller may also record whether you attended. Your name and phone number will be shared with the seller so they know who&apos;s coming.
                   </p>
                   {error ? <p className="text-sm font-semibold text-red-600">{error}</p> : null}
                   <div className="flex gap-2">

@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = (await req.json().catch(() => ({}))) as { email?: string };
-    const email = body.email?.trim();
+    const email = typeof body.email === "string" ? body.email.trim() : "";
     if (!email) {
       return NextResponse.json({ ok: false, error: "Email is required." }, { status: 400 });
     }
@@ -19,13 +19,13 @@ export async function POST(req: NextRequest) {
     const site = (process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin).replace(/\/$/, "");
     const supabase = await supabaseServer();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${site}/signin/reset-password`,
+      redirectTo: `${site}/auth/callback?next=/signin/reset-password`,
     });
     if (error) console.error("[FORGOT_PASSWORD]", error.message);
 
     return NextResponse.json({ ok: true }, { status: 200 });
   } catch (err) {
     console.error("[FORGOT_PASSWORD]", err);
-    return NextResponse.json({ ok: false, error: "Something went wrong. Please try again." }, { status: 500 });
+    return NextResponse.json({ ok: true }, { status: 200 });
   }
 }

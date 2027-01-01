@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
-import PipelineView, { type PipelineData } from "@/components/crm/PipelineView";
+import { type PipelineData } from "@/components/crm/PipelineView";
+import PipelineWithExtras from "@/components/crm/PipelineWithExtras";
 import PageHeader from "@/components/account/PageHeader";
 import { notice } from "@/components/account/styles";
 
@@ -33,7 +34,7 @@ export default async function PipelinePage() {
       {error || !data ? (
         <p className={notice.error}>Couldn&apos;t load your pipeline right now. Please try again shortly.</p>
       ) : (
-        <PipelineView data={data as PipelineData} />
+        <PipelineWithExtras data={data as PipelineData} />
       )}
     </>
   );

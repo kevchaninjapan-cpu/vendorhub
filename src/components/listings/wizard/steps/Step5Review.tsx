@@ -2,6 +2,7 @@
 
 import type { ListingDraft } from "@/types/marketplace";
 import { notice, pillOutline, pillPrimary } from "@/components/account/styles";
+import MarketingPlan from "../MarketingPlan";
 import { PACKS, nzd } from "@/components/pricing/packs";
 
 type Props = {
@@ -113,8 +114,8 @@ export function Step5Review({ draft, busy, onBack, onSubmit }: Props) {
             }
           >
             {readyToBuy
-              ? "✓ Ticks done. The badge also needs a LIM and title uploaded under Documents."
-              : "Add a LIM, title and weathertightness disclosure to unlock Ready to buy."}
+              ? "✓ Ticks done. The badge also needs your documents prepared on the Information pack tab."
+              : "See the Information pack tab for everything the Ready to buy badge needs."}
           </p>
         </Card>
 
@@ -131,16 +132,17 @@ export function Step5Review({ draft, busy, onBack, onSubmit }: Props) {
         )}
       </div>
 
+      {draft.id && pack && <MarketingPlan key={draft.id + pack.id} listingId={draft.id} pack={pack} />}
       <div className={notice.info}>
         {pack && (
           <>
             Next, you&apos;ll pay securely with Stripe: <strong>{nzd(pack.upfront + pack.monthly)}</strong> today
             ({pack.name} pack {nzd(pack.upfront)} plus your first month), then {nzd(pack.monthly)} a month until your
-            home sells.{" "}
+            listing remains active. All package prices include GST.{" "}
           </>
         )}
         Your listing then goes to <strong>review</strong>. A VendorHub team member will check and publish it,
-        usually within one business day. If you&apos;ve already paid for this listing, you won&apos;t be charged again.
+        usually within one business day. Optional marketing requests are not included in this checkout.
       </div>
 
       <div className="flex justify-between border-t border-slate-200/70 pt-5">

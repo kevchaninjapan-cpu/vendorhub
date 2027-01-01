@@ -6,7 +6,7 @@ import { safeRedirect } from "@/lib/security/safe-redirect";
 // Email links (password reset) land here with a one-time code.
 // Only addresses on VendorHub are allowed for ?next=, so a crafted link
 // can't send someone to another website afterwards.
-const safeNext = (value: string | null) => safeRedirect(value, "/signin/reset-password");
+const safeNext = (value: string | null) => safeRedirect(value, "/signin/reset-password", ["/auth", "/api", "/admin", "/moderation", "/verifications"]);
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -36,5 +36,6 @@ export async function GET(req: NextRequest) {
     if (!error) return NextResponse.redirect(new URL(next, req.url));
   }
 
-  return NextResponse.redirect(new URL("/signin/forgot-password?error=invalid_link", req.url));
+  const failure = next === "/signin/reset-password" ? "/signin/forgot-password?error=invalid_link" : "/signin?error=invalid_link&next=" + encodeURIComponent(next);
+  return NextResponse.redirect(new URL(failure, req.url));
 }

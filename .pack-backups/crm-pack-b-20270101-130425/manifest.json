@@ -1,0 +1,26 @@
+[
+    {
+        "path":  "src\\app\\(authenticated)\\account\\messages\\page.tsx",
+        "existed":  true
+    },
+    {
+        "path":  "src\\app\\(authenticated)\\account\\messages\\external\\[id]\\page.tsx",
+        "existed":  false
+    },
+    {
+        "path":  "src\\lib\\crm\\external-inbox.ts",
+        "existed":  false
+    },
+    {
+        "path":  "src\\lib\\crm\\external-thread-actions.ts",
+        "existed":  false
+    },
+    {
+        "path":  "src\\lib\\crm\\unified-inbox.test.ts",
+        "existed":  false
+    },
+    {
+        "path":  "src\\lib\\crm\\unified-inbox.ts",
+        "existed":  false
+    }
+]

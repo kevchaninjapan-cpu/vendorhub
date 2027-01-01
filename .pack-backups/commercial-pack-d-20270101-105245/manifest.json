@@ -1,0 +1,11 @@
+﻿[
+    "src\\app\\api\\auth\\forgot-password\\route.ts",
+    "src\\app\\api\\auth\\resend-confirmation\\route.ts",
+    "src\\app\\api\\auth\\reset-password\\route.ts",
+    "src\\app\\auth\\callback\\route.ts",
+    "src\\app\\signin\\page.tsx",
+    "src\\app\\signin\\forgot-password\\page.tsx",
+    "src\\app\\signin\\reset-password\\page.tsx",
+    "src\\lib\\security\\safe-redirect.ts",
+    "src\\lib\\security\\__tests__\\commercial-auth.test.ts"
+]

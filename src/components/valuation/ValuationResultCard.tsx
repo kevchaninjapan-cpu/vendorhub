@@ -48,6 +48,10 @@ type Level = "HIGH" | "MEDIUM" | "LOW";
 const ESTIMATE_DISCLAIMER =
   "This is an automated estimate based on property records and recent nearby sales. It's not a registered valuation or appraisal, and shouldn't be used for lending, insurance or legal decisions. For a formal valuation, talk to a registered valuer.";
 
+/** Short version shown right beside the result, so nobody has to scroll to find it. */
+const ESTIMATE_NOTE_SHORT =
+  "Automated estimate only, not a registered valuation. Your home could be worth more or less than this range.";
+
 const CONFIDENCE_STYLE: Record<Level, { label: string; pill: string }> = {
   HIGH: { label: "High confidence", pill: "bg-sunday-mint text-emerald-800" },
   MEDIUM: { label: "Medium confidence", pill: "bg-sunday-peach-soft text-slate-800" },
@@ -59,6 +63,8 @@ function toLevel(level: string | null | undefined): Level {
   return key === "HIGH" || key === "LOW" ? key : "MEDIUM";
 }
 
+// Confidence describes how closely nearby data agrees. It doesn't promise the value
+// sits in the range, and the range can stretch above or below the midpoint.
 function confidenceLine(level: Level, count: number): string {
   const similar = count === 1 ? "1 similar property" : `${count} similar properties`;
   if (level === "HIGH") {
@@ -102,16 +108,14 @@ function Detail({ label, value }: { label: string; value: string }) {
 
 export default function ValuationResultCard({ matchedAddress, valuation, dvrRecordId }: ValuationResultCardProps) {
   const { confidence, baseline, estimate, comparables, suburb_median, suburb_name } = valuation;
-
   const level = toLevel(confidence?.level);
   const style = CONFIDENCE_STYLE[level];
   const compsCount = comparables?.count ?? 0;
-
   const hasEstimate = estimate?.point != null && estimate?.low != null && estimate?.high != null;
+
   // Lowest common fee structure, so the figure is never overstated
   const fees = hasEstimate ? agentFeeRange(estimate.point!) : null;
   const feeText = fees && fees.low > 0 ? formatFee(fees.low) : null;
-
   const reasons = confidence?.reasons ?? [];
 
   return (
@@ -138,6 +142,11 @@ export default function ValuationResultCard({ matchedAddress, valuation, dvrReco
               suburbName={suburb_name ?? undefined}
               compsCount={comparables?.count ?? undefined}
             />
+
+            {/* Estimate disclaimer, right next to the result */}
+            <p role="note" className="rounded-2xl bg-sunday-butter px-4 py-3 text-center text-xs font-semibold text-slate-800">
+              {ESTIMATE_NOTE_SHORT}
+            </p>
 
             {/* Confidence */}
             <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left">

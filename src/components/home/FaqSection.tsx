@@ -1,9 +1,9 @@
 // src/components/home/FaqSection.tsx
 // Questions that open and close (native <details>, so no extra JavaScript and
 // it works with a keyboard). Used on the home page and the /help page.
-
 import Link from "next/link";
 import type { Faq } from "@/components/help/faqs";
+import Band, { type BandTone } from "./Band";
 
 export function FaqList({ items }: { items: Faq[] }) {
   return (
@@ -26,20 +26,20 @@ export function FaqList({ items }: { items: Faq[] }) {
   );
 }
 
-export default function FaqSection({ items }: { items: Faq[] }) {
+export default function FaqSection({ items, tone = "plain" }: { items: Faq[]; tone?: BandTone }) {
   return (
-    <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-6 pt-28">
+    <Band id="faq" tone={tone} width="max-w-3xl">
       <p className="text-center text-xs font-bold tracking-widest text-sunday-purple">QUESTIONS</p>
       <h2 className="mt-2 text-center text-3xl sm:text-4xl">Common questions</h2>
-      <div className="mt-10">
+      <div className="mt-8">
         <FaqList items={items} />
       </div>
-      <p className="mt-8 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-slate-600">
         Still have a question?{" "}
         <Link href="/help" className="font-bold text-sunday-purple hover:underline">
           Visit the help centre
         </Link>
       </p>
-    </section>
+    </Band>
   );
 }

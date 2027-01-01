@@ -10,5 +10,14 @@ export function safeRedirect(value: string | null | undefined, fallback: string,
   if (v.startsWith("//") || v.startsWith("/\\")) return fallback;
   if (/[\u0000-\u001f]/.test(v)) return fallback;
   if (blockedPrefixes.some((p) => v === p || v.startsWith(p + "/") || v.startsWith(p + "?"))) return fallback;
+  try {
+    const decoded = decodeURIComponent(v.split(/[?#]/)[0]);
+    if (/[\\\u0000-\u001f\u007f]/.test(decoded) || decoded.startsWith("//")) return fallback;
+    const url = new URL(v, "https://vendorhub.invalid");
+    const normal = new URL(decoded, "https://vendorhub.invalid");
+    if (url.origin !== "https://vendorhub.invalid" || normal.origin !== url.origin) return fallback;
+    if (blockedPrefixes.some(p => normal.pathname === p || normal.pathname.startsWith(p + "/"))) return fallback;
+    if (url.pathname.startsWith("//")) return fallback;
+  } catch { return fallback; }
   return v;
 }

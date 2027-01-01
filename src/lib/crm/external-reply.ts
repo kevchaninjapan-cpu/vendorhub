@@ -1,0 +1,6 @@
+export function repliesReady(env:Record<string,string|undefined>){return env.VH_EXTERNAL_REPLY_ENABLED==="true"&&env.VH_INBOUND_ENABLED==="true"&&env.VH_INBOUND_VERIFIED==="true"&&!!env.RESEND_API_KEY&&!!env.EMAIL_FROM;}
+export function validMessageId(x:unknown):x is string{return typeof x==="string"&&x.length<=998&&/^<[^\s<>]+>$/.test(x);}
+export type ReplyRow={id:string;contact_id:string;listing_id:string;seller_id:string;recipient:string;reply_address:string;subject:string;body:string;parent_message_id:string|null;status:string;created_at:string;attempts:number;claimed_at:string|null};
+export function replyPayload(row:ReplyRow,from:string){const headers:Record<string,string>={};if(validMessageId(row.parent_message_id)){headers["In-Reply-To"]=row.parent_message_id;headers.References=row.parent_message_id;}return {from,to:[row.recipient],reply_to:row.reply_address,subject:row.subject,text:row.body,headers};}
+export function classifyFailure(status:number){return status===429||status>=500||status===408||status===409?"processing":"failed";}
+export const replyLabels:Record<string,string>={queued:"Queued",processing:"Processing / retry pending",sent:"Accepted by email provider",failed:"Send rejected",needs_review:"Needs manual review",cancelled:"Cancelled"};

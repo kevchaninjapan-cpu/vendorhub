@@ -3,7 +3,6 @@
 // src/app/signin/forgot-password/page.tsx
 import Link from "next/link";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import AuthShell from "@/components/auth/AuthShell";
 import { authStyles as s } from "@/components/auth/authStyles";
 
@@ -19,18 +18,11 @@ export default function ForgotPasswordPage() {
     setLoading(true);
 
     try {
-      const supabase = createClient();
-
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        // Uses the current address: localhost:3000 in development, the live site in production
-        redirectTo: `${window.location.origin}/auth/callback?next=/signin/reset-password`,
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
       });
-
-      if (error) {
-        setError(error.message);
-        return;
-      }
-
+      if (!res.ok) { setError(res.status === 429 ? "Too many requests. Please try again later." : "Unable to send a request. Please try again."); return; }
       setSent(true);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Unexpected error.");
@@ -43,13 +35,13 @@ export default function ForgotPasswordPage() {
     <AuthShell
       eyebrow="Password reset"
       title="Reset your password"
-      intro="Enter your email and we'll send you a link to reset your password."
+      intro="Enter your email to request a reset link. If your previous link expired, request a new one."
       headerLink={{ href: "/signin", label: "Sign in" }}
     >
       {sent ? (
         <div className="mt-8">
           <div className={s.success} role="status">
-            Password reset email sent. Check your inbox and follow the link to reset your password.
+            If an account exists for that email, you will receive a reset link. Check your inbox and spam folder.
           </div>
           <Link href="/signin" className={"mt-6 " + s.button}>
             Back to sign in

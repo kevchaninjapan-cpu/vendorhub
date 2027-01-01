@@ -1,0 +1,14 @@
+// Where to send someone after sign-in or an email link.
+// Only addresses on VendorHub are allowed (they must start with a single "/"),
+// so a crafted link can't send people to another website.
+// Safe to use in browser and server code.
+
+export function safeRedirect(value: string | null | undefined, fallback: string, blockedPrefixes: string[] = []): string {
+  if (!value) return fallback;
+  const v = value.trim();
+  if (!v.startsWith("/")) return fallback;
+  if (v.startsWith("//") || v.startsWith("/\\")) return fallback;
+  if (/[\u0000-\u001f]/.test(v)) return fallback;
+  if (blockedPrefixes.some((p) => v === p || v.startsWith(p + "/") || v.startsWith(p + "?"))) return fallback;
+  return v;
+}

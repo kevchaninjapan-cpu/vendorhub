@@ -12,6 +12,7 @@ import Stripe from "stripe";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PACKS, type Pack, type PackId } from "@/components/pricing/packs";
+import { amountFromCents, assertPaymentsAllowed, isLiveKey, isMissingResource, stopReasonFor } from "./billing-rules";
 
 /** Subscription states where the seller is paid up (past_due = Stripe is still retrying). */
 export const PAID_SUB_STATUSES = new Set(["active", "trialing", "past_due"]);
@@ -25,13 +26,15 @@ export function stripe(): Stripe {
   if (!client) {
     const key = process.env.STRIPE_SECRET_KEY;
     if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
+    // Live payments stay off until ALLOW_LIVE_PAYMENTS=true is set on purpose.
+    assertPaymentsAllowed(key, process.env.ALLOW_LIVE_PAYMENTS);
     client = new Stripe(key);
   }
   return client;
 }
 
 export function isLiveMode(): boolean {
-  return (process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_live_");
+  return isLiveKey(process.env.STRIPE_SECRET_KEY);
 }
 
 /** Service-role database client without generated types (the billing tables are new). */
@@ -270,6 +273,35 @@ function periodEndOf(sub: Stripe.Subscription): number | null {
   return item?.current_period_end ?? legacy.current_period_end ?? null;
 }
 
+/**
+ * Stops the monthly fee for a listing the seller is withdrawing. Safe to call
+ * more than once. The reason is saved first, so the cancellation message that
+ * Stripe sends back is read as "withdrawn" and not as a failed payment.
+ */
+export async function cancelListingBilling(listingId: string, reason: "withdrawn"): Promise<{ stopped: boolean }> {
+  const billing = await getBilling(listingId);
+  const subId = billing?.stripe_subscription_id;
+  if (!billing || !subId) return { stopped: false }; // nothing was ever paid for
+  const s = stripe();
+  let current: Stripe.Subscription | null = null;
+  try {
+    current = await s.subscriptions.retrieve(subId);
+  } catch (e) {
+    if (!isMissingResource(e)) throw e;
+  }
+  if (!current) return { stopped: false };
+  if (current.status !== "canceled") {
+    const { error } = await db()
+      .from("listing_billing")
+      .update({ cancel_reason: reason, updated_at: new Date().toISOString() })
+      .eq("listing_id", listingId);
+    if (error) throw new Error(error.message);
+    await s.subscriptions.cancel(subId);
+  }
+  await syncSubscription(subId);
+  return { stopped: true };
+}
+
 export function subscriptionIdOf(invoice: Stripe.Invoice): string | null {
   const inv = invoice as unknown as {
     subscription?: string | { id: string } | null;
@@ -334,6 +366,13 @@ export async function syncSubscription(subId: string): Promise<void> {
 
   const { error } = await d.from("listing_billing").update(update).eq("listing_id", listingId);
   if (error) throw new Error(error.message);
+  // Remember the monthly fee this seller actually agreed to, so the billing page
+  // never shows a newer catalogue price. Failure here must not stop payment handling.
+  const monthly = amountFromCents(sub.items?.data?.[0]?.price?.unit_amount);
+  if (monthly !== null) {
+    const { error: amountError } = await d.from("listing_billing").update({ monthly_amount: monthly }).eq("listing_id", listingId);
+    if (amountError) console.warn("[stripe] monthly_amount not saved. Has the billing-amounts database change been applied?", amountError.message);
+  }
   if (refresh) await d.rpc("refresh_listings_search");
 }
 
@@ -353,9 +392,10 @@ export async function handleRenewalInvoice(invoice: Stripe.Invoice): Promise<voi
   if (!listingId || sub.status === "canceled") return;
 
   const { data } = await db().from("listings").select("status").eq("id", listingId).maybeSingle();
-  if ((data as { status: string } | null)?.status !== "sold") return;
+  const reason = stopReasonFor((data as { status: string } | null)?.status);
+    if (!reason) return; // only sold or withdrawn listings stop here
 
-  await db().from("listing_billing").update({ cancel_reason: "sold" }).eq("listing_id", listingId);
+  await db().from("listing_billing").update({ cancel_reason: reason }).eq("listing_id", listingId);
   await s.subscriptions.cancel(subId);
   const invoiceId = invoice.id;
   if (invoiceId) {

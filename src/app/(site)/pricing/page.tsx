@@ -4,14 +4,15 @@ import Link from "next/link";
 import AddOns from "@/components/pricing/AddOns";
 import SavingsCalculator from "@/components/pricing/SavingsCalculator";
 import { COMPARE_GROUPS, PACKS, nzd, type Pack } from "@/components/pricing/packs";
+import { firstPayment } from "@/components/pricing/firstPayment";
 
 export const metadata: Metadata = {
   title: "Pricing | VendorHub",
   description:
-    "Sell your home privately with VendorHub. One upfront fee, a small monthly fee while you're listed, and no commission.",
+    "Sell your home privately with VendorHub. An upfront fee, a monthly listing fee while you're listed, and no sale commission. All prices include GST.",
 };
 
-const PROMISES = ["No commission on your sale price", "Add extras to any pack", "Upgrade anytime"];
+const PROMISES = ["No commission on your sale price", "No payment until you submit your listing", "All prices include GST"];
 
 export default function PricingPage() {
   return (
@@ -21,7 +22,7 @@ export default function PricingPage() {
         <p className="text-xs font-bold tracking-widest text-sunday-purple">PRICING</p>
         <h1 className="mt-3 text-4xl sm:text-5xl">Choose how much help you want</h1>
         <p className="mt-4 text-lg text-slate-600">
-          One upfront fee, a small monthly fee while you&apos;re listed, and no commission.
+          An upfront fee, a monthly listing fee while you&apos;re listed, and no sale commission. All prices include GST.
         </p>
       </div>
 
@@ -56,7 +57,11 @@ export default function PricingPage() {
         ))}
       </ul>
 
-      {/* ================= COMPARE ================= */}
+      <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-slate-600">
+          All prices include GST. Your first payment is the upfront fee plus your first month, taken when you submit your listing. Creating your account and preparing your listing is free. Fees charged by other websites, advertising spend and optional services are separate.
+        </p>
+
+        {/* ================= COMPARE ================= */}
       <CompareTable />
 
       {/* ================= ADD-ONS ================= */}
@@ -84,7 +89,7 @@ function PackCard({ pack }: { pack: Pack }) {
     >
       {f && (
         <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-sunday-peach px-4 py-1 text-xs font-bold text-sunday-ink shadow-sm">
-          Most popular
+          Recommended
         </span>
       )}
 
@@ -100,7 +105,8 @@ function PackCard({ pack }: { pack: Pack }) {
         <span className="text-4xl font-extrabold tracking-tight sm:text-5xl">{nzd(pack.upfront)}</span>
         <span className={"pb-1.5 text-sm font-semibold " + muted}>upfront</span>
       </div>
-      <p className={"mt-1 text-sm " + muted}>+ {nzd(pack.monthly)}/mo while listed</p>
+      <p className={"mt-1 text-sm " + muted}>+ {nzd(pack.monthly)}/month while listed</p>
+        <p className={"mt-1 text-xs font-semibold " + muted}>First payment {nzd(firstPayment(pack))} incl. GST</p>
 
       {/* How much VendorHub helps, shown as 1–3 filled bars */}
       <div className={"mt-6 rounded-2xl px-4 py-3 " + (f ? "bg-white/10" : "bg-slate-50")}>
@@ -197,7 +203,7 @@ function CompareTable() {
                   }
                 >
                   {p.name}
-                  <span className="block text-xs font-semibold text-slate-500">{nzd(p.upfront)}</span>
+                  <span className="block text-xs font-semibold text-slate-500">{nzd(p.upfront)} + {nzd(p.monthly)}/mo</span>
                 </th>
               ))}
             </tr>

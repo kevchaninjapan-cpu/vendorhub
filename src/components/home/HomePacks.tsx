@@ -1,20 +1,30 @@
 // src/components/home/HomePacks.tsx
 // Pack cards on the home page. Prices and features come from packs.ts.
 // On phones the featured (Pro) pack is shown first.
-
 import Link from "next/link";
 import { PACKS, nzd } from "@/components/pricing/packs";
+import { firstPayment } from "@/components/pricing/firstPayment";
+import Band, { type BandTone } from "./Band";
 
-export default function HomePacks() {
+export default function HomePacks({ tone = "plain" }: { tone?: BandTone }) {
   return (
-    <section id="home-packs" className="mx-auto max-w-7xl scroll-mt-24 px-6 pt-28">
+    <Band id="home-packs" tone={tone}>
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-bold tracking-widest text-sunday-purple">PACKS</p>
         <h2 className="mt-2 text-3xl sm:text-4xl">Choose how much help you want</h2>
-        <p className="mt-3 text-slate-600">One upfront fee, a small monthly fee while listed, and no commission.</p>
+        <p className="mt-3 text-slate-600">One upfront fee, a monthly fee while listed, and no sale commission.</p>
+        <p className="mt-5">
+          <Link
+            href="/pricing/quiz"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-sunday-purple bg-white px-6 text-sm font-bold text-sunday-purple transition hover:-translate-y-0.5 hover:bg-blue-50"
+          >
+            Help me choose a pack
+          </Link>
+          <span className="mt-2 block text-xs text-slate-600">Five short questions. Takes about a minute.</span>
+        </p>
       </div>
 
-      <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-3">
+      <div className="mt-10 grid items-stretch gap-6 lg:grid-cols-3">
         {PACKS.map((p) => {
           const f = !!p.featured;
           return (
@@ -40,7 +50,8 @@ export default function HomePacks() {
                   + {nzd(p.monthly)}/month while listed
                 </span>
               </p>
-              <p className={"mt-3 text-sm " + (f ? "text-white/85" : "text-slate-600")}>{p.summary}</p>
+              <p className={"mt-1 text-xs font-semibold " + (f ? "text-white/80" : "text-slate-500")}>First payment {nzd(firstPayment(p))} incl. GST</p>
+                <p className={"mt-3 text-sm " + (f ? "text-white/85" : "text-slate-600")}>{p.summary}</p>
               <ul className="mt-5 flex-1 space-y-2 text-sm">
                 {p.includesFrom && (
                   <li className={"font-bold " + (f ? "text-white" : "text-slate-900")}>{p.includesFrom}</li>
@@ -70,18 +81,14 @@ export default function HomePacks() {
         })}
       </div>
 
-      <div className="mt-8 flex flex-col items-center gap-2 text-center text-sm text-slate-600">
-        <p>All prices include GST. Nothing to pay until you list.</p>
+      <div className="mt-6 flex flex-col items-center gap-2 text-center text-sm text-slate-600">
+        <p>All prices include GST. Your first payment is the upfront fee plus the first month. Nothing to pay until you list.</p>
         <p>
           <Link href="/pricing#packs" className="font-bold text-sunday-purple hover:underline">
             Compare all features
           </Link>
-          {"  \u00B7  "}
-          <Link href="/pricing/quiz" className="font-bold text-sunday-purple hover:underline">
-            Help me choose
-          </Link>
         </p>
       </div>
-    </section>
+    </Band>
   );
 }
