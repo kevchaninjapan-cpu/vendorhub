@@ -1,5 +1,7 @@
 // src/components/pricing/packs.ts
 // One place for pack names, prices and features, used by the pricing page and the savings calculator.
+// The Elite lines come from lib/brand/elite.ts, so the card only promises what exists (switches in lib/brand/gates.ts).
+import { eliteCompareRows, eliteFeatures } from "../../lib/brand/elite";
 
 export type PackId = "starter" | "pro" | "elite";
 
@@ -32,7 +34,7 @@ export const PACKS: Pack[] = [
       "Listing toolkit",
       "A–Z private sale checklist",
       "VendorHub enquiry inbox",
-      "Buyer tracking and automated follow-ups",
+      "Buyer contacts, interest levels and recommended next steps",
       "Your own property website",
       "Open home scheduler",
       "Marketing essentials",
@@ -45,12 +47,12 @@ export const PACKS: Pack[] = [
     tag: "Sell smarter",
     upfront: 1490,
     monthly: 129,
-    summary: "For sellers who want advanced automation and marketing tools.",
+    summary: "For sellers who want more guidance, reminders and marketing tools.",
     help: 2,
     helpLabel: "Hands-on",
     includesFrom: "Everything in Starter, plus:",
     features: [
-      "Full automation",
+      "Follow-up tasks and reminders for you",
       "Buyer lead pipeline",
       "Professionally designed marketing material",
       "Floor plan import",
@@ -65,15 +67,12 @@ export const PACKS: Pack[] = [
     tag: "Premium selling support",
     upfront: 3490,
     monthly: 199,
-    summary: "For sellers seeking additional administrative support while retaining control of their sale.",
+    summary: "Everything in Pro, plus a polished launch and extra support. You still run the sale.",
     help: 3,
     helpLabel: "Additional support",
     includesFrom: "Everything in Pro, plus:",
     features: [
-      "Seller-managed offer tools",
-      "Document handover to your lawyer",
-      "Document organisation tools",
-      "Priority support",
+      ...eliteFeatures(),
     ],
   },
 ];
@@ -88,8 +87,8 @@ export const COMPARE_GROUPS: { title: string; rows: { label: string; packs: [boo
       { label: "Your own property website", packs: [true, true, true] },
       { label: "Open home scheduler", packs: [true, true, true] },
       { label: "VendorHub enquiry inbox", packs: [true, true, true] },
-      { label: "Buyer tracking and automated follow-ups", packs: [true, true, true] },
-      { label: "Full automation", packs: [false, true, true] },
+      { label: "Buyer contacts, interest levels and recommended next steps", packs: [true, true, true] },
+      { label: "Follow-up tasks and reminders for you", packs: [false, true, true] },
       { label: "Buyer lead pipeline", packs: [false, true, true] },
       { label: "Open home integration", packs: [false, true, true] },
     ],
@@ -107,10 +106,7 @@ export const COMPARE_GROUPS: { title: string; rows: { label: string; packs: [boo
     title: "Property sales CRM and support",
     rows: [
       { label: "Self-serve help centre", packs: [true, true, true] },
-      { label: "Seller-managed offer tools", packs: [false, false, true] },
-      { label: "Document handover to your lawyer", packs: [false, false, true] },
-      { label: "Document organisation tools", packs: [false, false, true] },
-      { label: "Priority support", packs: [false, false, true] },
+      ...eliteCompareRows(),
     ],
   },
 ];

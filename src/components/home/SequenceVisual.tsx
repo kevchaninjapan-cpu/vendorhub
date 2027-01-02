@@ -57,7 +57,7 @@ function Savings() {
       <p className="mt-1 text-2xl font-extrabold text-slate-900">{nzd(DEFAULT_PRICE)}</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-slate-50 p-3">
-          <p className="text-xs text-slate-500">Typical agent fees</p>
+          <p className="text-xs text-slate-500">Example commission, before GST</p>
           <p className="mt-0.5 font-bold text-slate-900">{nzd(est.agentFee)}</p>
         </div>
         <div className="rounded-xl bg-slate-50 p-3">
@@ -119,7 +119,7 @@ function Listing() {
 function Inbox() {
   const rows = [
     { initials: "AT", tone: "bg-blue-50 text-sunday-purple", name: "Aroha T.", text: "Saturday at 11am?", chip: "Viewing booked", chipTone: "bg-emerald-50 text-emerald-700", unread: false },
-    { initials: "DM", tone: "bg-sunday-peach-soft text-slate-800", name: "Daniel & Mei", text: "Is the LIM available?", chip: "Auto-reply sent", chipTone: "bg-blue-50 text-sunday-purple", unread: false },
+    { initials: "DM", tone: "bg-sunday-peach-soft text-slate-800", name: "Daniel & Mei", text: "Is the LIM available?", chip: "Replied", chipTone: "bg-blue-50 text-sunday-purple", unread: false },
     { initials: "SP", tone: "bg-sunday-butter text-slate-800", name: "Sam P.", text: "Thanks, we're keen!", chip: "", chipTone: "", unread: true },
   ];
   return (
@@ -184,7 +184,7 @@ function Offer() {
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-emerald-700">
           {"\u2713"}
         </span>
-        <p className="text-xs font-semibold text-emerald-900">Contract-ready documents prepared</p>
+        <p className="text-xs font-semibold text-emerald-900">Your lawyer reviews the agreement</p>
       </div>
     </div>
   );

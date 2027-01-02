@@ -2,7 +2,7 @@
 // homepage-pack: C
 // Home page: outcome-led hero with an address box that opens the free
 // valuation, the shared savings calculator, a compact four-step overview,
-// what's included, packs, safety, a comparison, a short buyer section,
+// the four reasons to choose VendorHub, what's included, packs, safety, a comparison, a short buyer section,
 // common questions and a final call to action.
 // Sections alternate between a plain and a tinted background.
 import type { Metadata } from "next";
@@ -10,6 +10,8 @@ import Image from "next/image";
 import Link from "next/link";
 import FeatureBento from "@/components/home/FeatureBento";
 import HowItWorks from "@/components/home/HowItWorks";
+import Pillars from "@/components/home/Pillars";
+import WhatYouPay from "@/components/pricing/WhatYouPay";
 import BuyerSection from "@/components/home/BuyerSection";
 import Band from "@/components/home/Band";
 import HeroAddressSearch from "@/components/home/HeroAddressSearch";
@@ -21,20 +23,23 @@ import HomePacks from "@/components/home/HomePacks";
 import StickyPhoneBar from "@/components/home/StickyPhoneBar";
 import { SELLER_FAQS } from "@/components/help/faqs";
 import { nzd } from "@/components/pricing/packs";
-import { STARTING_PACK, startingPriceSentence } from "@/components/pricing/startingPrice";
+import { STARTING_PACK, startingPriceSentence, startingPriceText } from "@/components/pricing/startingPrice";
 
 export const metadata: Metadata = {
   title: "Sell your home privately in NZ | VendorHub",
-  description: `Sell your New Zealand home without an agent. Start with a free valuation. ${startingPriceSentence()}`,
+  description: `Sell your home privately in NZ with guidance at every step. A fixed fee, never a percentage. ${startingPriceSentence()}`,
   openGraph: {
     title: "Sell your home privately in NZ | VendorHub",
-    description: `Sell your New Zealand home without an agent. ${startingPriceSentence()}`,
+    description: `Sell your home privately in NZ with guidance at every step. A fixed fee, never a percentage. ${startingPriceSentence()}`,
     type: "website",
     locale: "en_NZ",
   },
 };
 
-const TRUST = ["No sale commission", "Identity checks before offers", "NZ-owned and operated"];
+// "NZ-owned and operated" is approved, but only once it is true. Before launch the company must be registered on
+// the New Zealand Companies Office, and owned and run by New Zealand citizens and tax residents as described.
+// Recheck the claim if ownership or where the business is run ever changes.
+const TRUST = ["No sales commission", "Identity checks before offers", "NZ-owned and operated"];
 
 export default function Page() {
   return (
@@ -45,11 +50,19 @@ export default function Page() {
           <div>
             <p className="text-xs font-bold tracking-widest text-sunday-purple">SELL PRIVATELY IN NZ</p>
             <h1 className="mt-3 text-4xl leading-tight sm:text-5xl">
-              Sell your home. <span className="text-sunday-purple">Keep more of its value.</span>
+              Keep the commission. <span className="text-sunday-purple">We&apos;ll show you how.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-slate-600">
-              VendorHub gives New Zealand homeowners the tools, marketing and support to sell privately, from a
-              free valuation to a signed deal, with no sale commission.
+            <p className="mt-3 text-lg font-bold text-slate-900">
+              One property. Every marketing channel. One place to manage your sale.
+            </p>
+            <p className="mt-4 max-w-xl text-lg text-slate-600">
+              Sell privately with clear guidance from listing to settlement. A fixed fee, never a percentage of your sale
+              price.
+            </p>
+            {/* The price line is part of the claim above it. Never show "Keep the commission" without it. */}
+            <p className="mt-3 max-w-xl text-sm font-semibold text-slate-800">
+              No sales commission. Never a percentage. {startingPriceText()}. GST included. Legal fees, optional services and
+              advertising on other sites are extra and not included.
             </p>
 
             {/* Address box: suggests addresses, then opens the free valuation with the address filled in */}
@@ -62,6 +75,10 @@ export default function Page() {
               {"\u00B7"}{" "}
               <Link href="/pricing/quiz" className="font-bold text-sunday-purple hover:underline">
                 Help me choose a pack
+              </Link>{" "}
+              {"\u00B7"}{" "}
+              <Link href="/buy" className="font-bold text-sunday-purple hover:underline">
+                Looking to buy? Browse homes for sale
               </Link>
             </p>
 
@@ -100,7 +117,7 @@ export default function Page() {
               <p className="text-xs font-bold tracking-widest text-sunday-purple">STARTING PRICE</p>
               <p className="mt-1 text-2xl font-extrabold">From {nzd(STARTING_PACK.upfront)} upfront</p>
               <p className="mt-1 text-sm text-slate-700">
-                + {nzd(STARTING_PACK.monthly)}/month while listed. No sale commission.
+                + {nzd(STARTING_PACK.monthly)}/month while listed. No sales commission.
               </p>
               <p className="mt-1 text-xs text-slate-600">All prices include GST.</p>
             </div>
@@ -115,7 +132,9 @@ export default function Page() {
 
         {/* ================= SECTIONS (plain and tinted, alternating) ================= */}
         <HowItWorks tone="tint" />
-        <FeatureBento tone="plain" />
+        <Pillars tone="plain" />
+        <FeatureBento tone="tint" />
+        <WhatYouPay as="band" tone="plain" />
         <HomePacks tone="tint" />
         <SafetySection tone="plain" />
         <CompareSection tone="tint" />
@@ -126,10 +145,11 @@ export default function Page() {
         <Band>
           <div className="rounded-[32px] bg-sunday-purple px-6 py-12 text-center text-white shadow-xl sm:py-14">
             <h2 className="text-3xl sm:text-4xl">
-              Ready to keep <span className="text-sunday-peach">more of your sale price?</span>
+              Ready to <span className="text-sunday-peach">sell your way?</span>
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-white/85">
-              Start with a free valuation. When you&apos;re ready, choose your pack and create your listing.
+              Start with a free estimate of what your home is worth. When you&apos;re ready, choose your pack and create
+              your listing.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
@@ -145,7 +165,9 @@ export default function Page() {
                 Start my sale
               </Link>
             </div>
-            <p className="mt-6 text-xs text-white/75">No sale commission {"\u00B7"} All prices include GST</p>
+            <p className="mt-6 text-xs text-white/75">
+              No sales commission {"\u00B7"} Never a percentage {"\u00B7"} All prices include GST
+            </p>
           </div>
         </Band>
       </main>

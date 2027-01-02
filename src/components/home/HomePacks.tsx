@@ -12,7 +12,7 @@ export default function HomePacks({ tone = "plain" }: { tone?: BandTone }) {
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-bold tracking-widest text-sunday-purple">PACKS</p>
         <h2 className="mt-2 text-3xl sm:text-4xl">Choose how much help you want</h2>
-        <p className="mt-3 text-slate-600">One upfront fee, a monthly fee while listed, and no sale commission.</p>
+        <p className="mt-3 text-slate-600">One upfront fee, a monthly fee while listed, and no sales commission.</p>
         <p className="mt-5">
           <Link
             href="/pricing/quiz"

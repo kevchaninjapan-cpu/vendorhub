@@ -107,6 +107,43 @@ export function describeStructure(s: AgentFeeStructure): string {
 /** Percentage label for a rate, e.g. 0.0395 -> "3.95%". */
 export const ratePct = pct;
 
+/**
+ * The two published structures behind the "what agent commission can cost" examples on the pricing pages.
+ * Lower: the example on Settled, the Real Estate Authority's consumer site: 3% of the first $400,000 and 2% of the rest.
+ *   Settled does not say whether its example includes GST, so it is shown before GST, with GST added beneath it.
+ * Higher: the first structure above: 3.95% of the first $400,000 and 2% of the rest, with an $11,000 minimum.
+ * Neither includes an admin fee or marketing, which agents usually charge on top.
+ * Update EXAMPLE_FEES_CHECKED each time these are checked against published rates.
+ */
+export const EXAMPLE_LOW_STRUCTURE: AgentFeeStructure = { id: "S", firstTierRate: 0.03, firstTierCap: 400_000, remainderRate: 0.02, adminFee: 0 };
+export const EXAMPLE_HIGH_STRUCTURE: AgentFeeStructure = { id: "H", firstTierRate: 0.0395, firstTierCap: 400_000, remainderRate: 0.02, minimumFee: 11_000, adminFee: 0 };
+export const EXAMPLE_FEES_CHECKED = "2 January 2027";
+
+export type AgentFeeExampleRange = {
+  /** Example commission before GST: the lower and higher structures */
+  low: number;
+  high: number;
+  /** The same two figures with 15% GST added, rounded to the dollar */
+  lowInclGst: number;
+  highInclGst: number;
+  lowWorking: AgentFeeBreakdown;
+  highWorking: AgentFeeBreakdown;
+};
+
+/** What agent commission can cost for a price: a lower and a higher published example, before and after GST. */
+export function agentFeeExampleRange(price: number): AgentFeeExampleRange {
+  const lowWorking = agentFeeBreakdown(price, EXAMPLE_LOW_STRUCTURE);
+  const highWorking = agentFeeBreakdown(price, EXAMPLE_HIGH_STRUCTURE);
+  return {
+    low: lowWorking.commission,
+    high: highWorking.commission,
+    lowInclGst: lowWorking.total,
+    highInclGst: highWorking.total,
+    lowWorking,
+    highWorking,
+  };
+}
+
 /** Formats a fee to the nearest $100, e.g. $31,970 -> "$32,000". */
 export function formatFee(value: number): string {
   const rounded = Math.round(value / 100) * 100;

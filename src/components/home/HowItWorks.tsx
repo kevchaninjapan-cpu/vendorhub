@@ -6,22 +6,22 @@ export const HOW_STEPS = [
   {
     n: "01",
     title: "Know your numbers",
-    desc: "Get a free valuation estimate, then see how much you could keep compared with paying an agent's commission.",
+    desc: "Get a free valuation estimate, then see an example of what agent commission can cost next to our fees.",
   },
   {
     n: "02",
     title: "Create your listing",
-    desc: "Our guided wizard helps you write your listing and add photos. Upload your LIM and record of title so buyers can see key documents are available.",
+    desc: "Our guided wizard helps you write your listing and add photos. Gather your LIM, title, building report and more in one information pack, with a privacy check before buyers see anything.",
   },
   {
     n: "03",
-    title: "Meet serious buyers",
-    desc: "Buyers book viewings online and message you in one inbox. They must pass identity checks before they can make an offer.",
+    title: "Deal directly with buyers",
+    desc: "Buyers book viewings online and message you in one inbox. You see who is engaged and why. They pass an identity check before they can make an offer.",
   },
   {
     n: "04",
     title: "Negotiate and sell",
-    desc: "Accept, counter or decline offers on one clear timeline, then hand over to your lawyer or conveyancer to finalise the sale.",
+    desc: "Accept, counter or decline offers on one clear timeline. Keep your conditions and settlement dates in view, then hand over to your lawyer or conveyancer to finalise the sale.",
   },
 ];
 

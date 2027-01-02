@@ -4,7 +4,7 @@
 // The home page shows the four rows that matter most; the full list is exported
 // for the /compare page. Stacks into cards on phones (no sideways scrolling).
 import Link from "next/link";
-import { agentFeeBreakdown } from "@/lib/valuation/agentFees";
+import { agentFeeExampleRange } from "@/lib/valuation/agentFees";
 import { nzd } from "@/components/pricing/packs";
 import { startingPriceText } from "@/components/pricing/startingPrice";
 import Band, { type BandTone } from "./Band";
@@ -14,8 +14,8 @@ const EXAMPLE_PRICE = 1_200_000;
 export const COMPARE_ROWS: { label: string; agent: string; us: string }[] = [
   {
     label: "What you pay",
-    agent: `Commission. On a $1.2m sale, example fees are ${nzd(agentFeeBreakdown(EXAMPLE_PRICE).total)} incl. GST.`,
-    us: `${startingPriceText()} incl. GST. No sale commission.`,
+    agent: `Commission. On a $1.2m sale, examples run from ${nzd(agentFeeExampleRange(EXAMPLE_PRICE).low)} to ${nzd(agentFeeExampleRange(EXAMPLE_PRICE).high)} before GST.`,
+    us: `${startingPriceText()} incl. GST. No sales commission.`,
   },
   {
     label: "Who sets the price",

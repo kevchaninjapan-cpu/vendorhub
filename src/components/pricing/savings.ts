@@ -2,14 +2,15 @@
 // One place for the savings maths, so the home page calculator, the pricing page,
 // the pack quiz and the "How it works" preview all give the same answer.
 //
-// Agent fees come from lib/valuation/agentFees (the LOWEST common fee structure,
-// including GST). Pack prices come from packs.ts. Nothing is typed in by hand.
-// "Estimated fee savings" = typical agent fees minus the pack's total cost, never below zero.
+// Agent commission figures come from lib/valuation/agentFees: two published examples, shown before GST.
+// Pack prices come from packs.ts. Nothing is typed in by hand.
+// "Estimated fee savings" = the lower example commission (before GST) minus the pack's total cost (GST included), never below zero.
+// That is the conservative side: it leaves GST, admin fees and marketing out of the agent's cost.
 import { PACKS, packTotal, type Pack } from "./packs";
-import { agentFeeBreakdown, type AgentFeeBreakdown } from "../../lib/valuation/agentFees";
+import { agentFeeExampleRange, type AgentFeeBreakdown, type AgentFeeExampleRange } from "../../lib/valuation/agentFees";
 
 export const DEFAULT_PRICE = 1_200_000;
-export const DEFAULT_MONTHS = 2;
+export const DEFAULT_MONTHS = 3;
 export const MAX_MONTHS = 12;
 
 /** Range accepted when someone types an exact sale price. */
@@ -27,8 +28,11 @@ export type PackSavings = {
 export type SavingsEstimate = {
   price: number;
   months: number;
-  /** Typical agent fees incl. GST (lowest common structure) */
+  /** The lower example of agent commission, before GST */
   agentFee: number;
+  /** Both examples, before and after GST */
+  range: AgentFeeExampleRange;
+  /** Line-by-line working for the lower example */
   working: AgentFeeBreakdown;
   packs: PackSavings[];
 };
@@ -46,13 +50,14 @@ export function featuredPack(): Pack {
 
 export function estimateSavings(price: number, months: number): SavingsEstimate {
   const m = clampMonths(months);
-  const working = agentFeeBreakdown(price);
-  const agentFee = working.total;
+  const range = agentFeeExampleRange(price);
+  const working = range.lowWorking;
+  const agentFee = range.low;
   const packs = PACKS.map((pack) => {
     const total = packTotal(pack, m);
     return { pack, total, saving: Math.max(0, agentFee - total) };
   });
-  return { price, months: m, agentFee, working, packs };
+  return { price, months: m, agentFee, range, working, packs };
 }
 
 /**

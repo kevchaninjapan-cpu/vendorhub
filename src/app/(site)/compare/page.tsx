@@ -22,8 +22,8 @@ export default function ComparePage() {
       <div className="mx-auto mt-12 max-w-5xl">
         <CompareTable />
         <p className="mt-4 text-xs text-slate-500">
-          Agent fees use an example commission structure based on published New Zealand agency rates,
-          including GST. Actual fees vary and can be negotiated, and some agencies charge less.
+          Agent commission figures are examples from published New Zealand structures, before GST. With 15% GST added they are
+          higher. Actual fees vary and can be negotiated, and some agencies charge less.
         </p>
       </div>
 

@@ -1,5 +1,6 @@
 // src/components/home/homepage-regression.test.ts
 // Guards the homepage copy and behaviour decisions from the design review (H01 to H20).
+// Updated on 2 January 2027 for the brand platform: the headline is now "Keep the commission. We'll show you how."
 // These read the source files as text, so they need no browser and run quickly.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -23,8 +24,8 @@ describe("homepage copy", () => {
   const page = read(PAGE);
 
   it("uses the new headline and no old one", () => {
-    expect(page).toContain("Keep more of its value.");
-    expect(page).not.toContain("Keep the commission");
+    expect(page).toContain("Keep the commission.");
+    expect(page).not.toContain("Keep more of its value.");
   });
 
   it("reads the starting price from packs.ts, not typed in", () => {
@@ -58,6 +59,7 @@ describe("homepage copy", () => {
       "realestate.co.nz",
       "HouGarden",
       "Same sale. You keep the commission.",
+      "Keep more of its value.",
     ];
     for (const [file, text] of Object.entries(homeSources())) {
       for (const phrase of banned) {

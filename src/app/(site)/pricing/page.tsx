@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AddOns from "@/components/pricing/AddOns";
+import WhatYouPay from "@/components/pricing/WhatYouPay";
 import SavingsCalculator from "@/components/pricing/SavingsCalculator";
 import { COMPARE_GROUPS, PACKS, nzd, type Pack } from "@/components/pricing/packs";
 import { firstPayment } from "@/components/pricing/firstPayment";
@@ -9,10 +10,10 @@ import { firstPayment } from "@/components/pricing/firstPayment";
 export const metadata: Metadata = {
   title: "Pricing | VendorHub",
   description:
-    "Sell your home privately with VendorHub. An upfront fee, a monthly listing fee while you're listed, and no sale commission. All prices include GST.",
+    "Sell your home privately with VendorHub. An upfront fee, a monthly listing fee while you're listed, and no sales commission. All prices include GST.",
 };
 
-const PROMISES = ["No commission on your sale price", "No payment until you submit your listing", "All prices include GST"];
+const PROMISES = ["No sales commission. Never a percentage", "No payment until you submit your listing", "All prices include GST"];
 
 export default function PricingPage() {
   return (
@@ -22,7 +23,7 @@ export default function PricingPage() {
         <p className="text-xs font-bold tracking-widest text-sunday-purple">PRICING</p>
         <h1 className="mt-3 text-4xl sm:text-5xl">Choose how much help you want</h1>
         <p className="mt-4 text-lg text-slate-600">
-          An upfront fee, a monthly listing fee while you&apos;re listed, and no sale commission. All prices include GST.
+          An upfront fee, a monthly listing fee while you&apos;re listed, and no sales commission. All prices include GST.
         </p>
       </div>
 
@@ -58,10 +59,11 @@ export default function PricingPage() {
       </ul>
 
       <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-slate-600">
-          All prices include GST. Your first payment is the upfront fee plus your first month, taken when you submit your listing. Creating your account and preparing your listing is free. Fees charged by other websites, advertising spend and optional services are separate.
+          All prices include GST. Your first payment is the upfront fee plus your first month, taken when you submit your listing. Creating your account and preparing your listing is free. Legal fees, fees charged by other websites, advertising spend and optional services are extra and not included.
         </p>
 
         {/* ================= COMPARE ================= */}
+      <WhatYouPay />
       <CompareTable />
 
       {/* ================= ADD-ONS ================= */}

@@ -1,14 +1,14 @@
 "use client";
 
 // src/components/pricing/SavingsCalculator.tsx
-// "Keep more of your sale price" section: compare typical agent fees with each pack.
-// Agent fees use the LOWEST of the common NZ fee structures in lib/valuation/agentFees,
-// so the figure is an "estimated fee savings" and is never overstated.
+// "What agent commission can cost" section: an example of agent commission, next to each pack.
+// The example uses the lower of two published New Zealand structures in lib/valuation/agentFees, before GST,
+// so the "estimated fee savings" are on the conservative side. The higher example is shown beside it.
 // The maths lives in ./savings so every page gives the same answer.
 import Link from "next/link";
 import { useId, useState } from "react";
 import { nzd } from "./packs";
-import { describeStructure, ratePct } from "@/lib/valuation/agentFees";
+import { EXAMPLE_FEES_CHECKED, describeStructure, ratePct } from "@/lib/valuation/agentFees";
 import {
   DEFAULT_MONTHS,
   DEFAULT_PRICE,
@@ -36,6 +36,7 @@ export default function SavingsCalculator() {
 
   const est = estimateSavings(price, months);
   const working = est.working;
+  const range = est.range;
   const fee = est.agentFee;
   const s = working.structure;
   const rows = est.packs;
@@ -75,9 +76,9 @@ export default function SavingsCalculator() {
         {/* ---------- Controls ---------- */}
         <div>
           <p className={tiny + " text-emerald-800"}>SAVINGS</p>
-          <h2 className="mt-2 text-3xl sm:text-4xl">Keep more of your sale price</h2>
+          <h2 className="mt-2 text-3xl sm:text-4xl">See what agent commission can cost</h2>
           <p className="mt-3 text-slate-700">
-            Move the slider or type your own sale price to compare typical agent fees with each VendorHub pack.
+            Move the slider or type your own sale price to compare an example of agent commission with each VendorHub pack.
           </p>
 
           <div className="mt-8 space-y-7">
@@ -157,18 +158,25 @@ export default function SavingsCalculator() {
               ESTIMATED FEE SAVINGS WITH THE {pro.pack.name.toUpperCase()} PACK
             </p>
             <p className="mt-1 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">{nzd(pro.saving)}</p>
-            <p className="mt-1 text-sm text-slate-600">compared with typical agent fees on a {nzd(price)} sale.</p>
+            <p className="mt-1 text-sm text-slate-600">compared with an example of agent commission, before GST, on a {nzd(price)} sale.</p>
           </div>
 
           <ul className="mt-7 space-y-5">
             <li>
               <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="font-semibold text-slate-700">Typical agent fees (incl. GST)</span>
+                <span className="font-semibold text-slate-700">Example agent commission (before GST)</span>
                 <span className="font-extrabold text-slate-900">{nzd(fee)}</span>
               </div>
               <div className="mt-2 h-3 rounded-full bg-slate-100">
                 <div className="h-3 rounded-full bg-sunday-peach transition-all duration-500" style={{ width: width(fee) }} />
               </div>
+              <p className="mt-1 text-xs text-slate-600">
+                Example range before GST:{" "}
+                <span className="font-bold">
+                  {nzd(range.low)} to {nzd(range.high)}
+                </span>
+                . With 15% GST added: {nzd(range.lowInclGst)} to {nzd(range.highInclGst)}.
+              </p>
               <p className="mt-1 text-xs text-slate-500">{describeStructure(s)}</p>
 
               <details className="group mt-2 rounded-2xl bg-slate-50 px-4 py-3">
@@ -212,7 +220,7 @@ export default function SavingsCalculator() {
                     <dd>{nzd(working.gst)}</dd>
                   </div>
                   <div className="flex justify-between gap-3 border-t border-slate-200 pt-1.5 font-bold text-slate-900">
-                    <dt>Typical agent fees</dt>
+                    <dt>With GST added</dt>
                     <dd>{nzd(fee)}</dd>
                   </div>
                 </dl>
@@ -248,10 +256,10 @@ export default function SavingsCalculator() {
 
       <div className="mt-10 flex flex-col items-start gap-5 border-t border-emerald-900/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-xl text-xs text-slate-600">
-          Estimated fee savings compare typical agent fees with each pack&apos;s cost. Agent fees use an example
-          commission structure based on published New Zealand agency rates, including GST. Many agencies
-          charge more and some charge less. Pack totals are the upfront fee plus the monthly fee for the months you choose, including GST.
-          Pack totals exclude optional services, other websites' fees, advertising and legal costs. This is an estimate, not a quote.
+          Estimated fee savings compare an example of agent commission, before GST, with each pack&apos;s cost. The lower figure is the example
+          given by Settled, the Real Estate Authority&apos;s consumer site, and the higher figure is another widely published structure. Settled does not say whether its example includes GST. Many agencies
+          charge more and some charge less, and admin and marketing fees are usually extra. Pack totals are the upfront fee plus the monthly fee for the months you choose, including GST.
+          Pack totals exclude optional services, other websites' fees, advertising and legal costs. This is an example, not a quote or a promise of what you will save. Checked {EXAMPLE_FEES_CHECKED}.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link

@@ -8,11 +8,11 @@ export type Faq = { q: string; a: string };
 export const SELLER_FAQS: Faq[] = [
   {
     q: "Is it legal and safe to sell my home without an agent?",
-    a: "Yes. Selling privately is legal in New Zealand. VendorHub gives you the tools to do it safely: only identity-verified buyers can make offers, and your lawyer or conveyancer handles the formal agreement and settlement.",
+    a: "Yes. Selling privately is legal in New Zealand. VendorHub gives you the tools to do it safely: buyers pass an identity check before they can make an offer (it confirms who they are, not their finance), and your lawyer or conveyancer handles the formal agreement and settlement.",
   },
   {
     q: "What does it cost?",
-    a: "You choose a pack with a fixed upfront fee and a monthly listing fee while your home is listed. There's no commission, whatever your home sells for. All prices include GST.",
+    a: "You choose a pack with a fixed upfront fee and a monthly listing fee while your home is listed. There's no sales commission, and never a percentage of your sale price. All prices include GST. Legal fees and advertising on other sites are extra and not included.",
   },
   {
     q: "When do I pay?",
@@ -32,11 +32,11 @@ export const SELLER_FAQS: Faq[] = [
   },
   {
     q: "Which pack should I choose?",
-    a: "Starter suits confident sellers who want the tools and will run the sale themselves. Pro adds advanced automation and marketing tools. Elite adds document organisation and priority support, subject to availability. You remain responsible for your sale. External advertising costs extra.",
+    a: "Starter suits confident sellers who want the tools and will run the sale themselves. Pro adds follow-up tasks and reminders for you, a buyer pipeline and marketing tools. Elite adds extra support and preparation, subject to availability. You remain responsible for your sale. Advertising on other sites is extra and not included.",
   },
   {
     q: "What is the Ready to buy badge?",
-    a: "Listings earn the badge when the seller uploads key documents such as the LIM and record of title. It helps buyers move faster and shows you're organised.",
+    a: "Listings earn the badge when the seller has prepared the essential documents: a LIM, record of title, building report (not needed for a bare section), council property file, seller disclosure statement and chattels schedule. Each one must be checked for privacy, shared with buyers and recent enough, the weathertightness disclosure must be completed and the seller's identity verified. Some types of ownership need extra documents. The badge shows the documents are prepared. It does not certify the property's condition, legal compliance or value.",
   },
 ];
 
@@ -56,7 +56,7 @@ export const BUYER_FAQS: Faq[] = [
   },
   {
     q: "What documents can I see?",
-    a: "It depends on the listing. Look for the Ready to buy badge, which means the owner has uploaded key documents such as the LIM and record of title.",
+    a: "It depends on the listing. Look for the Ready to buy badge: it means the owner has prepared the essential documents, each checked for privacy and up to date. Some documents may need the owner's approval first. The badge does not certify the property's condition, so get your own advice.",
   },
   {
     q: "How do I make an offer?",

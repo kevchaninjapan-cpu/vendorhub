@@ -82,7 +82,7 @@ export default function PackQuiz() {
           </p>
           <p className="mt-3 max-w-xl text-white/90">{pack.summary}</p>
           {result.budgetConflict && <p role="status" className="mt-4 rounded-xl bg-white p-4 text-slate-900">Your stated budget is below the first payment for the tools or support you selected. Review your answers or compare packages before continuing.</p>}
-            <p className="mt-3 text-sm">You manage your own sale. Optional services and external advertising cost extra. Assistance is subject to availability.</p>
+            <p className="mt-3 text-sm">You manage your own sale. Optional services and advertising on other sites are extra and not included. Assistance is subject to availability.</p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Link
               href={`/auth/sign-up?pack=${pack.id}`}
@@ -145,7 +145,7 @@ export default function PackQuiz() {
             </ul>
             <p className="mt-5 rounded-2xl bg-sunday-mint px-4 py-3 text-sm text-slate-800">
               On a {nzd(EXAMPLE_PRICE)} sale, your estimated fee savings are <strong>{nzd(keep)}</strong> compared with
-              typical agent fees (the pack for {MONTHS} months, including GST).{" "}
+              an example of agent commission before GST (the pack for {MONTHS} months, including GST).{" "}
               <Link href="/pricing#savings" className="font-bold text-sunday-purple underline underline-offset-2">
                 Try your own price
               </Link>

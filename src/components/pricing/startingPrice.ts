@@ -16,5 +16,5 @@ export function startingPriceText(): string {
 
 /** Returns the complete starting price statement. */
 export function startingPriceSentence(): string {
-  return `${startingPriceText()} while listed. No sale commission.`;
+  return `${startingPriceText()} while listed. No sales commission.`;
 }

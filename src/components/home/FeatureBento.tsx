@@ -68,7 +68,7 @@ export default function FeatureBento({ tone = "plain" }: { tone?: BandTone }) {
           <ControlVisual />
         </article>
 
-        {/* 4. Automation (wide) */}
+        {/* 4. Next steps (wide) */}
         <article className={card + wide}>
           <div>
             <IconTile tone="bg-sunday-peach-soft text-orange-600">
@@ -76,10 +76,11 @@ export default function FeatureBento({ tone = "plain" }: { tone?: BandTone }) {
             </IconTile>
             <h3 className="mt-5 text-xl font-bold">Never miss a buyer</h3>
             <p className="mt-2 text-slate-600">
-              Auto-replies, reminders and follow-ups keep buyers moving while you get on with life.
+              One inbox, recommended next steps and reminders for your own follow-ups, so no buyer slips through. You send
+              every reply yourself.
             </p>
           </div>
-          <AutomationVisual />
+          <NextStepsVisual />
         </article>
 
         {/* 5. Documents (full width) */}
@@ -90,8 +91,8 @@ export default function FeatureBento({ tone = "plain" }: { tone?: BandTone }) {
             </IconTile>
             <h3 className="mt-5 text-xl font-bold">Documents buyers can see</h3>
             <p className="mt-2 text-slate-600">
-              Upload your LIM and record of title so buyers can see key documents are available. It helps them move
-              faster and shows you&apos;re organised.
+              Gather your LIM, title, building report and more in one information pack. Each document gets a privacy
+              check before buyers see it, and you choose who can download it.
             </p>
           </div>
           <ReadyVisual />
@@ -200,22 +201,20 @@ function ControlVisual() {
   );
 }
 
-function AutomationVisual() {
+function NextStepsVisual() {
   return (
     <div aria-hidden="true" className="mt-6 space-y-2.5 rounded-2xl bg-slate-50 p-4 lg:mt-0">
       <ExampleTag />
       <div className="max-w-[80%] rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-sm text-slate-800 shadow-sm">
         Is the LIM available?
       </div>
-      <div className="ml-auto max-w-[85%]">
-        <p className="mb-1 text-right text-xs font-bold text-slate-500">Auto-reply</p>
-        <div className="rounded-2xl rounded-br-md bg-sunday-purple px-4 py-2.5 text-sm text-white shadow-sm">
-          Yes, it&apos;s on its way. The open home is Saturday at 11 am.
-        </div>
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 shadow-sm">
+        <span>Next step: reply to Daniel &amp; Mei</span>
+        <span className="shrink-0 rounded-full bg-sunday-butter px-2 py-0.5 font-bold text-slate-700">Waiting 3 hours</span>
       </div>
       <div className="flex items-center justify-between gap-3 rounded-xl bg-sunday-butter px-4 py-2.5 text-xs font-semibold text-slate-800">
-        <span>Reminder sent: open home tomorrow</span>
-        <span className="shrink-0 rounded-full bg-white px-2 py-0.5 font-bold text-slate-600">Auto</span>
+        <span>Reminder for you: follow up after Saturday&apos;s open home</span>
+        <span className="shrink-0 rounded-full bg-white px-2 py-0.5 font-bold text-slate-600">Tomorrow</span>
       </div>
     </div>
   );

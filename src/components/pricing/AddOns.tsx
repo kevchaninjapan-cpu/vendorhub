@@ -4,6 +4,7 @@
 // so there are no extra image files and it stays sharp on every screen.
 import Image from "next/image";
 import Link from "next/link";
+import { addOnVisible } from "@/lib/brand/addons";
 
 const tiny = "text-xs font-bold tracking-widest text-slate-500";
 const mini = "w-full max-w-[17rem] rounded-2xl bg-white p-4 shadow-xl";
@@ -86,11 +87,11 @@ export default function AddOns() {
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-bold tracking-widest text-sunday-purple">ADD-ONS</p>
         <h2 className="mt-3 text-3xl sm:text-4xl">Extra help when you need it</h2>
-        <p className="mt-3 text-lg text-slate-600">Optional services require a separate quote and confirmation. Advertising spend and third-party fees are separate.</p>
+        <p className="mt-3 text-lg text-slate-600">Optional services are priced and confirmed before you pay. Advertising spend, legal fees and third-party fees are extra and not included.</p>
       </div>
 
       <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
-        {ADD_ONS.filter((a) => a.id !== "hosting").map((a) => (
+        {ADD_ONS.filter((a) => addOnVisible(a.id)).map((a) => (
           <article
             key={a.id}
             className="flex min-w-0 flex-col rounded-[28px] bg-white p-3 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-lg"
